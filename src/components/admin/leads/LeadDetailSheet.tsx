@@ -1,15 +1,17 @@
 import { useEffect, useState, useCallback } from 'react';
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import LeadCampaignBadge from './LeadCampaignBadge';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
   Loader2, Phone, Mail, MapPin, Globe, Linkedin, Building2, User,
   FileText, Pencil, Archive, StickyNote, PhoneCall, MessageSquare, Calendar as CalIcon,
-  CheckCircle2, MapPinned,
+  CheckCircle2, MapPinned, Send,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
@@ -38,6 +40,11 @@ export default function LeadDetailSheet({ open, onClose, leadId, onEdit, onArchi
   const [files, setFiles] = useState<{ id: string; file_name: string; mime_type: string | null; url?: string }[]>([]);
   const [newNote, setNewNote] = useState('');
   const [noteType, setNoteType] = useState<'note' | 'call' | 'email' | 'meeting' | 'whatsapp'>('note');
+  const [activeTab, setActiveTab] = useState('overview');
+  const [replyFrom, setReplyFrom] = useState<'info@kalea.space' | 'gabriel@kalea.space'>('info@kalea.space');
+  const [replySubject, setReplySubject] = useState('Re: Richiesta Kalēa®');
+  const [replyBody, setReplyBody] = useState('');
+  const [sendingReply, setSendingReply] = useState(false);
 
   const load = useCallback(async () => {
     if (!leadId) return;
@@ -56,6 +63,34 @@ export default function LeadDetailSheet({ open, onClose, leadId, onEdit, onArchi
   }, [leadId]);
 
   useEffect(() => { if (open && leadId) load(); }, [open, leadId, load]);
+  useEffect(() => {
+    if (open) {
+      setActiveTab('overview');
+      setReplyBody('');
+      setReplySubject('Re: Richiesta Kalēa®');
+    }
+  }, [open, leadId]);
+
+  const sendEmailReply = async () => {
+    if (!leadId || !replyBody.trim() || !replySubject.trim()) return;
+    setSendingReply(true);
+    try {
+      const { error } = await supabase.functions.invoke('lead-reply', {
+        body: { leadId, fromAccount: replyFrom, subject: replySubject.trim(), message: replyBody.trim() },
+      });
+      if (error) {
+        const details = error instanceof FunctionsHttpError ? await error.context.text() : error.message;
+        throw new Error(details);
+      }
+      setReplyBody('');
+      toast.success('Risposta email inviata e salvata nella conversazione');
+      load();
+    } catch (err: any) {
+      toast.error(err?.message || 'Impossibile inviare la risposta email');
+    } finally {
+      setSendingReply(false);
+    }
+  };
 
   const addActivity = async () => {
     if (!newNote.trim() || !leadId) return;
@@ -132,6 +167,11 @@ export default function LeadDetailSheet({ open, onClose, leadId, onEdit, onArchi
                   </div>
                 </div>
                 <div className="flex flex-col gap-2">
+                  {emailDisplay && (
+                    <Button size="sm" onClick={() => setActiveTab('timeline')} className="bg-[#0F172A] text-white">
+                      <Send className="w-4 h-4 mr-2" />Rispondi
+                    </Button>
+                  )}
                   <Button size="sm" variant="outline" onClick={onEdit}><Pencil className="w-4 h-4 mr-2" />Modifica</Button>
                   <Button size="sm" variant="outline" onClick={onCreateQuote}><FileText className="w-4 h-4 mr-2" />Preventivo</Button>
                   <Button size="sm" variant="outline" onClick={onArchive}><Archive className="w-4 h-4 mr-2" />Archivia</Button>
@@ -140,10 +180,10 @@ export default function LeadDetailSheet({ open, onClose, leadId, onEdit, onArchi
             </div>
 
             <div className="p-6">
-              <Tabs defaultValue="overview">
+              <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList className="mb-4">
                   <TabsTrigger value="overview">Panoramica</TabsTrigger>
-                  <TabsTrigger value="timeline">Timeline ({activities.length})</TabsTrigger>
+                  <TabsTrigger value="timeline">Conversazione ({activities.length})</TabsTrigger>
                   <TabsTrigger value="quotes">Preventivi</TabsTrigger>
                 </TabsList>
 
@@ -209,6 +249,43 @@ export default function LeadDetailSheet({ open, onClose, leadId, onEdit, onArchi
                 </TabsContent>
 
                 <TabsContent value="timeline" className="space-y-4">
+                  {emailDisplay && (
+                    <div className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-[13px] font-semibold text-[#0F172A] flex items-center gap-1.5">
+                          <Send className="w-3.5 h-3.5" />
+                          Rispondi via email a {emailDisplay}
+                        </div>
+                        <Select value={replyFrom} onValueChange={(v) => setReplyFrom(v as 'info@kalea.space' | 'gabriel@kalea.space')}>
+                          <SelectTrigger className="h-8 w-[195px] bg-white text-xs"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="info@kalea.space">Da: info@kalea.space</SelectItem>
+                            <SelectItem value="gabriel@kalea.space">Da: gabriel@kalea.space</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <Input
+                        value={replySubject}
+                        onChange={(e) => setReplySubject(e.target.value)}
+                        placeholder="Oggetto email"
+                        className="bg-white h-9 text-sm"
+                      />
+                      <Textarea
+                        rows={4}
+                        value={replyBody}
+                        onChange={(e) => setReplyBody(e.target.value)}
+                        placeholder="Scrivi qui la risposta al cliente..."
+                        className="bg-white text-sm"
+                      />
+                      <div className="flex justify-end">
+                        <Button size="sm" onClick={sendEmailReply} disabled={sendingReply || !replyBody.trim() || !replySubject.trim()} className="bg-[#0F172A]">
+                          {sendingReply ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 mr-2" />}
+                          {sendingReply ? 'Invio...' : 'Invia email'}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="rounded-xl border border-[#E5E7EB] p-4 space-y-2">
                     <div className="flex gap-2">
                       <Select value={noteType} onValueChange={(v) => setNoteType(v as any)}>
@@ -238,7 +315,15 @@ export default function LeadDetailSheet({ open, onClose, leadId, onEdit, onArchi
                           </span>
                           <div className="rounded-lg border border-[#E5E7EB] p-3 bg-white">
                             <div className="flex items-center justify-between text-[11px] text-[#64748B]">
-                              <span className="uppercase tracking-wider font-medium">{a.type}</span>
+                              <span className="uppercase tracking-wider font-medium flex items-center gap-1.5">
+                                {a.type}
+                                {a.metadata?.direction === 'inbound' && (
+                                  <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 normal-case">Dal cliente</span>
+                                )}
+                                {a.metadata?.direction === 'outbound' && (
+                                  <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 normal-case">Inviata</span>
+                                )}
+                              </span>
                               <span>{format(new Date(a.occurred_at), 'dd MMM yyyy · HH:mm', { locale: it })}</span>
                             </div>
                             {a.title && <div className="text-[14px] font-medium text-[#0F172A] mt-1">{a.title}</div>}

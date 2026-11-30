@@ -101,7 +101,7 @@ const DiventaPartner = () => {
       }),
       supabase.functions.invoke("send-contact-email", {
         body: { name: formData.contactName, surname: formData.companyName ? `(${formData.companyName})` : "",
-          email: formData.email, phone: formData.phone, userType: "Diventa Partner", interests, message: details },
+          email: formData.email, phone: formData.phone, userType: "Diventa Partner", interests, message: details, skipLeadSave: true },
       }),
     ]);
     if (leadRes.error && mailRes.error) {

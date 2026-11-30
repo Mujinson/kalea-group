@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, MapPin, Paperclip, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -42,7 +42,7 @@ const interestKeys = [
 ] as const;
 
 const Contatti = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { toast } = useToast();
   const [formData, setFormData] = useState({
     nome: "",
@@ -54,7 +54,23 @@ const Contatti = () => {
     messaggio: "",
     privacy: false,
   });
+  const [attachments, setAttachments] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (!picked.length) return;
+    const valid: File[] = [];
+    for (const f of picked) {
+      if (f.size > 10 * 1024 * 1024) {
+        toast({ title: "File troppo grande", description: `${f.name} supera 10 MB.`, variant: "destructive" });
+        continue;
+      }
+      valid.push(f);
+    }
+    setAttachments((prev) => [...prev, ...valid].slice(0, 5));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,17 +84,18 @@ const Contatti = () => {
     }
     setIsSubmitting(true);
     try {
-      const { error } = await supabase.functions.invoke("send-contact-email", {
-        body: {
-          name: formData.nome,
-          surname: formData.cognome,
-          email: formData.email,
-          phone: formData.telefono,
-          userType: formData.tipoUtente,
-          interests: formData.interessi,
-          message: formData.messaggio,
-        },
-      });
+      const payload = new FormData();
+      payload.append("name", formData.nome);
+      payload.append("surname", formData.cognome);
+      payload.append("email", formData.email);
+      payload.append("phone", formData.telefono);
+      payload.append("userType", formData.tipoUtente);
+      payload.append("interests", JSON.stringify(formData.interessi));
+      payload.append("message", formData.messaggio);
+      payload.append("language", language);
+      attachments.forEach((file) => payload.append("files", file));
+
+      const { error } = await supabase.functions.invoke("send-contact-email", { body: payload });
       if (error) throw error;
       trackGenerateLead({
         source: "contact_form",
@@ -100,6 +117,7 @@ const Contatti = () => {
         messaggio: "",
         privacy: false,
       });
+      setAttachments([]);
     } catch (error) {
       console.error("Error sending email:", error);
       toast({
@@ -327,6 +345,45 @@ const Contatti = () => {
                   rows={5}
                   className="rounded-xl border-[#3a2a1a]/20 focus:border-[#3a2a1a] mt-1.5"
                 />
+              </div>
+
+              <div>
+                <Label htmlFor="allegati">{t("contacts.attachments")}</Label>
+                <div className="mt-1.5 flex flex-wrap items-center gap-3">
+                  <label
+                    htmlFor="allegati"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#3a2a1a]/25 hover:border-[#3a2a1a]/50 cursor-pointer text-sm text-[#3a2a1a] transition-colors"
+                  >
+                    <Paperclip className="w-4 h-4" />
+                    <span>{t("contacts.attachmentsAdd")}</span>
+                  </label>
+                  <input
+                    id="allegati"
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf"
+                    onChange={handleFilesChange}
+                    className="hidden"
+                  />
+                  <span className="text-xs text-[#3a2a1a]/60">{t("contacts.attachmentsHint")}</span>
+                </div>
+                {attachments.length > 0 && (
+                  <ul className="mt-2.5 space-y-1.5">
+                    {attachments.map((file, idx) => (
+                      <li key={`${file.name}-${idx}`} className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[#3a2a1a]/5 text-xs text-[#3a2a1a]">
+                        <span className="truncate">{file.name} ({(file.size / (1024 * 1024)).toFixed(1)} MB)</span>
+                        <button
+                          type="button"
+                          onClick={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))}
+                          className="p-0.5 hover:text-destructive"
+                          aria-label={`Rimuovi ${file.name}`}
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
               <div className="flex items-start space-x-2">
