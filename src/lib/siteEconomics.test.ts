@@ -236,6 +236,7 @@ describe('siteEconomics', () => {
       workers: [WORKER],
       siteCoords: SITE_COORDS,
       isTravel: false,
+      includeTravelCosts: false,
     });
     assert.equal(res.sustainedExpenses, 0);
     assert.equal(res.plannedExpenses, 0);
@@ -286,6 +287,7 @@ describe('siteEconomics', () => {
       workers: [WORKER],
       siteCoords: SITE_COORDS,
       isTravel: true,
+      includeTravelCosts: false,
     });
     assert.equal(res.laborCost, 700);
     assert.equal(res.totalCost, 3900);
@@ -293,6 +295,113 @@ describe('siteEconomics', () => {
     assert.equal(res.outcome, 'perdita');
     assert.equal(res.marginWithPlanned, -1400);
     assert.equal(res.outcomeWithPlanned, 'perdita');
+  });
+
+  test('piano caso 1: giornata in giornata (1 viaggio A/R: benzina + Telepass, 0 notti)', () => {
+    // Percorso reale: 100 km sola andata, 12 € pedaggio sola andata; 10 L/100km × 1.75 €/L
+    // A/R = 200 km -> benzina 35 €, Telepass 24 €, viaggio = 59 €, notti = 0 €
+    const d1 = makeDayEntries('2026-11-18', SITE_COORDS.lat, SITE_COORDS.lng, 8);
+    const res = computeSiteEconomics({
+      siteId: 'site-daytrip',
+      revenue: 1000,
+      materials: [],
+      expenses: [],
+      timeEntries: d1,
+      workers: [WORKER],
+      siteCoords: SITE_COORDS,
+      isTravel: false,
+      route: { kmOneWay: 100, tollOneWay: 12 },
+      travelSettings: { fuel_l_100km: 10, fuel_price: 1.75, toll_eur_km: 0.10 },
+    });
+    assert.equal(res.tripsCount, 1);
+    assert.equal(res.overnightNightsCount, 0);
+    assert.equal(res.overnightCost, 0);
+    assert.equal(res.fuelCost, 35);
+    assert.equal(res.tollsCost, 24);
+    assert.equal(res.travelCost, 59);
+    assert.equal(res.routeSource, 'percorso_reale');
+    assert.equal(res.totalCost, 319); // 260 manodopera + 59 viaggio
+    assert.equal(res.margin, 681);
+  });
+
+  test('piano caso 2: trasferta di 3 giorni con 2 notti (1 solo viaggio A/R + 200 € albergo/cena)', () => {
+    // 3 giorni consecutivi ad Aosta (200 km sola andata, 25 € pedaggio sola andata), nessun rientro a casa
+    // Manodopera: 3 × 350 = 1050 €
+    // Viaggio: 1 solo A/R (400 km -> 70 € benzina + 50 € Telepass = 120 €)
+    // Notti: 2 × 100 € = 200 €
+    const d1 = makeDayEntries('2026-11-26', SITE_COORDS.lat, SITE_COORDS.lng, 8);
+    const d2 = makeDayEntries('2026-11-27', SITE_COORDS.lat, SITE_COORDS.lng, 8);
+    const d3 = makeDayEntries('2026-11-28', SITE_COORDS.lat, SITE_COORDS.lng, 8);
+    const res = computeSiteEconomics({
+      siteId: 'site-3days',
+      revenue: 2500,
+      materials: [],
+      expenses: [],
+      timeEntries: [...d1, ...d2, ...d3],
+      workers: [WORKER],
+      siteCoords: SITE_COORDS,
+      isTravel: true,
+      route: { kmOneWay: 200, tollOneWay: 25 },
+      travelSettings: { fuel_l_100km: 10, fuel_price: 1.75, toll_eur_km: 0.10 },
+    });
+    assert.equal(res.laborDaysCount, 3);
+    assert.equal(res.laborCost, 1050);
+    assert.equal(res.tripsCount, 1);
+    assert.equal(res.overnightNightsCount, 2);
+    assert.equal(res.overnightCost, 200);
+    assert.equal(res.fuelCost, 70);
+    assert.equal(res.tollsCost, 50);
+    assert.equal(res.travelCost, 120);
+    assert.equal(res.totalCost, 1370); // 1050 + 120 + 200
+    assert.equal(res.margin, 1130);
+    assert.equal(res.outcome, 'utile');
+  });
+
+  test('piano caso 3: timbratura vicino ma non ammessa (esclusa: 0 manodopera, 0 viaggio, 0 notti)', () => {
+    const nearNotAdmitted = makeDayEntries('2026-11-26', 45.7379, 7.3374, 8, SITE_ID);
+    const res = computeSiteEconomics({
+      siteId: SITE_ID,
+      revenue: 1000,
+      materials: [],
+      expenses: [],
+      timeEntries: nearNotAdmitted,
+      workers: [WORKER],
+      siteCoords: SITE_COORDS,
+      isTravel: true,
+      route: { kmOneWay: 200, tollOneWay: 25 },
+      overrides: [{ worker_id: WORKER.id, work_date: '2026-11-26', decision: 'esclusa', note: 'Non ammesso' }],
+    });
+    assert.equal(res.laborDaysCount, 0);
+    assert.equal(res.laborCost, 0);
+    assert.equal(res.tripsCount, 0);
+    assert.equal(res.travelCost, 0);
+    assert.equal(res.overnightNightsCount, 0);
+    assert.equal(res.overnightCost, 0);
+    assert.equal(res.totalCost, 0);
+    assert.equal(res.margin, 1000);
+  });
+
+  test('spunta manuale dormito fuori sì/no sovrascrive il rilevamento automatico', () => {
+    const d1 = makeDayEntries('2026-11-26', SITE_COORDS.lat, SITE_COORDS.lng, 8);
+    const d2 = makeDayEntries('2026-11-27', SITE_COORDS.lat, SITE_COORDS.lng, 8);
+    // In automatico d1->d2 ad Aosta conterebbe 1 notte e 1 viaggio; forziamo overnight_stay=false -> 0 notti e 2 viaggi
+    const res = computeSiteEconomics({
+      siteId: SITE_ID,
+      revenue: 2000,
+      materials: [],
+      expenses: [],
+      timeEntries: [...d1, ...d2],
+      workers: [WORKER],
+      siteCoords: SITE_COORDS,
+      isTravel: true,
+      route: { kmOneWay: 100, tollOneWay: 10 },
+      overrides: [{ worker_id: WORKER.id, work_date: '2026-11-26', decision: 'ammessa', overnight_stay: false }],
+    });
+    assert.equal(res.overnightNightsCount, 0);
+    assert.equal(res.overnightCost, 0);
+    assert.equal(res.tripsCount, 2);
+    assert.equal(res.fuelCost, 70); // 2 × (200 × 0.1 × 1.75)
+    assert.equal(res.tollsCost, 40); // 2 × 20
   });
 
   test('computeAllSitesEconomics calcola in batch con le stesse regole', () => {

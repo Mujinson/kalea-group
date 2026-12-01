@@ -7,7 +7,7 @@ import { useRealtimeSubscription } from '@/hooks/useRealtimeSubscription';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { computeRevenueSummary } from '@/lib/revenueSources';
-import { computeAllSitesEconomics, OUTCOME_META, type AttendanceOverrideRow } from '@/lib/siteEconomics';
+import { computeAllSitesEconomics, OUTCOME_META, type AttendanceOverrideRow, type SiteTravelSettings } from '@/lib/siteEconomics';
 import FinanceOverviewBlock from '@/components/admin/FinanceOverviewBlock';
 import RevenueFunnelBlock from '@/components/admin/RevenueFunnelBlock';
 import CrewCostDashboardBlock from '@/components/admin/CrewCostDashboardBlock';
@@ -262,6 +262,7 @@ const AdminOverview = () => {
   const [workers, setWorkers] = useState<any[]>([]);
   const [siteOverrides, setSiteOverrides] = useState<AttendanceOverrideRow[]>([]);
   const [trasfertaKm, setTrasfertaKm] = useState<number>(150);
+  const [travelSettings, setTravelSettings] = useState<SiteTravelSettings | null>(null);
   const [goal, setGoal] = useState<number>(400000);
 
   const fetchAll = useCallback(async () => {
@@ -294,8 +295,8 @@ const AdminOverview = () => {
             .order('event_at', { ascending: true })
         ),
         fetchAllRows(supabase.from('workers').select('id,user_id,first_name,last_name,hourly_cost')),
-        fetchAllRows(supabase.from('site_attendance_overrides').select('site_id,worker_id,work_date,decision,note')),
-        supabase.from('crew_cost_settings').select('trasferta_km').limit(1).maybeSingle(),
+        fetchAllRows(supabase.from('site_attendance_overrides').select('site_id,worker_id,work_date,decision,note,overnight_stay')),
+        supabase.from('crew_cost_settings').select('trasferta_km,fuel_l_100km,fuel_price,toll_eur_km').limit(1).maybeSingle(),
       ]);
       setQuotes(q || []); setSales(s || []);
       setSites(c || []); setLeads(l || []); setSupplierPayments(sp || []); setPaymentAgreements(pa || []);
@@ -309,6 +310,13 @@ const AdminOverview = () => {
       setSiteOverrides((sov || []) as AttendanceOverrideRow[]);
       const km = Number((ccs as any)?.data?.trasferta_km);
       if (Number.isFinite(km) && km > 0) setTrasfertaKm(km);
+      if ((ccs as any)?.data) {
+        setTravelSettings({
+          fuel_l_100km: (ccs as any).data.fuel_l_100km,
+          fuel_price: (ccs as any).data.fuel_price,
+          toll_eur_km: (ccs as any).data.toll_eur_km,
+        });
+      }
       const goalVal = (gs as any)?.data?.value?.amount;
       if (typeof goalVal === 'number') setGoal(goalVal);
       setLastSync(new Date());
@@ -429,8 +437,9 @@ const AdminOverview = () => {
         workers,
         overrides: siteOverrides,
         trasfertaKm,
+        travelSettings,
       }),
-    [sites, customerInvoices, paymentSchedules, siteMaterials, siteExpenses, workerTimeEntries, workers, siteOverrides, trasfertaKm]
+    [sites, customerInvoices, paymentSchedules, siteMaterials, siteExpenses, workerTimeEntries, workers, siteOverrides, trasfertaKm, travelSettings]
   );
 
   const siteEconomicsRows = useMemo(
@@ -782,7 +791,14 @@ const AdminOverview = () => {
                           {[info.luogo, info.rif && `Rif. ${info.rif}`].filter(Boolean).join(' · ')}
                         </div>
                       </td>
-                      <td className="py-2 px-2 text-right tabular-nums font-medium">{eur(eco.revenue)}</td>
+                      <td className="py-2 px-2 text-right tabular-nums font-medium">
+                        <div>{eur(eco.revenue)}</div>
+                        {eco.revenue === 0 && eco.contractAmount > 0 && (
+                          <div className="text-[10px] font-normal" style={{ color: 'var(--crm-ink-muted)' }}>
+                            Contratto {eur(eco.contractAmount)}
+                          </div>
+                        )}
+                      </td>
                       <td className="py-2 px-2 text-right tabular-nums text-orange-600">{eur(eco.totalCost)}</td>
                       <td className={`py-2 px-2 text-right tabular-nums font-semibold ${OUTCOME_META[eco.outcome].textClass}`}>
                         {eur(eco.margin)}

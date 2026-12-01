@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { fmtEur } from '@/lib/finance';
 import type { AttendanceDecision, SiteAttendanceDay } from '@/lib/siteEconomics';
-import { Check, ChevronUp, MapPin, Plus, RotateCcw, X } from 'lucide-react';
+import { Check, ChevronUp, MapPin, Moon, Plus, RotateCcw, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface SiteAttendancePanelProps {
@@ -30,8 +30,18 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
   const [showOther, setShowOther] = useState(false);
 
   const setDecision = useMutation({
-    mutationFn: async ({ workerId, workDate, decision }: { workerId: string; workDate: string; decision: AttendanceDecision | null }) => {
-      if (decision === null) {
+    mutationFn: async ({
+      workerId,
+      workDate,
+      decision,
+      overnightStay,
+    }: {
+      workerId: string;
+      workDate: string;
+      decision: AttendanceDecision | null;
+      overnightStay?: boolean | null;
+    }) => {
+      if (decision === null && overnightStay == null) {
         const { error } = await supabase
           .from('site_attendance_overrides')
           .delete()
@@ -42,18 +52,17 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
         return;
       }
       const { data: authData } = await supabase.auth.getUser();
+      const payload: Record<string, any> = {
+        site_id: siteId,
+        worker_id: workerId,
+        work_date: workDate,
+        decision: decision ?? 'ammessa',
+        decided_by: authData.user?.id ?? null,
+      };
+      if (overnightStay !== undefined) payload.overnight_stay = overnightStay;
       const { error } = await supabase
         .from('site_attendance_overrides')
-        .upsert(
-          {
-            site_id: siteId,
-            worker_id: workerId,
-            work_date: workDate,
-            decision,
-            decided_by: authData.user?.id ?? null,
-          },
-          { onConflict: 'site_id,worker_id,work_date' }
-        );
+        .upsert(payload as any, { onConflict: 'site_id,worker_id,work_date' });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -109,6 +118,11 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
                   {d.status === 'ammessa' && <Badge className="text-[10px] py-0 bg-green-600 text-white hover:bg-green-600">Ammessa</Badge>}
                   {d.status === 'esclusa' && <Badge variant="destructive" className="text-[10px] py-0">Esclusa</Badge>}
                   {d.status === 'fuori_raggio' && <Badge variant="outline" className="text-[10px] py-0">Fuori 3 km</Badge>}
+                  {d.included && d.stayedOvernight && (
+                    <Badge variant="secondary" className="text-[10px] py-0 bg-indigo-100 text-indigo-800 hover:bg-indigo-100">
+                      Notte fuori +{fmtEur(d.overnightCost)}
+                    </Badge>
+                  )}
                 </div>
                 <div className="text-[11px] text-muted-foreground flex flex-wrap gap-x-3 gap-y-0.5">
                   <span>
@@ -122,7 +136,28 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
               </div>
 
               {d.workerId && (
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex flex-wrap items-center gap-1 shrink-0">
+                  {d.included && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={d.stayedOvernight ? 'secondary' : 'outline'}
+                      className={`h-7 px-2 text-[11px] ${d.stayedOvernight ? 'bg-indigo-100 text-indigo-900 hover:bg-indigo-200' : ''}`}
+                      title="Dormito fuori sì/no (+100 € albergo e cena)"
+                      disabled={setDecision.isPending}
+                      onClick={() =>
+                        setDecision.mutate({
+                          workerId: d.workerId!,
+                          workDate: d.workDate,
+                          decision: d.overrideDecision ?? 'ammessa',
+                          overnightStay: !d.stayedOvernight,
+                        })
+                      }
+                    >
+                      <Moon className="w-3 h-3 mr-1" />
+                      {d.stayedOvernight ? 'Notte: Sì' : 'Notte: No'}
+                    </Button>
+                  )}
                   <Button
                     type="button"
                     size="sm"
@@ -134,6 +169,7 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
                         workerId: d.workerId!,
                         workDate: d.workDate,
                         decision: d.overrideDecision === 'ammessa' ? null : 'ammessa',
+                        overnightStay: d.overrideDecision === 'ammessa' ? null : d.overnightOverride,
                       })
                     }
                   >
@@ -150,12 +186,13 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
                         workerId: d.workerId!,
                         workDate: d.workDate,
                         decision: d.overrideDecision === 'esclusa' ? null : 'esclusa',
+                        overnightStay: null,
                       })
                     }
                   >
                     <X className="w-3 h-3 mr-1" /> Escludi
                   </Button>
-                  {d.overrideDecision !== null && (
+                  {(d.overrideDecision !== null || d.overnightOverride !== null) && (
                     <Button
                       type="button"
                       size="sm"
@@ -164,7 +201,12 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
                       title="Ripristina regola GPS"
                       disabled={setDecision.isPending}
                       onClick={() =>
-                        setDecision.mutate({ workerId: d.workerId!, workDate: d.workDate, decision: null })
+                        setDecision.mutate({
+                          workerId: d.workerId!,
+                          workDate: d.workDate,
+                          decision: null,
+                          overnightStay: null,
+                        })
                       }
                     >
                       <RotateCcw className="w-3 h-3" />

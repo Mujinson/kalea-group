@@ -1015,6 +1015,7 @@ export type Database = {
           contact_name: string | null
           contact_phone: string | null
           contact_surname: string | null
+          contract_amount: number | null
           country: string | null
           created_at: string
           customer_id: string | null
@@ -1050,6 +1051,9 @@ export type Database = {
           province: string | null
           quote_id: string | null
           region: string | null
+          route_calculated_at: string | null
+          route_km_one_way: number | null
+          route_toll_one_way: number | null
           sale_id: string | null
           salesperson_id: string | null
           start_date: string | null
@@ -1075,6 +1079,7 @@ export type Database = {
           contact_name?: string | null
           contact_phone?: string | null
           contact_surname?: string | null
+          contract_amount?: number | null
           country?: string | null
           created_at?: string
           customer_id?: string | null
@@ -1110,6 +1115,9 @@ export type Database = {
           province?: string | null
           quote_id?: string | null
           region?: string | null
+          route_calculated_at?: string | null
+          route_km_one_way?: number | null
+          route_toll_one_way?: number | null
           sale_id?: string | null
           salesperson_id?: string | null
           start_date?: string | null
@@ -1134,6 +1142,7 @@ export type Database = {
           contact_name?: string | null
           contact_phone?: string | null
           contact_surname?: string | null
+          contract_amount?: number | null
           country?: string | null
           created_at?: string
           customer_id?: string | null
@@ -1169,6 +1178,9 @@ export type Database = {
           province?: string | null
           quote_id?: string | null
           region?: string | null
+          route_calculated_at?: string | null
+          route_km_one_way?: number | null
+          route_toll_one_way?: number | null
           sale_id?: string | null
           salesperson_id?: string | null
           start_date?: string | null
@@ -4197,6 +4209,7 @@ export type Database = {
           decision: string
           id: string
           note: string | null
+          overnight_stay: boolean | null
           site_id: string
           updated_at: string
           work_date: string
@@ -4209,6 +4222,7 @@ export type Database = {
           decision: string
           id?: string
           note?: string | null
+          overnight_stay?: boolean | null
           site_id: string
           updated_at?: string
           work_date: string
@@ -4220,6 +4234,7 @@ export type Database = {
           decision?: string
           id?: string
           note?: string | null
+          overnight_stay?: boolean | null
           site_id?: string
           updated_at?: string
           work_date?: string

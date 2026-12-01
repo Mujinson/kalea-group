@@ -1,6 +1,7 @@
 import { haversineMeters } from './geo';
 import { computeMargin, jobRevenue } from './margin';
 import { summarizeDay, type TimeEntry } from './timbrature';
+import { DEFAULT_CREW_SETTINGS } from './crewCosts';
 
 export const SITE_PROXIMITY_METERS = 3000;
 export const NORMAL_DAILY_RATE = 260;
@@ -8,11 +9,14 @@ export const TRAVEL_DAILY_RATE = 350;
 export const STANDARD_DAY_HOURS = 8;
 export const BREAK_EVEN_EPSILON = 1;
 export const DEFAULT_ORIGIN_COORDS = { lat: 45.7318, lng: 9.7276 }; // Alzano Lombardo (BG)
+export const OVERNIGHT_STAY_COST = 100; // € fissi per persona a notte (albergo + cena)
+export const HOME_PROXIMITY_METERS = 30000; // 30 km da casa/sede per rilevare il rientro serale
 
 export type TravelMode = 'auto' | 'on' | 'off';
 export type AttendanceDecision = 'ammessa' | 'esclusa';
 export type AttendanceStatus = 'gps' | 'ammessa' | 'esclusa' | 'fuori_raggio';
 export type EconomicsOutcome = 'utile' | 'perdita' | 'pari';
+export type RouteSource = 'percorso_reale' | 'stima_gps' | 'nessuna';
 
 export const OUTCOME_META: Record<EconomicsOutcome, { label: string; badgeClass: string; textClass: string }> = {
   utile: { label: 'In utile', badgeClass: 'bg-green-600 text-white hover:bg-green-600', textClass: 'text-green-600' },
@@ -48,6 +52,19 @@ export interface AttendanceOverrideRow {
   work_date: string;
   decision: AttendanceDecision;
   note?: string | null;
+  overnight_stay?: boolean | null;
+}
+
+export interface SiteTravelSettings {
+  fuel_l_100km?: number | string | null;
+  fuel_price?: number | string | null;
+  toll_eur_km?: number | string | null;
+  overnight_cost?: number | string | null;
+}
+
+export interface SiteRouteCache {
+  kmOneWay?: number | string | null;
+  tollOneWay?: number | string | null;
 }
 
 export interface SiteAttendanceDay {
@@ -68,6 +85,9 @@ export interface SiteAttendanceDay {
   cost: number;
   overrideDecision: AttendanceDecision | null;
   overrideNote: string | null;
+  stayedOvernight: boolean;
+  overnightOverride: boolean | null;
+  overnightCost: number;
 }
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -76,6 +96,41 @@ const num = (v: unknown): number => {
   return Number.isFinite(n) ? n : 0;
 };
 const hasCoord = (v: unknown): v is number => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
+
+function diffCalendarDays(isoA: string, isoB: string): number {
+  const a = Date.parse(`${isoA.slice(0, 10)}T00:00:00Z`);
+  const b = Date.parse(`${isoB.slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 999;
+  return Math.round((b - a) / 86400000);
+}
+
+function detectAutoOvernight(
+  entries: (TimeEntry & { worker_id?: string | null })[],
+  homeCoords: { lat: number; lng: number },
+  siteLat: number | null,
+  siteLng: number | null
+): boolean {
+  // Se il cantiere è vicino a casa (< 30 km), in automatico non si dorme fuori
+  if (siteLat !== null && siteLng !== null) {
+    const siteDistM = haversineMeters(homeCoords.lat, homeCoords.lng, siteLat, siteLng);
+    if (siteDistM < HOME_PROXIMITY_METERS) return false;
+  }
+  const sorted = [...entries].sort((a, b) => a.event_at.localeCompare(b.event_at));
+  const arriveHome = [...sorted].reverse().find((e) => e.event_type === 'arrive_home');
+  if (arriveHome) {
+    if (hasCoord(arriveHome.latitude) && hasCoord(arriveHome.longitude)) {
+      const dHome = haversineMeters(Number(arriveHome.latitude), Number(arriveHome.longitude), homeCoords.lat, homeCoords.lng);
+      return dHome > HOME_PROXIMITY_METERS;
+    }
+    return false;
+  }
+  const lastGps = [...sorted].reverse().find((e) => hasCoord(e.latitude) && hasCoord(e.longitude));
+  if (lastGps) {
+    const dHome = haversineMeters(Number(lastGps.latitude), Number(lastGps.longitude), homeCoords.lat, homeCoords.lng);
+    return dHome > HOME_PROXIMITY_METERS;
+  }
+  return siteLat !== null && siteLng !== null;
+}
 
 export function resolveIsTravel(
   mode: TravelMode | null | undefined,
@@ -164,6 +219,13 @@ export interface ComputeSiteEconomicsInput {
   /** Override della tariffa giornaliera; passare null/0 per usare il fallback workers.hourly_cost × 8 */
   dailyRateOverride?: number | null;
   proximityMeters?: number;
+  /** Percorso reale salvato in cache sul cantiere (da route-cost) */
+  route?: SiteRouteCache | null;
+  /** Impostazioni carburante/pedaggi/notte (default da crew_cost_settings) */
+  travelSettings?: SiteTravelSettings | null;
+  /** Impostare false per disattivare il calcolo automatico di viaggio e notti */
+  includeTravelCosts?: boolean;
+  originCoords?: { lat: number; lng: number };
 }
 
 export function computeSiteEconomics(input: ComputeSiteEconomicsInput) {
@@ -171,6 +233,13 @@ export function computeSiteEconomics(input: ComputeSiteEconomicsInput) {
   const siteLat = hasCoord(input.siteCoords.lat) ? Number(input.siteCoords.lat) : null;
   const siteLng = hasCoord(input.siteCoords.lng) ? Number(input.siteCoords.lng) : null;
   const hasSiteCoords = siteLat !== null && siteLng !== null;
+  const originCoords = input.originCoords ?? DEFAULT_ORIGIN_COORDS;
+  const includeTravelCosts = input.includeTravelCosts !== false;
+
+  const fuelL100km = num(input.travelSettings?.fuel_l_100km ?? DEFAULT_CREW_SETTINGS.fuel_l_100km);
+  const fuelPrice = num(input.travelSettings?.fuel_price ?? DEFAULT_CREW_SETTINGS.fuel_price);
+  const tollEurKm = num(input.travelSettings?.toll_eur_km ?? DEFAULT_CREW_SETTINGS.toll_eur_km);
+  const overnightRate = num(input.travelSettings?.overnight_cost ?? OVERNIGHT_STAY_COST);
 
   const workerById = new Map<string, SiteWorkerRow>();
   const workerByUser = new Map<string, SiteWorkerRow>();
@@ -205,10 +274,12 @@ export function computeSiteEconomics(input: ComputeSiteEconomicsInput) {
     : (input.isTravel ? TRAVEL_DAILY_RATE : NORMAL_DAILY_RATE);
 
   const allWorkerDays: SiteAttendanceDay[] = [];
+  const entriesByDayKey = new Map<string, (TimeEntry & { worker_id?: string | null })[]>();
 
   for (const [key, entries] of byDay) {
     const sample = entries[0];
     if (!sample) continue;
+    entriesByDayKey.set(key, entries);
     const workDate = String(sample.event_date || '').slice(0, 10);
     const w = resolveWorker(sample.worker_id, sample.user_id);
     const workerId = w?.id ?? sample.worker_id ?? null;
@@ -272,6 +343,9 @@ export function computeSiteEconomics(input: ComputeSiteEconomicsInput) {
       cost,
       overrideDecision: ov?.decision ?? null,
       overrideNote: ov?.note ?? null,
+      stayedOvernight: false,
+      overnightOverride: ov?.overnight_stay ?? null,
+      overnightCost: 0,
     });
   }
 
@@ -280,6 +354,110 @@ export function computeSiteEconomics(input: ComputeSiteEconomicsInput) {
   const relevantDays = allWorkerDays.filter((d) => d.withinRadius || d.linkedToSite || d.overrideDecision !== null);
   const includedList = relevantDays.filter((d) => d.included);
 
+  // Calcolo notti fuori (+100 €/notte per persona) e viaggi A/R
+  let overnightNightsCount = 0;
+  let overnightCost = 0;
+  let tripsCount = 0;
+  let fuelCost = 0;
+  let tollsCost = 0;
+  let travelCost = 0;
+  let routeKmOneWay: number | null = null;
+  let routeTollOneWay: number | null = null;
+  let routeSource: RouteSource = 'nessuna';
+
+  if (includeTravelCosts && includedList.length > 0) {
+    // 1) Notti fuori per singolo operaio (giornate incluse ordinate cronologicamente)
+    const byWorker = new Map<string, SiteAttendanceDay[]>();
+    for (const d of includedList) {
+      const wId = d.workerId || d.workerName;
+      const arr = byWorker.get(wId);
+      if (arr) arr.push(d);
+      else byWorker.set(wId, [d]);
+    }
+
+    let firstStartHomeCoords: { lat: number; lng: number } | null = null;
+
+    for (const workerDays of byWorker.values()) {
+      workerDays.sort((a, b) => a.workDate.localeCompare(b.workDate));
+      let workerHome = originCoords;
+      for (const d of workerDays) {
+        const dayEntries = entriesByDayKey.get(d.key) || [];
+        const startHome = dayEntries.find((e) => e.event_type === 'start_home' && hasCoord(e.latitude) && hasCoord(e.longitude));
+        if (startHome) {
+          workerHome = { lat: Number(startHome.latitude), lng: Number(startHome.longitude) };
+          if (!firstStartHomeCoords) firstStartHomeCoords = workerHome;
+          break;
+        }
+      }
+
+      for (let i = 0; i < workerDays.length; i++) {
+        const curr = workerDays[i]!;
+        const next = workerDays[i + 1];
+        const hasConsecutiveNext = next != null && diffCalendarDays(curr.workDate, next.workDate) === 1;
+
+        let stayed = false;
+        if (curr.overnightOverride === true) {
+          stayed = true;
+        } else if (curr.overnightOverride === false) {
+          stayed = false;
+        } else if (hasConsecutiveNext) {
+          const dayEntries = entriesByDayKey.get(curr.key) || [];
+          stayed = detectAutoOvernight(dayEntries, workerHome, siteLat, siteLng);
+        }
+
+        curr.stayedOvernight = stayed;
+        curr.overnightCost = stayed ? r2(overnightRate) : 0;
+        if (stayed) overnightNightsCount += 1;
+      }
+    }
+
+    overnightCost = r2(overnightNightsCount * overnightRate);
+
+    // 2) Viaggi A/R sul cantiere (1 viaggio per trasferta continua, oppure 1 al giorno se rientra a casa)
+    const dateSet = new Map<string, boolean>(); // date -> qualcuno ha dormito fuori quella sera
+    for (const d of includedList) {
+      dateSet.set(d.workDate, Boolean(dateSet.get(d.workDate)) || d.stayedOvernight);
+    }
+    const sortedDates = [...dateSet.keys()].sort();
+    for (let i = 0; i < sortedDates.length; i++) {
+      if (i === 0) {
+        tripsCount += 1;
+      } else {
+        const prevDate = sortedDates[i - 1]!;
+        const currDate = sortedDates[i]!;
+        const continuedStay = diffCalendarDays(prevDate, currDate) === 1 && Boolean(dateSet.get(prevDate));
+        if (!continuedStay) tripsCount += 1;
+      }
+    }
+
+    // 3) Distanza e pedaggio A/R (percorso reale in cache, altrimenti fallback GPS + 0,10 €/km)
+    const cachedKm = hasCoord(input.route?.kmOneWay) && Number(input.route?.kmOneWay) > 0
+      ? Number(input.route?.kmOneWay)
+      : null;
+    const cachedToll = hasCoord(input.route?.tollOneWay) && Number(input.route?.tollOneWay) >= 0
+      ? Number(input.route?.tollOneWay)
+      : null;
+
+    if (cachedKm !== null) {
+      routeKmOneWay = r2(cachedKm);
+      routeTollOneWay = cachedToll !== null ? r2(cachedToll) : r2(cachedKm * tollEurKm);
+      routeSource = 'percorso_reale';
+    } else if (hasSiteCoords) {
+      const refOrigin = firstStartHomeCoords ?? originCoords;
+      const distKm = haversineMeters(refOrigin.lat, refOrigin.lng, siteLat, siteLng) / 1000;
+      routeKmOneWay = Math.round(distKm * 10) / 10;
+      routeTollOneWay = r2(routeKmOneWay * tollEurKm);
+      routeSource = 'stima_gps';
+    }
+
+    if (routeKmOneWay !== null && routeKmOneWay > 0 && tripsCount > 0) {
+      const kmAR = routeKmOneWay * 2;
+      fuelCost = r2(kmAR * (fuelL100km / 100) * fuelPrice * tripsCount);
+      tollsCost = r2((routeTollOneWay ?? 0) * 2 * tripsCount);
+      travelCost = r2(fuelCost + tollsCost);
+    }
+  }
+
   const laborCost = r2(includedList.reduce((s, d) => s + d.cost, 0));
   const regularHours = r2(includedList.reduce((s, d) => s + d.regularHours, 0));
   const overtimeHours = r2(includedList.reduce((s, d) => s + d.overtimeHours, 0));
@@ -287,16 +465,19 @@ export function computeSiteEconomics(input: ComputeSiteEconomicsInput) {
 
   const expenses = splitSiteExpenses(input.expenses);
   const materialsCost = r2(sumSiteMaterials(input.materials) + expenses.materialExpenses);
+  const travelAndOvernight = r2(travelCost + overnightCost);
 
   const current = computeMargin(input.revenue, {
     materials: materialsCost,
     labor: laborCost,
     expenses: expenses.sustained,
+    other: travelAndOvernight,
   });
   const withPlanned = computeMargin(input.revenue, {
     materials: materialsCost,
     labor: laborCost,
     expenses: r2(expenses.sustained + expenses.planned),
+    other: travelAndOvernight,
   });
 
   return {
@@ -307,6 +488,15 @@ export function computeSiteEconomics(input: ComputeSiteEconomicsInput) {
     regularHours,
     overtimeHours,
     totalHours,
+    tripsCount,
+    routeKmOneWay,
+    routeTollOneWay,
+    routeSource,
+    fuelCost,
+    tollsCost,
+    travelCost,
+    overnightNightsCount,
+    overnightCost,
     sustainedExpenses: expenses.sustained,
     sustainedExpensesCount: expenses.sustainedCount,
     plannedExpenses: expenses.planned,
@@ -333,6 +523,9 @@ export interface SiteRecordForEconomics {
   latitude?: number | string | null;
   longitude?: number | string | null;
   travel_mode?: TravelMode | string | null;
+  contract_amount?: number | string | null;
+  route_km_one_way?: number | string | null;
+  route_toll_one_way?: number | string | null;
 }
 
 export interface ComputeAllSitesEconomicsInput {
@@ -345,11 +538,12 @@ export interface ComputeAllSitesEconomicsInput {
   workers: SiteWorkerRow[];
   overrides?: AttendanceOverrideRow[];
   trasfertaKm?: number;
+  travelSettings?: SiteTravelSettings | null;
 }
 
 export function computeAllSitesEconomics(
   input: ComputeAllSitesEconomicsInput
-): Map<string, SiteEconomicsResult & { isTravel: boolean; distanceFromOriginKm: number | null }> {
+): Map<string, SiteEconomicsResult & { isTravel: boolean; distanceFromOriginKm: number | null; contractAmount: number }> {
   const thresholdKm = input.trasfertaKm && input.trasfertaKm > 0 ? input.trasfertaKm : 150;
 
   const matBySite = new Map<string, SiteMaterialRow[]>();
@@ -376,7 +570,7 @@ export function computeAllSitesEconomics(
     else ovBySite.set(ov.site_id, [ov]);
   }
 
-  const result = new Map<string, SiteEconomicsResult & { isTravel: boolean; distanceFromOriginKm: number | null }>();
+  const result = new Map<string, SiteEconomicsResult & { isTravel: boolean; distanceFromOriginKm: number | null; contractAmount: number }>();
 
   for (const site of input.sites) {
     const revenue = jobRevenue(
@@ -387,6 +581,7 @@ export function computeAllSitesEconomics(
     const siteCoords = { lat: site.latitude ?? null, lng: site.longitude ?? null };
     const mode = (site.travel_mode === 'on' || site.travel_mode === 'off' ? site.travel_mode : 'auto') as TravelMode;
     const { isTravel, distanceFromOriginKm } = resolveIsTravel(mode, siteCoords, thresholdKm);
+    const contractAmount = r2(num(site.contract_amount));
 
     const eco = computeSiteEconomics({
       siteId: site.id,
@@ -398,8 +593,13 @@ export function computeAllSitesEconomics(
       siteCoords,
       overrides: ovBySite.get(site.id) || [],
       isTravel,
+      route: {
+        kmOneWay: site.route_km_one_way,
+        tollOneWay: site.route_toll_one_way,
+      },
+      travelSettings: input.travelSettings,
     });
-    result.set(site.id, { ...eco, isTravel, distanceFromOriginKm });
+    result.set(site.id, { ...eco, isTravel, distanceFromOriginKm, contractAmount });
   }
 
   return result;

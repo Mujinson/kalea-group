@@ -20,14 +20,14 @@ const CantieriMarginalita = () => {
     queryKey: ['cantieri-marginalita'],
     queryFn: async () => {
       const [sites, cInv, ps, mats, exp, workers, overrides, settings, fixed, timeEntries] = await Promise.all([
-        supabase.from('construction_sites').select('id, title, city, status, budget_amount, sale_id, quote_id, latitude, longitude, travel_mode'),
+        supabase.from('construction_sites').select('id, title, city, status, budget_amount, contract_amount, sale_id, quote_id, latitude, longitude, travel_mode, route_km_one_way, route_toll_one_way'),
         supabase.from('customer_invoices').select('id, site_id, quote_id, subtotal, total, status, paid_amount, invoice_date, due_date, created_at'),
         supabase.from('payment_schedules').select('sale_id, invoice_id, amount, is_paid, paid_date, due_date, is_invoiced, invoiced_amount'),
         supabase.from('site_materials').select('site_id, total_cost, quantity, unit_cost'),
         supabase.from('site_expenses').select('site_id, amount, notes, expense_type'),
         supabase.from('workers').select('id, user_id, first_name, last_name, hourly_cost'),
-        supabase.from('site_attendance_overrides').select('site_id, worker_id, work_date, decision, note'),
-        supabase.from('crew_cost_settings').select('trasferta_km').limit(1).maybeSingle(),
+        supabase.from('site_attendance_overrides').select('site_id, worker_id, work_date, decision, note, overnight_stay'),
+        supabase.from('crew_cost_settings').select('trasferta_km, fuel_l_100km, fuel_price, toll_eur_km').limit(1).maybeSingle(),
         supabase.from('fixed_costs').select('amount, frequency'),
         fetchAllRows(
           supabase
@@ -48,6 +48,13 @@ const CantieriMarginalita = () => {
         workers: (workers.data || []) as any[],
         overrides: (overrides.data || []) as AttendanceOverrideRow[],
         trasfertaKm: Number(settings.data?.trasferta_km || 150),
+        travelSettings: settings.data
+          ? {
+              fuel_l_100km: settings.data.fuel_l_100km,
+              fuel_price: settings.data.fuel_price,
+              toll_eur_km: settings.data.toll_eur_km,
+            }
+          : null,
       });
 
       const rows = (sites.data || []).map((s: any) => {
@@ -55,8 +62,10 @@ const CantieriMarginalita = () => {
         return {
           ...s,
           revenue: eco.revenue,
+          contractAmount: eco.contractAmount,
           materialsCost: eco.materialsCost,
           laborCost: eco.laborCost,
+          travelAndNights: eco.travelCost + eco.overnightCost,
           sustainedExpenses: eco.sustainedExpenses,
           plannedExpenses: eco.plannedExpenses,
           costs: eco.totalCost,
@@ -73,7 +82,7 @@ const CantieriMarginalita = () => {
   });
 
   const rows = useMemo(
-    () => [...(data?.rows || [])].filter((r: any) => r.revenue > 0 || r.costs > 0 || r.plannedExpenses > 0).sort((a: any, b: any) => b.margin - a.margin),
+    () => [...(data?.rows || [])].filter((r: any) => r.revenue > 0 || r.contractAmount > 0 || r.costs > 0 || r.plannedExpenses > 0).sort((a: any, b: any) => b.margin - a.margin),
     [data],
   );
 
@@ -107,9 +116,20 @@ const CantieriMarginalita = () => {
         columns={[
           { key: 'title', header: 'Cantiere', sortable: true, cell: (r) => <span className="font-medium">{r.title}</span> },
           { key: 'city', header: 'Città' },
-          { key: 'revenue', header: 'Ricavo netto', sortable: true, className: 'text-right', accessor: (r) => r.revenue, cell: (r) => fmtEur(r.revenue) },
+          {
+            key: 'revenue', header: 'Ricavo netto', sortable: true, className: 'text-right', accessor: (r) => r.revenue,
+            cell: (r) => (
+              <div>
+                <div>{fmtEur(r.revenue)}</div>
+                {r.revenue === 0 && r.contractAmount > 0 && (
+                  <div className="text-[11px] text-muted-foreground">Contratto {fmtEur(r.contractAmount)}</div>
+                )}
+              </div>
+            ),
+          },
           { key: 'materialsCost', header: 'Materiali', sortable: true, className: 'text-right', accessor: (r) => r.materialsCost, cell: (r) => fmtEur(r.materialsCost) },
           { key: 'laborCost', header: 'Manodopera', sortable: true, className: 'text-right', accessor: (r) => r.laborCost, cell: (r) => fmtEur(r.laborCost) },
+          { key: 'travelAndNights', header: 'Viaggio / Notti', sortable: true, className: 'text-right', accessor: (r) => r.travelAndNights, cell: (r) => (r.travelAndNights > 0 ? fmtEur(r.travelAndNights) : '—') },
           { key: 'sustainedExpenses', header: 'Spese', sortable: true, className: 'text-right', accessor: (r) => r.sustainedExpenses, cell: (r) => fmtEur(r.sustainedExpenses) },
           { key: 'plannedExpenses', header: 'Previste', sortable: true, className: 'text-right text-muted-foreground', accessor: (r) => r.plannedExpenses, cell: (r) => (r.plannedExpenses > 0 ? fmtEur(r.plannedExpenses) : '—') },
           {

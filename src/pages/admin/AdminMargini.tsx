@@ -29,8 +29,10 @@ interface MarginRow {
   salespersonId: string | null;
   salespersonName: string;
   revenue: number;
+  contractAmount: number;
   materials: number;
   labor: number;
+  travelAndNights: number;
   expenses: number;
   plannedExpenses: number;
   margin: number;
@@ -55,7 +57,7 @@ export default function AdminMargini() {
     (async () => {
       setLoading(true);
       const [sitesR, salesR, saleItemsR, matsR, expR, entriesR, workersR, ovR, settingsR, spR, prodR, invR, psR] = await Promise.all([
-        db.from('construction_sites').select('id,title,project_name,city,budget_amount,sale_id,quote_id,salesperson_id,start_date,planned_start_date,created_at,latitude,longitude,travel_mode'),
+        db.from('construction_sites').select('id,title,project_name,city,budget_amount,contract_amount,sale_id,quote_id,salesperson_id,start_date,planned_start_date,created_at,latitude,longitude,travel_mode,route_km_one_way,route_toll_one_way'),
         db.from('sales').select('id,sale_date,total_amount,sale_price,customer_name,created_at'),
         db.from('sale_items').select('sale_id,product_type,product_variant,quantity_sqm,unit_price,total_price'),
         db.from('site_materials').select('site_id,quantity,unit_cost,total_cost,product_id'),
@@ -67,8 +69,8 @@ export default function AdminMargini() {
             .order('event_at', { ascending: true })
         ),
         db.from('workers').select('id,user_id,first_name,last_name,hourly_cost'),
-        db.from('site_attendance_overrides').select('site_id,worker_id,work_date,decision,note'),
-        db.from('crew_cost_settings').select('trasferta_km').limit(1).maybeSingle(),
+        db.from('site_attendance_overrides').select('site_id,worker_id,work_date,decision,note,overnight_stay'),
+        db.from('crew_cost_settings').select('trasferta_km,fuel_l_100km,fuel_price,toll_eur_km').limit(1).maybeSingle(),
         db.from('salespeople').select('id,first_name,last_name'),
         db.from('catalog_products').select('id,product_code,net_cost'),
         db.from('customer_invoices').select('id,site_id,quote_id,subtotal,total,status,paid_amount,invoice_date,due_date,created_at'),
@@ -104,6 +106,13 @@ export default function AdminMargini() {
         workers,
         overrides,
         trasfertaKm,
+        travelSettings: settingsR.data
+          ? {
+              fuel_l_100km: settingsR.data.fuel_l_100km,
+              fuel_price: settingsR.data.fuel_price,
+              toll_eur_km: settingsR.data.toll_eur_km,
+            }
+          : null,
       });
 
       // --- materiali da sale_items (per vendite senza cantiere) ---
@@ -135,8 +144,10 @@ export default function AdminMargini() {
           salespersonId: s.salesperson_id || null,
           salespersonName: String((s.salesperson_id && spName.get(s.salesperson_id)) || '—'),
           revenue: eco.revenue,
+          contractAmount: eco.contractAmount,
           materials: eco.materialsCost,
           labor: eco.laborCost,
+          travelAndNights: eco.travelCost + eco.overnightCost,
           expenses: eco.sustainedExpenses,
           plannedExpenses: eco.plannedExpenses,
           margin: eco.margin,
@@ -171,8 +182,10 @@ export default function AdminMargini() {
           salespersonId: null,
           salespersonName: '—',
           revenue: eco.revenue,
+          contractAmount: 0,
           materials: eco.materialsCost,
           labor: eco.laborCost,
+          travelAndNights: 0,
           expenses: eco.sustainedExpenses,
           plannedExpenses: eco.plannedExpenses,
           margin: eco.margin,
@@ -275,6 +288,7 @@ export default function AdminMargini() {
                 <th className="p-3 text-right">Fatturato (imponibile)</th>
                 <th className="p-3 text-right">Materiali</th>
                 <th className="p-3 text-right">Manodopera</th>
+                <th className="p-3 text-right">Viaggio / Notti</th>
                 <th className="p-3 text-right">Spese</th>
                 <th className="p-3 text-right">Previste</th>
                 <th className="p-3 text-right">Margine attuale</th>
@@ -294,9 +308,15 @@ export default function AdminMargini() {
                     </td>
                     <td className="p-3 text-crm-ink-muted">{r.date || '—'}</td>
                     <td className="p-3 text-crm-ink-muted">{r.salespersonName}</td>
-                    <td className="p-3 text-right">{eur(r.revenue)}</td>
+                    <td className="p-3 text-right">
+                      <div>{eur(r.revenue)}</div>
+                      {r.revenue === 0 && r.contractAmount > 0 && (
+                        <div className="text-[11px] text-crm-ink-subtle">Contratto {eur(r.contractAmount)}</div>
+                      )}
+                    </td>
                     <td className="p-3 text-right text-crm-ink-muted">{eur(r.materials)}</td>
                     <td className="p-3 text-right text-crm-ink-muted">{eur(r.labor)}</td>
+                    <td className="p-3 text-right text-crm-ink-muted">{r.travelAndNights > 0 ? eur(r.travelAndNights) : '—'}</td>
                     <td className="p-3 text-right text-crm-ink-muted">{eur(r.expenses)}</td>
                     <td className="p-3 text-right text-crm-ink-muted">{r.plannedExpenses > 0 ? eur(r.plannedExpenses) : '—'}</td>
                     <td className={`p-3 text-right font-semibold ${OUTCOME_META[r.outcome].textClass}`}>{eur(r.margin)}</td>

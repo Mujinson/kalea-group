@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { fmtEur } from '@/lib/finance';
-import { TrendingUp } from 'lucide-react';
+import { Loader2, Route, TrendingUp } from 'lucide-react';
 import { jobRevenue } from '@/lib/margin';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import {
@@ -16,6 +16,7 @@ import {
   type AttendanceOverrideRow,
   type TravelMode,
 } from '@/lib/siteEconomics';
+import { DEFAULT_CREW_SETTINGS } from '@/lib/crewCosts';
 import { SiteAttendancePanel } from './SiteAttendancePanel';
 import { toast } from 'sonner';
 
@@ -37,7 +38,7 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
       const [siteRes, invRes, psRes, matRes, expRes, workersRes, settingsRes, ovRes] = await Promise.all([
         supabase
           .from('construction_sites')
-          .select('sale_id,quote_id,latitude,longitude,start_date,end_date,planned_start_date,planned_end_date,created_at,travel_mode')
+          .select('sale_id,quote_id,address,city,province,postal_code,country,latitude,longitude,start_date,end_date,planned_start_date,planned_end_date,created_at,travel_mode,contract_amount,route_km_one_way,route_toll_one_way,route_calculated_at')
           .eq('id', siteId)
           .maybeSingle(),
         supabase.from('customer_invoices').select('id,site_id,quote_id,subtotal,total,status,paid_amount,invoice_date,due_date,created_at'),
@@ -45,8 +46,8 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         supabase.from('site_materials').select('total_cost,quantity,unit_cost').eq('site_id', siteId),
         supabase.from('site_expenses').select('amount,notes,expense_type').eq('site_id', siteId),
         supabase.from('workers').select('id,user_id,first_name,last_name,hourly_cost'),
-        supabase.from('crew_cost_settings').select('trasferta_km').limit(1).maybeSingle(),
-        supabase.from('site_attendance_overrides').select('worker_id,work_date,decision,note').eq('site_id', siteId),
+        supabase.from('crew_cost_settings').select('origin,trasferta_km,fuel_l_100km,fuel_price,toll_eur_km').limit(1).maybeSingle(),
+        supabase.from('site_attendance_overrides').select('worker_id,work_date,decision,note,overnight_stay').eq('site_id', siteId),
       ]);
       if (siteRes.error) throw siteRes.error;
       if (invRes.error) throw invRes.error;
@@ -84,6 +85,9 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
       const thresholdKm = Number(settingsRes.data?.trasferta_km || 150);
       const siteCoords = { lat: site?.latitude ?? null, lng: site?.longitude ?? null };
       const { isTravel, distanceFromOriginKm } = resolveIsTravel(travelMode, siteCoords, thresholdKm);
+      const destination = [site?.address, site?.postal_code, site?.city, site?.province, site?.country]
+        .filter((v) => v && String(v).trim().length > 0)
+        .join(', ');
 
       const economics = computeSiteEconomics({
         siteId,
@@ -95,6 +99,17 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         siteCoords,
         overrides: (ovRes.data || []) as AttendanceOverrideRow[],
         isTravel,
+        route: {
+          kmOneWay: (site as any)?.route_km_one_way,
+          tollOneWay: (site as any)?.route_toll_one_way,
+        },
+        travelSettings: settingsRes.data
+          ? {
+              fuel_l_100km: settingsRes.data.fuel_l_100km,
+              fuel_price: settingsRes.data.fuel_price,
+              toll_eur_km: settingsRes.data.toll_eur_km,
+            }
+          : null,
       });
 
       return {
@@ -102,6 +117,10 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         travelMode,
         isTravel,
         distanceFromOriginKm,
+        contractAmount: Number((site as any)?.contract_amount || 0),
+        origin: settingsRes.data?.origin || DEFAULT_CREW_SETTINGS.origin,
+        tollEurKm: Number(settingsRes.data?.toll_eur_km ?? DEFAULT_CREW_SETTINGS.toll_eur_km),
+        destination,
         hasSiteCoords: site?.latitude != null && site?.longitude != null,
       };
     },
@@ -123,8 +142,48 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
     },
   });
 
+  const calcRoute = useMutation({
+    mutationFn: async () => {
+      if (!data?.destination || data.destination.length < 3) {
+        throw new Error('Inserisci prima l’indirizzo o la città del cantiere.');
+      }
+      const { data: res, error } = await supabase.functions.invoke('route-cost', {
+        body: {
+          origin: data.origin,
+          destination: data.destination,
+          tollEurKm: data.tollEurKm,
+        },
+      });
+      if (error) throw error;
+      if ((res as any)?.error) throw new Error((res as any).error);
+      const kmOneWay = Number((res as any)?.kmOneWay);
+      const tollOneWay = Number((res as any)?.tollOneWay || 0);
+      if (!Number.isFinite(kmOneWay) || kmOneWay <= 0) {
+        throw new Error('Percorso non trovato per questo indirizzo.');
+      }
+      const { error: upErr } = await supabase
+        .from('construction_sites')
+        .update({
+          route_km_one_way: kmOneWay,
+          route_toll_one_way: tollOneWay,
+          route_calculated_at: new Date().toISOString(),
+        } as any)
+        .eq('id', siteId);
+      if (upErr) throw upErr;
+      return { kmOneWay, tollOneWay };
+    },
+    onSuccess: ({ kmOneWay, tollOneWay }) => {
+      toast.success(`Percorso salvato: ${kmOneWay} km · Telepass ${fmtEur(tollOneWay)} (sola andata)`);
+      qc.invalidateQueries({ queryKey: ['site-economics', siteId] });
+    },
+    onError: (err: any) => {
+      toast.error(err?.message || 'Errore calcolo percorso');
+    },
+  });
+
   const eco = data?.economics;
   const revenue = eco?.revenue ?? 0;
+  const contractAmount = data?.contractAmount ?? 0;
   const totalCost = eco?.totalCost ?? 0;
   const margin = eco?.margin ?? 0;
   const marginPct = eco?.marginPct ?? 0;
@@ -135,6 +194,7 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
   const travelMode = data?.travelMode ?? 'auto';
   const isTravel = data?.isTravel ?? false;
   const activeDailyRate = isTravel ? TRAVEL_DAILY_RATE : NORMAL_DAILY_RATE;
+  const travelAndNights = (eco?.travelCost ?? 0) + (eco?.overnightCost ?? 0);
 
   return (
     <Card className="bg-white">
@@ -174,10 +234,13 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div>
             <p className="text-xs text-muted-foreground">Ricavo netto</p>
             <p className="text-lg font-bold">{fmtEur(revenue)}</p>
+            {contractAmount > 0 && (
+              <p className="text-[11px] text-muted-foreground">Contratto: {fmtEur(contractAmount)}</p>
+            )}
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Materiali</p>
@@ -189,6 +252,14 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
             <p className="text-[11px] text-muted-foreground">
               {eco?.laborDaysCount ?? 0} gg · {eco?.regularHours ?? 0}h
               {(eco?.overtimeHours ?? 0) > 0 ? ` + ${eco?.overtimeHours}h str.` : ''}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Viaggio &amp; Notti</p>
+            <p className="text-lg font-bold text-orange-600">{fmtEur(travelAndNights)}</p>
+            <p className="text-[11px] text-muted-foreground">
+              {eco?.tripsCount ?? 0} A/R ({fmtEur(eco?.fuelCost ?? 0)} benz. · {fmtEur(eco?.tollsCost ?? 0)} ped.)
+              {(eco?.overnightNightsCount ?? 0) > 0 ? ` · ${eco?.overnightNightsCount} notti (${fmtEur(eco?.overnightCost ?? 0)})` : ''}
             </p>
           </div>
           <div>
@@ -230,9 +301,28 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
           <span>Costi sostenuti su ricavi: {revenue > 0 ? `${((totalCost / revenue) * 100).toFixed(1)}%` : '—'}</span>
-          {data?.distanceFromOriginKm != null && (
-            <span>Distanza da sede: {data.distanceFromOriginKm} km</span>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {eco?.routeKmOneWay != null ? (
+              <span>
+                {eco.routeSource === 'percorso_reale' ? 'Percorso reale' : 'Stima GPS'}: {eco.routeKmOneWay} km · Telepass {fmtEur(eco.routeTollOneWay ?? 0)}/tratta
+              </span>
+            ) : data?.distanceFromOriginKm != null ? (
+              <span>Distanza da sede: {data.distanceFromOriginKm} km</span>
+            ) : null}
+            {data?.destination && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-6 px-2 text-[11px]"
+                disabled={calcRoute.isPending}
+                onClick={() => calcRoute.mutate()}
+              >
+                {calcRoute.isPending ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Route className="w-3 h-3 mr-1" />}
+                {eco?.routeSource === 'percorso_reale' ? 'Aggiorna percorso' : 'Calcola percorso'}
+              </Button>
+            )}
+          </div>
         </div>
 
         {budgetVal > 0 && (
