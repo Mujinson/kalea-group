@@ -197,6 +197,13 @@
       "when": 1796121165615,
       "tag": "0027_site_auto_from_quote_and_travel_costs",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796121470111,
+      "tag": "0028_site_contract_amount_total_with_vat",
+      "breakpoints": true
     }
   ]
 }

@@ -5,13 +5,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { fmtEur } from '@/lib/finance';
 import { Loader2, Route, TrendingUp } from 'lucide-react';
-import { jobRevenue } from '@/lib/margin';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import {
   computeSiteEconomics,
   NORMAL_DAILY_RATE,
   OUTCOME_META,
   resolveIsTravel,
+  resolveSiteTotalAmount,
   TRAVEL_DAILY_RATE,
   type AttendanceOverrideRow,
   type TravelMode,
@@ -35,14 +35,12 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
   const { data } = useQuery({
     queryKey: ['site-economics', siteId],
     queryFn: async () => {
-      const [siteRes, invRes, psRes, matRes, expRes, workersRes, settingsRes, ovRes] = await Promise.all([
+      const [siteRes, matRes, expRes, workersRes, settingsRes, ovRes] = await Promise.all([
         supabase
           .from('construction_sites')
-          .select('sale_id,quote_id,address,city,province,postal_code,country,latitude,longitude,start_date,end_date,planned_start_date,planned_end_date,created_at,travel_mode,contract_amount,route_km_one_way,route_toll_one_way,route_calculated_at')
+          .select('sale_id,quote_id,address,city,province,postal_code,country,latitude,longitude,start_date,end_date,planned_start_date,planned_end_date,created_at,travel_mode,budget_amount,contract_amount,route_km_one_way,route_toll_one_way,route_calculated_at')
           .eq('id', siteId)
           .maybeSingle(),
-        supabase.from('customer_invoices').select('id,site_id,quote_id,subtotal,total,status,paid_amount,invoice_date,due_date,created_at'),
-        supabase.from('payment_schedules').select('sale_id,invoice_id,amount,is_paid,paid_date,due_date,is_invoiced,invoiced_amount'),
         supabase.from('site_materials').select('total_cost,quantity,unit_cost').eq('site_id', siteId),
         supabase.from('site_expenses').select('amount,notes,expense_type').eq('site_id', siteId),
         supabase.from('workers').select('id,user_id,first_name,last_name,hourly_cost'),
@@ -50,13 +48,20 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         supabase.from('site_attendance_overrides').select('worker_id,work_date,decision,note,overnight_stay').eq('site_id', siteId),
       ]);
       if (siteRes.error) throw siteRes.error;
-      if (invRes.error) throw invRes.error;
       if (matRes.error) throw matRes.error;
       if (expRes.error) throw expRes.error;
       if (workersRes.error) throw workersRes.error;
       if (ovRes.error) throw ovRes.error;
 
       const site = siteRes.data;
+      const [quoteRes, saleRes] = await Promise.all([
+        site?.quote_id
+          ? supabase.from('quotes').select('total_amount').eq('id', site.quote_id).maybeSingle()
+          : Promise.resolve({ data: null }),
+        site?.sale_id
+          ? supabase.from('sales').select('total_amount,sale_price').eq('id', site.sale_id).maybeSingle()
+          : Promise.resolve({ data: null }),
+      ]);
       const todayIso = new Date().toISOString().slice(0, 10);
       const candidateStarts = [site?.start_date, site?.planned_start_date, site?.created_at?.slice(0, 10)].filter(Boolean) as string[];
       const earliest = candidateStarts.length > 0 ? candidateStarts.sort()[0]! : addDaysIso(todayIso, -180);
@@ -75,10 +80,10 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
           .order('event_at', { ascending: true })
       );
 
-      const revenue = jobRevenue(
-        { siteId, saleId: site?.sale_id, quoteId: site?.quote_id },
-        (invRes.data || []) as any[],
-        (psRes.data || []) as any[]
+      const revenue = resolveSiteTotalAmount(
+        { contract_amount: (site as any)?.contract_amount, budget_amount: site?.budget_amount },
+        quoteRes.data as any,
+        saleRes.data as any
       );
 
       const travelMode = ((site as any)?.travel_mode || 'auto') as TravelMode;
@@ -117,7 +122,6 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         travelMode,
         isTravel,
         distanceFromOriginKm,
-        contractAmount: Number((site as any)?.contract_amount || 0),
         origin: settingsRes.data?.origin || DEFAULT_CREW_SETTINGS.origin,
         tollEurKm: Number(settingsRes.data?.toll_eur_km ?? DEFAULT_CREW_SETTINGS.toll_eur_km),
         destination,
@@ -183,7 +187,6 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
 
   const eco = data?.economics;
   const revenue = eco?.revenue ?? 0;
-  const contractAmount = data?.contractAmount ?? 0;
   const totalCost = eco?.totalCost ?? 0;
   const margin = eco?.margin ?? 0;
   const marginPct = eco?.marginPct ?? 0;
@@ -236,11 +239,8 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
       <CardContent className="space-y-3">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div>
-            <p className="text-xs text-muted-foreground">Ricavo netto</p>
+            <p className="text-xs text-muted-foreground">Totale (IVA incl.)</p>
             <p className="text-lg font-bold">{fmtEur(revenue)}</p>
-            {contractAmount > 0 && (
-              <p className="text-[11px] text-muted-foreground">Contratto: {fmtEur(contractAmount)}</p>
-            )}
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Materiali</p>

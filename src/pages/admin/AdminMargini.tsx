@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { jobRevenue } from '@/lib/margin';
 import { supabase } from '@/integrations/supabase/client';
 import { PageHeader, KpiCard, CrmEmptyState } from '@/components/admin/crm-ui';
 import { Badge } from '@/components/ui/badge';
@@ -56,8 +55,9 @@ export default function AdminMargini() {
   useEffect(() => {
     (async () => {
       setLoading(true);
-      const [sitesR, salesR, saleItemsR, matsR, expR, entriesR, workersR, ovR, settingsR, spR, prodR, invR, psR] = await Promise.all([
+      const [sitesR, quotesR, salesR, saleItemsR, matsR, expR, entriesR, workersR, ovR, settingsR, spR, prodR] = await Promise.all([
         db.from('construction_sites').select('id,title,project_name,city,budget_amount,contract_amount,sale_id,quote_id,salesperson_id,start_date,planned_start_date,created_at,latitude,longitude,travel_mode,route_km_one_way,route_toll_one_way'),
+        db.from('quotes').select('id,total_amount'),
         db.from('sales').select('id,sale_date,total_amount,sale_price,customer_name,created_at'),
         db.from('sale_items').select('sale_id,product_type,product_variant,quantity_sqm,unit_price,total_price'),
         db.from('site_materials').select('site_id,quantity,unit_cost,total_cost,product_id'),
@@ -73,13 +73,10 @@ export default function AdminMargini() {
         db.from('crew_cost_settings').select('trasferta_km,fuel_l_100km,fuel_price,toll_eur_km').limit(1).maybeSingle(),
         db.from('salespeople').select('id,first_name,last_name'),
         db.from('catalog_products').select('id,product_code,net_cost'),
-        db.from('customer_invoices').select('id,site_id,quote_id,subtotal,total,status,paid_amount,invoice_date,due_date,created_at'),
-        db.from('payment_schedules').select('sale_id,invoice_id,amount,is_paid,paid_date,due_date,is_invoiced,invoiced_amount'),
       ]);
-      const allInvoices = invR.data || [];
-      const allSchedules = psR.data || [];
 
       const sites = sitesR.data || [];
+      const quotes = quotesR.data || [];
       const sales = salesR.data || [];
       const saleItems = saleItemsR.data || [];
       const materials = matsR.data || [];
@@ -98,8 +95,8 @@ export default function AdminMargini() {
 
       const ecoBySite = computeAllSitesEconomics({
         sites,
-        invoices: allInvoices,
-        schedules: allSchedules,
+        quotes,
+        sales,
         materials,
         expenses,
         timeEntries: entries,
@@ -162,7 +159,7 @@ export default function AdminMargini() {
 
       for (const sale of sales) {
         if (usedSales.has(sale.id)) continue;
-        const revenue = jobRevenue({ saleId: sale.id }, allInvoices, allSchedules);
+        const revenue = Number(sale.total_amount ?? sale.sale_price ?? 0);
         const matCost = matBySale.get(sale.id) || 0;
         const eco = computeSiteEconomics({
           siteId: `sale-${sale.id}`,
@@ -235,7 +232,7 @@ export default function AdminMargini() {
       <PageHeader
         breadcrumb={['Statistiche', 'Margini']}
         title="Margini per cantiere e vendita"
-        subtitle="Fatturato imponibile, costi reali (materiali, manodopera, spese) e margine netto"
+        subtitle="Totale lavoro (netto + IVA), costi reali (materiali, manodopera, viaggio/notti, spese) e margine"
       />
 
       <div className="crm-card p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -285,7 +282,7 @@ export default function AdminMargini() {
                 <th className="p-3">Cantiere / Vendita</th>
                 <th className="p-3">Data</th>
                 <th className="p-3">Venditore</th>
-                <th className="p-3 text-right">Fatturato (imponibile)</th>
+                <th className="p-3 text-right">Totale (IVA incl.)</th>
                 <th className="p-3 text-right">Materiali</th>
                 <th className="p-3 text-right">Manodopera</th>
                 <th className="p-3 text-right">Viaggio / Notti</th>
@@ -308,12 +305,7 @@ export default function AdminMargini() {
                     </td>
                     <td className="p-3 text-crm-ink-muted">{r.date || '—'}</td>
                     <td className="p-3 text-crm-ink-muted">{r.salespersonName}</td>
-                    <td className="p-3 text-right">
-                      <div>{eur(r.revenue)}</div>
-                      {r.revenue === 0 && r.contractAmount > 0 && (
-                        <div className="text-[11px] text-crm-ink-subtle">Contratto {eur(r.contractAmount)}</div>
-                      )}
-                    </td>
+                    <td className="p-3 text-right">{eur(r.revenue)}</td>
                     <td className="p-3 text-right text-crm-ink-muted">{eur(r.materials)}</td>
                     <td className="p-3 text-right text-crm-ink-muted">{eur(r.labor)}</td>
                     <td className="p-3 text-right text-crm-ink-muted">{r.travelAndNights > 0 ? eur(r.travelAndNights) : '—'}</td>

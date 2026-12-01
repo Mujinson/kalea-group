@@ -1,5 +1,5 @@
 import { haversineMeters } from './geo';
-import { computeMargin, jobRevenue } from './margin';
+import { computeMargin } from './margin';
 import { summarizeDay, type TimeEntry } from './timbrature';
 import { DEFAULT_CREW_SETTINGS } from './crewCosts';
 
@@ -524,14 +524,35 @@ export interface SiteRecordForEconomics {
   longitude?: number | string | null;
   travel_mode?: TravelMode | string | null;
   contract_amount?: number | string | null;
+  budget_amount?: number | string | null;
   route_km_one_way?: number | string | null;
   route_toll_one_way?: number | string | null;
 }
 
+/**
+ * Totale cantiere (netto + IVA): non dipende da fatture o incassi.
+ * Ordine: contract_amount -> quote.total_amount -> sale.total_amount -> budget_amount.
+ */
+export function resolveSiteTotalAmount(
+  site: { contract_amount?: number | string | null; budget_amount?: number | string | null },
+  quote?: { total_amount?: number | string | null } | null,
+  sale?: { total_amount?: number | string | null; sale_price?: number | string | null } | null
+): number {
+  const contract = num(site.contract_amount);
+  if (contract > 0) return r2(contract);
+  const quoteTotal = num(quote?.total_amount);
+  if (quoteTotal > 0) return r2(quoteTotal);
+  const saleTotal = num(sale?.total_amount ?? sale?.sale_price);
+  if (saleTotal > 0) return r2(saleTotal);
+  const budget = num(site.budget_amount);
+  if (budget > 0) return r2(budget);
+  return 0;
+}
+
 export interface ComputeAllSitesEconomicsInput {
   sites: SiteRecordForEconomics[];
-  invoices: any[];
-  schedules: any[];
+  quotes?: { id: string; total_amount?: number | string | null }[];
+  sales?: { id: string; total_amount?: number | string | null; sale_price?: number | string | null }[];
   materials: SiteMaterialRow[];
   expenses: SiteExpenseRow[];
   timeEntries: (TimeEntry & { worker_id?: string | null })[];
@@ -545,6 +566,8 @@ export function computeAllSitesEconomics(
   input: ComputeAllSitesEconomicsInput
 ): Map<string, SiteEconomicsResult & { isTravel: boolean; distanceFromOriginKm: number | null; contractAmount: number }> {
   const thresholdKm = input.trasfertaKm && input.trasfertaKm > 0 ? input.trasfertaKm : 150;
+  const quoteById = new Map((input.quotes || []).map((q) => [q.id, q]));
+  const saleById = new Map((input.sales || []).map((s) => [s.id, s]));
 
   const matBySite = new Map<string, SiteMaterialRow[]>();
   for (const m of input.materials) {
@@ -573,15 +596,13 @@ export function computeAllSitesEconomics(
   const result = new Map<string, SiteEconomicsResult & { isTravel: boolean; distanceFromOriginKm: number | null; contractAmount: number }>();
 
   for (const site of input.sites) {
-    const revenue = jobRevenue(
-      { siteId: site.id, saleId: site.sale_id, quoteId: site.quote_id },
-      input.invoices,
-      input.schedules
-    );
+    const linkedQuote = site.quote_id ? quoteById.get(site.quote_id) : null;
+    const linkedSale = site.sale_id ? saleById.get(site.sale_id) : null;
+    const revenue = resolveSiteTotalAmount(site, linkedQuote, linkedSale);
     const siteCoords = { lat: site.latitude ?? null, lng: site.longitude ?? null };
     const mode = (site.travel_mode === 'on' || site.travel_mode === 'off' ? site.travel_mode : 'auto') as TravelMode;
     const { isTravel, distanceFromOriginKm } = resolveIsTravel(mode, siteCoords, thresholdKm);
-    const contractAmount = r2(num(site.contract_amount));
+    const contractAmount = revenue;
 
     const eco = computeSiteEconomics({
       siteId: site.id,

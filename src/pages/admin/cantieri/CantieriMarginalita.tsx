@@ -19,10 +19,10 @@ const CantieriMarginalita = () => {
   const { data, isLoading } = useQuery({
     queryKey: ['cantieri-marginalita'],
     queryFn: async () => {
-      const [sites, cInv, ps, mats, exp, workers, overrides, settings, fixed, timeEntries] = await Promise.all([
+      const [sites, quotesRes, salesRes, mats, exp, workers, overrides, settings, fixed, timeEntries] = await Promise.all([
         supabase.from('construction_sites').select('id, title, city, status, budget_amount, contract_amount, sale_id, quote_id, latitude, longitude, travel_mode, route_km_one_way, route_toll_one_way'),
-        supabase.from('customer_invoices').select('id, site_id, quote_id, subtotal, total, status, paid_amount, invoice_date, due_date, created_at'),
-        supabase.from('payment_schedules').select('sale_id, invoice_id, amount, is_paid, paid_date, due_date, is_invoiced, invoiced_amount'),
+        supabase.from('quotes').select('id, total_amount'),
+        supabase.from('sales').select('id, total_amount, sale_price'),
         supabase.from('site_materials').select('site_id, total_cost, quantity, unit_cost'),
         supabase.from('site_expenses').select('site_id, amount, notes, expense_type'),
         supabase.from('workers').select('id, user_id, first_name, last_name, hourly_cost'),
@@ -40,8 +40,8 @@ const CantieriMarginalita = () => {
 
       const ecoMap = computeAllSitesEconomics({
         sites: (sites.data || []) as any[],
-        invoices: (cInv.data || []) as any[],
-        schedules: (ps.data || []) as any[],
+        quotes: (quotesRes.data || []) as any[],
+        sales: (salesRes.data || []) as any[],
         materials: (mats.data || []) as any[],
         expenses: (exp.data || []) as any[],
         timeEntries: (timeEntries || []) as any[],
@@ -95,11 +95,11 @@ const CantieriMarginalita = () => {
       <CrmPageHeader
         breadcrumb={['CRM', 'Cantieri', 'Marginalità']}
         title="Marginalità cantieri"
-        subtitle="Economia completa per commessa: ricavo netto, materiali, manodopera, spese sostenute e previste"
+        subtitle="Economia completa per commessa: totale (netto + IVA), materiali, manodopera, viaggio/notti e spese"
       />
 
       <CrmKpiRow>
-        <CrmKpiTile label="Ricavi (imponibile)" value={fmtEur(totRev)} color="green" icon={<TrendingUp className="w-4 h-4" />} />
+        <CrmKpiTile label="Totale cantieri (IVA incl.)" value={fmtEur(totRev)} color="green" icon={<TrendingUp className="w-4 h-4" />} />
         <CrmKpiTile label="Costi sostenuti (netto)" value={fmtEur(totCost)} color="orange" icon={<TrendingDown className="w-4 h-4" />} />
         <CrmKpiTile label="Margine attuale" value={fmtEur(totMargin)} color={totMargin >= 0 ? 'green' : 'red'} icon={<Percent className="w-4 h-4" />} />
         <CrmKpiTile label="Costi generali / mese" value={fmtEur(data?.generalMonthly || 0)} color="slate" hint="Non imputati alle commesse" />
@@ -117,15 +117,8 @@ const CantieriMarginalita = () => {
           { key: 'title', header: 'Cantiere', sortable: true, cell: (r) => <span className="font-medium">{r.title}</span> },
           { key: 'city', header: 'Città' },
           {
-            key: 'revenue', header: 'Ricavo netto', sortable: true, className: 'text-right', accessor: (r) => r.revenue,
-            cell: (r) => (
-              <div>
-                <div>{fmtEur(r.revenue)}</div>
-                {r.revenue === 0 && r.contractAmount > 0 && (
-                  <div className="text-[11px] text-muted-foreground">Contratto {fmtEur(r.contractAmount)}</div>
-                )}
-              </div>
-            ),
+            key: 'revenue', header: 'Totale (IVA incl.)', sortable: true, className: 'text-right', accessor: (r) => r.revenue,
+            cell: (r) => fmtEur(r.revenue),
           },
           { key: 'materialsCost', header: 'Materiali', sortable: true, className: 'text-right', accessor: (r) => r.materialsCost, cell: (r) => fmtEur(r.materialsCost) },
           { key: 'laborCost', header: 'Manodopera', sortable: true, className: 'text-right', accessor: (r) => r.laborCost, cell: (r) => fmtEur(r.laborCost) },
@@ -154,7 +147,7 @@ const CantieriMarginalita = () => {
 
       <Card className="bg-white">
         <CardContent className="p-4 text-xs text-muted-foreground">
-          Tutti i valori usano il motore economico unico di commessa (imponibile netto, materiali + spese materiali, manodopera entro 3 km, spese sostenute; le spese <strong>PREVISTO</strong> incidono solo sul margine previsto). I costi generali restano fuori e valgono
+          Tutti i valori usano il motore economico unico di commessa (totale netto + IVA indipendente da fatture/incassi, materiali + spese materiali, manodopera entro 3 km, viaggio e notti fuori, spese sostenute; le spese <strong>PREVISTO</strong> incidono solo sul margine previsto). I costi generali restano fuori e valgono
           <span className="font-semibold text-foreground"> {fmtEur(data?.generalMonthly || 0)}/mese</span>.
         </CardContent>
       </Card>

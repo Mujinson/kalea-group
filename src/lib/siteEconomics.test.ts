@@ -407,14 +407,13 @@ describe('siteEconomics', () => {
   test('computeAllSitesEconomics calcola in batch con le stesse regole', () => {
     const map = computeAllSitesEconomics({
       sites: [
-        { id: 's1', latitude: SITE_COORDS.lat, longitude: SITE_COORDS.lng, travel_mode: 'off' },
-        { id: 's2', latitude: SITE_COORDS.lat, longitude: SITE_COORDS.lng, travel_mode: 'on' },
+        { id: 's1', quote_id: 'q1', latitude: SITE_COORDS.lat, longitude: SITE_COORDS.lng, travel_mode: 'off' },
+        { id: 's2', contract_amount: 1000, latitude: SITE_COORDS.lat, longitude: SITE_COORDS.lng, travel_mode: 'on' },
       ],
-      invoices: [
-        { id: 'i1', site_id: 's1', subtotal: 4000, status: 'pagata' },
-        { id: 'i2', site_id: 's2', subtotal: 1000, status: 'da_pagare' },
+      quotes: [
+        { id: 'q1', total_amount: 4000 },
       ],
-      schedules: [],
+      sales: [],
       materials: [
         { site_id: 's1', total_cost: 1000 },
         { site_id: 's2', total_cost: 1200 },

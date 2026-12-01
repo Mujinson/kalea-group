@@ -429,8 +429,8 @@ const AdminOverview = () => {
     () =>
       computeAllSitesEconomics({
         sites,
-        invoices: customerInvoices,
-        schedules: paymentSchedules,
+        quotes,
+        sales,
         materials: siteMaterials,
         expenses: siteExpenses,
         timeEntries: workerTimeEntries,
@@ -439,7 +439,7 @@ const AdminOverview = () => {
         trasfertaKm,
         travelSettings,
       }),
-    [sites, customerInvoices, paymentSchedules, siteMaterials, siteExpenses, workerTimeEntries, workers, siteOverrides, trasfertaKm, travelSettings]
+    [sites, quotes, sales, siteMaterials, siteExpenses, workerTimeEntries, workers, siteOverrides, trasfertaKm, travelSettings]
   );
 
   const siteEconomicsRows = useMemo(
@@ -769,7 +769,7 @@ const AdminOverview = () => {
                 <thead>
                   <tr className="text-left text-[10px] uppercase tracking-wider border-b" style={{ color: 'var(--crm-ink-muted)', borderColor: 'var(--crm-bg-soft)' }}>
                     <th className="py-2 pr-3">Cantiere</th>
-                    <th className="py-2 px-2 text-right">Ricavo netto</th>
+                    <th className="py-2 px-2 text-right">Totale (IVA incl.)</th>
                     <th className="py-2 px-2 text-right">Costi</th>
                     <th className="py-2 px-2 text-right">Margine attuale</th>
                     <th className="py-2 px-2 text-right">Margine previsto</th>
@@ -791,14 +791,7 @@ const AdminOverview = () => {
                           {[info.luogo, info.rif && `Rif. ${info.rif}`].filter(Boolean).join(' · ')}
                         </div>
                       </td>
-                      <td className="py-2 px-2 text-right tabular-nums font-medium">
-                        <div>{eur(eco.revenue)}</div>
-                        {eco.revenue === 0 && eco.contractAmount > 0 && (
-                          <div className="text-[10px] font-normal" style={{ color: 'var(--crm-ink-muted)' }}>
-                            Contratto {eur(eco.contractAmount)}
-                          </div>
-                        )}
-                      </td>
+                      <td className="py-2 px-2 text-right tabular-nums font-medium">{eur(eco.revenue)}</td>
                       <td className="py-2 px-2 text-right tabular-nums text-orange-600">{eur(eco.totalCost)}</td>
                       <td className={`py-2 px-2 text-right tabular-nums font-semibold ${OUTCOME_META[eco.outcome].textClass}`}>
                         {eur(eco.margin)}
