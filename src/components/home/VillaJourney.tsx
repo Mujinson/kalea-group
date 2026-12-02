@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
-import { VILLA_JOURNEY_COPY, VILLA_JOURNEY_STEPS } from "@/data/villaJourneySteps";
+import {
+  VILLA_JOURNEY_COPY,
+  VILLA_JOURNEY_STEPS,
+  VILLA_SCROLL_FRAME_COUNT,
+  getVillaScrollFrameUrl,
+  type FloorplanZone,
+} from "@/data/villaJourneySteps";
 
-/**
- * Renders "Kalēa®" with a non-breaking trademark symbol.
- */
 const BrandText = ({ text }: { text: string }) => {
   const parts = text.split("Kalēa®");
   if (parts.length === 1) return <>{text}</>;
@@ -15,24 +18,84 @@ const BrandText = ({ text }: { text: string }) => {
       {parts.map((part, i) => (
         <span key={i}>
           {part}
-          {i < parts.length - 1 && (
-            <span className="whitespace-nowrap">Kalēa®</span>
-          )}
+          {i < parts.length - 1 && <span className="whitespace-nowrap">Kalēa®</span>}
         </span>
       ))}
     </>
   );
 };
 
+const VillaFloorplanHud = ({ zone, caption }: { zone: FloorplanZone; caption: string }) => {
+  const isActive = (z: FloorplanZone[]) => z.includes(zone);
+  const activeStroke = "#D4B996";
+  const mutedStroke = "rgba(247, 241, 231, 0.28)";
+  const activeFill = "rgba(212, 185, 150, 0.22)";
+
+  return (
+    <div className="hidden lg:flex flex-col items-end gap-1.5 select-none pointer-events-none">
+      <svg viewBox="0 0 180 96" className="w-40 h-[86px]" fill="none" aria-hidden="true">
+        <rect
+          x="18"
+          y="10"
+          width="144"
+          height="34"
+          stroke={isActive(["shell", "interior", "complete"]) ? activeStroke : mutedStroke}
+          strokeWidth={isActive(["shell", "interior", "complete"]) ? 1.4 : 0.9}
+          fill={isActive(["interior", "complete"]) ? activeFill : "transparent"}
+        />
+        <line x1="66" y1="10" x2="66" y2="44" stroke={mutedStroke} strokeWidth="0.8" />
+        <line x1="118" y1="10" x2="118" y2="44" stroke={mutedStroke} strokeWidth="0.8" />
+        <line
+          x1="18"
+          y1="44"
+          x2="162"
+          y2="44"
+          stroke={isActive(["decking", "complete"]) ? activeStroke : mutedStroke}
+          strokeWidth={isActive(["decking", "complete"]) ? 2.4 : 1}
+        />
+        <rect
+          x="10"
+          y="44"
+          width="160"
+          height="22"
+          stroke={isActive(["substructure", "decking", "complete"]) ? activeStroke : mutedStroke}
+          strokeWidth={isActive(["substructure", "decking", "complete"]) ? 1.4 : 0.9}
+          fill={isActive(["substructure", "decking", "complete"]) ? activeFill : "transparent"}
+        />
+        <rect
+          x="36"
+          y="66"
+          width="108"
+          height="22"
+          stroke={isActive(["substructure", "pool", "complete"]) ? activeStroke : mutedStroke}
+          strokeWidth={isActive(["substructure", "pool", "complete"]) ? 1.4 : 0.9}
+          fill={isActive(["pool", "complete"]) ? "rgba(120, 195, 200, 0.24)" : "transparent"}
+        />
+      </svg>
+      <span className="text-[10px] tracking-[0.22em] uppercase text-kalea-cream/55">
+        {caption}
+      </span>
+    </div>
+  );
+};
+
 const VillaJourney = () => {
   const { language } = useTranslation();
   const copy = VILLA_JOURNEY_COPY[language] ?? VILLA_JOURNEY_COPY.it;
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [opacities, setOpacities] = useState<number[]>(() =>
-    VILLA_JOURNEY_STEPS.map(() => 1)
+
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const framesRef = useRef<(HTMLImageElement | null)[]>(
+    Array.from({ length: VILLA_SCROLL_FRAME_COUNT }, () => null)
   );
-  const stepRefs = useRef<(HTMLElement | null)[]>([]);
+  const drawnFrameRef = useRef<number>(-1);
+  const targetProgressRef = useRef<number>(0);
+  const smoothProgressRef = useRef<number>(0);
+
+  const [progress, setProgress] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [firstFrameReady, setFirstFrameReady] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -42,60 +105,180 @@ const VillaJourney = () => {
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  // Track active stage via IntersectionObserver (normal document flow, no sticky/fixed)
-  useEffect(() => {
-    const nodes = stepRefs.current.filter((n): n is HTMLElement => n !== null);
-    if (nodes.length === 0) return;
+  const drawCoverFrame = useCallback((frameIdx: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        let bestIdx = -1;
-        let bestRatio = 0;
-        for (const entry of entries) {
-          if (entry.isIntersecting && entry.intersectionRatio > bestRatio) {
-            const idx = Number((entry.target as HTMLElement).dataset.stepIndex);
-            if (!Number.isNaN(idx)) {
-              bestRatio = entry.intersectionRatio;
-              bestIdx = idx;
-            }
-          }
+    const frames = framesRef.current;
+    let img = frames[frameIdx] ?? null;
+    if (!img || !img.complete || img.naturalWidth === 0) {
+      for (let delta = 1; delta < VILLA_SCROLL_FRAME_COUNT; delta++) {
+        const prev = frames[frameIdx - delta];
+        if (prev && prev.complete && prev.naturalWidth > 0) {
+          img = prev;
+          break;
         }
-        if (bestIdx !== -1) setActiveIndex(bestIdx);
-      },
-      { threshold: [0.25, 0.5, 0.75], rootMargin: "-10% 0px -10% 0px" }
-    );
+        const next = frames[frameIdx + delta];
+        if (next && next.complete && next.naturalWidth > 0) {
+          img = next;
+          break;
+        }
+      }
+    }
+    if (!img || !img.complete || img.naturalWidth === 0) return;
 
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, []);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-  // Gentle scroll-driven fade per stage throttled with requestAnimationFrame
-  useEffect(() => {
-    if (reducedMotion) {
-      setOpacities(VILLA_JOURNEY_STEPS.map(() => 1));
-      return;
+    const cw = canvas.width;
+    const ch = canvas.height;
+    if (cw === 0 || ch === 0) return;
+
+    const imgRatio = img.naturalWidth / img.naturalHeight;
+    const canvasRatio = cw / ch;
+    let drawW = cw;
+    let drawH = ch;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    if (canvasRatio > imgRatio) {
+      drawH = cw / imgRatio;
+      offsetY = (ch - drawH) / 2;
+    } else {
+      drawW = ch * imgRatio;
+      offsetX = (cw - drawW) / 2;
     }
 
-    let rafId = 0;
-    const updateOpacity = () => {
-      rafId = 0;
-      const vh = window.innerHeight || 800;
-      const next = stepRefs.current.map((el) => {
-        if (!el) return 1;
-        const rect = el.getBoundingClientRect();
-        const center = rect.top + rect.height / 2;
-        const dist = Math.abs(center - vh / 2);
-        const normalized = Math.max(0, Math.min(1, 1 - dist / (vh * 0.95)));
-        return Number((0.68 + normalized * 0.32).toFixed(3));
+    ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+    drawnFrameRef.current = frameIdx;
+  }, []);
+
+  useEffect(() => {
+    const resize = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        drawnFrameRef.current = -1;
+        const currentIdx = Math.round(
+          smoothProgressRef.current * (VILLA_SCROLL_FRAME_COUNT - 1)
+        );
+        drawCoverFrame(currentIdx);
+      }
+    };
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+    return () => window.removeEventListener("resize", resize);
+  }, [drawCoverFrame]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadFrame = (idx: number): Promise<void> =>
+      new Promise((resolve) => {
+        if (cancelled) return resolve();
+        const existing = framesRef.current[idx];
+        if (existing && existing.complete && existing.naturalWidth > 0) return resolve();
+
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => {
+          if (cancelled) return resolve();
+          framesRef.current[idx] = img;
+          if (idx === 0) {
+            setFirstFrameReady(true);
+            if (drawnFrameRef.current === -1) drawCoverFrame(0);
+          } else {
+            const wanted = Math.round(
+              smoothProgressRef.current * (VILLA_SCROLL_FRAME_COUNT - 1)
+            );
+            if (Math.abs(wanted - idx) <= 2) drawCoverFrame(wanted);
+          }
+          resolve();
+        };
+        img.onerror = () => resolve();
+        img.src = getVillaScrollFrameUrl(idx);
       });
-      setOpacities(next);
+
+    const preloadAll = async () => {
+      const priority: number[] = [0, VILLA_SCROLL_FRAME_COUNT - 1];
+      for (let i = 6; i < VILLA_SCROLL_FRAME_COUNT - 1; i += 6) priority.push(i);
+      await Promise.all(priority.map(loadFrame));
+      if (cancelled) return;
+
+      const prioritySet = new Set(priority);
+      const rest: number[] = [];
+      for (let i = 0; i < VILLA_SCROLL_FRAME_COUNT; i++) {
+        if (!prioritySet.has(i)) rest.push(i);
+      }
+      for (let i = 0; i < rest.length; i += 8) {
+        if (cancelled) return;
+        await Promise.all(rest.slice(i, i + 8).map(loadFrame));
+      }
+    };
+
+    preloadAll();
+    return () => {
+      cancelled = true;
+    };
+  }, [drawCoverFrame]);
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const computeTarget = () => {
+      const section = sectionRef.current;
+      if (!section) return 0;
+      const rect = section.getBoundingClientRect();
+      const scrollable = Math.max(1, rect.height - window.innerHeight);
+      return Math.max(0, Math.min(1, -rect.top / scrollable));
+    };
+
+    const tick = () => {
+      rafId = 0;
+      const target = targetProgressRef.current;
+      const curr = smoothProgressRef.current;
+      const next = reducedMotion
+        ? target
+        : Math.abs(target - curr) < 0.0008
+          ? target
+          : curr + (target - curr) * 0.16;
+
+      smoothProgressRef.current = next;
+
+      const frameIdx = Math.round(next * (VILLA_SCROLL_FRAME_COUNT - 1));
+      if (frameIdx !== drawnFrameRef.current) {
+        drawCoverFrame(frameIdx);
+      }
+
+      const nextPct = Math.round(next * 100);
+      setProgress((prev) => (prev === nextPct ? prev : nextPct));
+
+      const stageIdx = VILLA_JOURNEY_STEPS.findIndex(
+        (step) => next >= step.start && next < step.end
+      );
+      const resolvedIdx = stageIdx === -1 ? VILLA_JOURNEY_STEPS.length - 1 : stageIdx;
+      setActiveIndex((prev) => (prev === resolvedIdx ? prev : resolvedIdx));
+
+      if (!reducedMotion && Math.abs(target - next) >= 0.0008) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     };
 
     const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(updateOpacity);
+      targetProgressRef.current = computeTarget();
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
     };
 
-    updateOpacity();
+    targetProgressRef.current = computeTarget();
+    smoothProgressRef.current = targetProgressRef.current;
+    tick();
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {
@@ -103,166 +286,190 @@ const VillaJourney = () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [reducedMotion]);
+  }, [drawCoverFrame, reducedMotion]);
 
   const scrollToStep = (index: number) => {
-    stepRefs.current[index]?.scrollIntoView({
+    const section = sectionRef.current;
+    const step = VILLA_JOURNEY_STEPS[index];
+    if (!section || !step) return;
+    const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+    const scrollable = Math.max(1, section.offsetHeight - window.innerHeight);
+    window.scrollTo({
+      top: sectionTop + step.anchor * scrollable,
       behavior: reducedMotion ? "auto" : "smooth",
-      block: "start",
     });
   };
 
+  const activeStep = VILLA_JOURNEY_STEPS[activeIndex] ?? VILLA_JOURNEY_STEPS[0];
+  const activeLocale = activeStep.locales[language] ?? activeStep.locales.it;
   const totalSteps = VILLA_JOURNEY_STEPS.length;
-  const progressPct = ((activeIndex + 1) / totalSteps) * 100;
 
   return (
-    <section id="la-casa-sul-garda" className="relative bg-background py-16 md:py-24">
-      <div className="max-w-7xl mx-auto px-4 md:px-8">
-        {/* Section Header */}
-        <div className="max-w-3xl mx-auto text-center mb-10 md:mb-14">
-          <p className="text-xs md:text-sm tracking-[0.28em] uppercase text-foreground/55 font-medium mb-3">
-            {copy.eyebrow}
-          </p>
-          <h2 className="font-heading text-3xl md:text-5xl font-light text-foreground leading-tight mb-4">
-            {copy.heading}
-          </h2>
-          <p className="text-base md:text-lg text-foreground/75 leading-relaxed">
-            <BrandText text={copy.subheading} />
-          </p>
-        </div>
+    <section
+      id="la-casa-sul-garda"
+      ref={sectionRef}
+      aria-label={copy.ariaSectionLabel}
+      className="relative h-[440vh] md:h-[520vh] bg-[#12100E]"
+    >
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+        <img
+          src={getVillaScrollFrameUrl(0)}
+          alt={activeLocale.title}
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+            firstFrameReady ? "opacity-0 pointer-events-none" : "opacity-100"
+          }`}
+        />
 
-        {/* Inline Step Navigator & Progress Bar (normal flow) */}
-        <div className="mb-12 md:mb-16">
-          <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-foreground/60 mb-3">
-            <span>
-              {copy.stepPrefix} {String(activeIndex + 1).padStart(2, "0")} /{" "}
-              {String(totalSteps).padStart(2, "0")}
-            </span>
-            <span className="truncate max-w-[65%] text-right font-medium text-foreground">
-              {VILLA_JOURNEY_STEPS[activeIndex]?.locales[language]?.title ?? ""}
-            </span>
-          </div>
-          <div className="w-full h-1 bg-kalea-tan/30 rounded-full overflow-hidden mb-4">
-            <div
-              className="h-full bg-kalea-brown transition-all duration-300"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-          <div className="flex flex-wrap justify-center gap-2">
-            {VILLA_JOURNEY_STEPS.map((step, idx) => {
-              const isCurrent = idx === activeIndex;
-              const loc = step.locales[language] ?? step.locales.it;
-              return (
-                <button
-                  key={step.id}
-                  type="button"
-                  onClick={() => scrollToStep(idx)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors border ${
-                    isCurrent
-                      ? "bg-kalea-brown text-kalea-cream border-kalea-brown"
-                      : "bg-background text-foreground/70 border-kalea-tan/50 hover:border-kalea-brown/60 hover:text-foreground"
-                  }`}
-                >
-                  {step.number} · {loc.title}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 w-full h-full block"
+          aria-hidden="true"
+        />
 
-        {/* Seven Normal-Flow Narrative Stages */}
-        <div className="space-y-16 md:space-y-24">
-          {VILLA_JOURNEY_STEPS.map((step, idx) => {
-            const loc = step.locales[language] ?? step.locales.it;
-            const isReversed = idx % 2 === 1;
-            const stageOpacity = reducedMotion ? 1 : (opacities[idx] ?? 1);
+        <div
+          className="absolute inset-0 pointer-events-none bg-gradient-to-r from-[#12100E]/75 via-[#12100E]/25 to-transparent"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#12100E]/85 via-transparent to-[#12100E]/30"
+          aria-hidden="true"
+        />
 
-            return (
-              <article
-                key={step.id}
-                ref={(el) => {
-                  stepRefs.current[idx] = el;
-                }}
-                data-step-index={idx}
-                style={{ opacity: stageOpacity }}
-                className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center transition-opacity duration-200"
+        <div className="relative z-10 h-full max-w-7xl mx-auto px-5 md:px-10 pt-24 pb-20 sm:pb-16 lg:pb-10 flex flex-col justify-between">
+          <div className="my-auto max-w-lg">
+            <div className="flex items-center gap-3 mb-3 md:mb-4">
+              <span className="h-px w-8 bg-kalea-tan" />
+              <span className="text-[11px] md:text-xs tracking-[0.26em] uppercase text-kalea-tan font-medium">
+                {activeStep.number} — {activeLocale.shortLabel}
+              </span>
+            </div>
+
+            <h2
+              key={activeStep.id}
+              className="font-heading text-3xl sm:text-5xl md:text-6xl font-light text-kalea-cream leading-[1.06] mb-4 drop-shadow-sm transition-opacity duration-300"
+            >
+              {activeLocale.title}
+            </h2>
+
+            <p className="text-sm sm:text-base md:text-lg text-kalea-cream/85 leading-relaxed mb-6 max-w-md">
+              <BrandText text={activeLocale.description} />
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                to={`/${language}${activeStep.routePath}`}
+                className={
+                  activeStep.isFinal
+                    ? "inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-kalea-tan text-[#12100E] text-sm font-medium hover:bg-kalea-cream transition-colors"
+                    : "inline-flex items-center gap-1.5 text-sm font-medium text-kalea-cream border-b border-kalea-tan/70 pb-1 hover:border-kalea-cream transition-colors"
+                }
               >
-                {/* Visual */}
-                <div className={`lg:col-span-7 ${isReversed ? "lg:order-2" : "lg:order-1"}`}>
-                  <Link
-                    to={`/${language}${step.routePath}`}
-                    className="group block overflow-hidden rounded-lg border border-kalea-tan/30"
-                  >
-                    <div className="aspect-[16/10] w-full overflow-hidden bg-muted">
-                      <img
-                        src={step.image}
-                        alt={loc.alt}
-                        loading={idx === 0 ? "eager" : "lazy"}
-                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                      />
-                    </div>
-                  </Link>
-                </div>
+                {activeLocale.ctaLabel}
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
 
-                {/* Narrative & Technical Specs */}
-                <div className={`lg:col-span-5 ${isReversed ? "lg:order-1" : "lg:order-2"}`}>
-                  <div className="flex items-center gap-3 mb-4">
-                    <span className="font-heading text-sm tracking-[0.22em] text-kalea-tan font-semibold">
-                      {step.number} / {String(totalSteps).padStart(2, "0")}
-                    </span>
-                    <span className="h-px flex-1 bg-kalea-tan/40" />
-                  </div>
+              {activeStep.isFinal && (
+                <Link
+                  to={`/${language}/contatti`}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-kalea-cream/85 border-b border-kalea-cream/40 pb-1 hover:text-kalea-cream hover:border-kalea-cream transition-colors"
+                >
+                  {copy.secondaryCta}
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
+              )}
+            </div>
+          </div>
 
-                  <h3 className="font-heading text-2xl md:text-3xl lg:text-4xl font-light text-foreground mb-4 leading-tight">
-                    {loc.title}
-                  </h3>
+          <div className="w-full">
+            <div
+              className={`flex items-center gap-2 text-xs tracking-[0.2em] uppercase text-kalea-cream/75 mb-4 transition-opacity duration-300 ${
+                progress <= 4 ? "opacity-100" : "opacity-0 pointer-events-none"
+              }`}
+            >
+              <ArrowDown className="w-3.5 h-3.5 text-kalea-tan animate-bounce" />
+              <span>{copy.scrollHint}</span>
+            </div>
 
-                  <p className="text-base text-foreground/75 leading-relaxed mb-6">
-                    <BrandText text={loc.description} />
+            <div className="flex items-end justify-between gap-6 border-t border-kalea-cream/15 pt-4">
+              <div className="flex items-end gap-5 sm:gap-8 shrink-0">
+                <div>
+                  <p className="text-[10px] tracking-[0.2em] uppercase text-kalea-cream/55 mb-0.5">
+                    {copy.phaseLabel}
                   </p>
-
-                  {/* 3 Technical Data Points */}
-                  <dl className="grid grid-cols-3 gap-3 py-4 mb-6 border-y border-kalea-tan/35">
-                    {loc.specs.map((spec) => (
-                      <div key={spec.label}>
-                        <dt className="text-[11px] uppercase tracking-[0.14em] text-foreground/55 mb-1">
-                          {spec.label}
-                        </dt>
-                        <dd className="text-sm font-medium text-foreground leading-snug">
-                          <BrandText text={spec.value} />
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  {/* Action Links */}
-                  <div className="flex flex-wrap items-center gap-4">
-                    <Link
-                      to={`/${language}${step.routePath}`}
-                      className={
-                        step.isFinal
-                          ? "inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-kalea-brown text-kalea-cream text-sm font-medium hover:bg-kalea-brown/90 transition-colors"
-                          : "inline-flex items-center gap-1.5 text-sm font-medium text-foreground border-b border-kalea-brown/50 pb-1 hover:border-kalea-brown transition-colors"
-                      }
-                    >
-                      {loc.ctaLabel}
-                      <ArrowUpRight className="w-4 h-4" />
-                    </Link>
-
-                    {step.isFinal && (
-                      <Link
-                        to={`/${language}/contatti`}
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground/80 border-b border-kalea-tan pb-1 hover:text-foreground hover:border-kalea-brown transition-colors"
-                      >
-                        {copy.secondaryCta}
-                        <ArrowUpRight className="w-4 h-4" />
-                      </Link>
-                    )}
-                  </div>
+                  <p className="font-heading text-base sm:text-lg text-kalea-cream tabular-nums">
+                    {activeStep.number}
+                    <span className="text-kalea-cream/45">
+                      /{String(totalSteps).padStart(2, "0")}
+                    </span>
+                  </p>
                 </div>
-              </article>
-            );
-          })}
+
+                <div>
+                  <p className="text-[10px] tracking-[0.2em] uppercase text-kalea-cream/55 mb-0.5">
+                    {copy.progressLabel}
+                  </p>
+                  <p className="font-heading text-base sm:text-lg text-kalea-tan tabular-nums">
+                    {progress}%
+                  </p>
+                </div>
+
+                <div className="hidden sm:block">
+                  <p className="text-[10px] tracking-[0.2em] uppercase text-kalea-cream/55 mb-0.5">
+                    {copy.stageLabel}
+                  </p>
+                  <p className="text-sm font-medium text-kalea-cream">
+                    {activeLocale.shortLabel}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex-1 max-w-md">
+                <div className="relative h-0.5 bg-kalea-cream/20 mb-2.5 overflow-hidden">
+                  <div
+                    className="h-full bg-kalea-tan"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-1">
+                  {VILLA_JOURNEY_STEPS.map((step, idx) => {
+                    const isCurrent = idx === activeIndex;
+                    const isDone = idx < activeIndex;
+                    const loc = step.locales[language] ?? step.locales.it;
+                    return (
+                      <button
+                        key={step.id}
+                        type="button"
+                        onClick={() => scrollToStep(idx)}
+                        aria-label={`${step.number} ${loc.shortLabel}`}
+                        className={`group flex flex-col items-center gap-1 py-1 px-1 text-left transition-colors ${
+                          isCurrent
+                            ? "text-kalea-tan"
+                            : isDone
+                              ? "text-kalea-cream/75 hover:text-kalea-cream"
+                              : "text-kalea-cream/45 hover:text-kalea-cream/80"
+                        }`}
+                      >
+                        <span
+                          className={`block h-1.5 w-1.5 rounded-full transition-transform ${
+                            isCurrent
+                              ? "bg-kalea-tan scale-125"
+                              : isDone
+                                ? "bg-kalea-cream/75"
+                                : "bg-kalea-cream/35"
+                          }`}
+                        />
+                        <span className="text-[10px] tracking-[0.14em] uppercase hidden md:inline truncate max-w-[78px]">
+                          {step.number}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <VillaFloorplanHud zone={activeStep.zone} caption={copy.planCaption} />
+            </div>
+          </div>
         </div>
       </div>
     </section>
