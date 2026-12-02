@@ -5,7 +5,7 @@ import HomeHero, { HomeDescription } from "@/components/HomeHero";
 import ChiSiamoManifesto from "@/components/ChiSiamoManifesto";
 import PartnersMarquee from "@/components/PartnersMarquee";
 import CertifiedInstallersSection from "@/components/CertifiedInstallersSection";
-import ServicesTripleSection from "@/components/ServicesTripleSection";
+import VillaJourney from "@/components/home/VillaJourney";
 import MetodoKalea from "@/components/MetodoKalea";
 
 import IndoorOutdoorSection from "@/components/IndoorOutdoorSection";
@@ -122,8 +122,8 @@ const Home = () => {
       {/* Chi Siamo — Manifesto del brand (paper-write reveal) */}
       <ChiSiamoManifesto language={language} nextSectionId="chi-siamo-next" />
 
-      {/* Servizi — 3 card sopra i partner */}
-      <ServicesTripleSection />
+      {/* La casa sul Garda — percorso narrativo in 7 fasi */}
+      <VillaJourney />
 
       {/* Partners marquee (right → left) */}
       <PartnersMarquee />
