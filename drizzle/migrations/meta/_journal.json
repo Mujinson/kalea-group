@@ -204,6 +204,13 @@
       "when": 1796121470111,
       "tag": "0028_site_contract_amount_total_with_vat",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796382728881,
+      "tag": "0029_sync_site_dates_and_worker_crew_read",
+      "breakpoints": true
     }
   ]
 }

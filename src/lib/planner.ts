@@ -1,4 +1,5 @@
 import { addDays, differenceInCalendarDays, format, isWithinInterval, parseISO, startOfDay } from 'date-fns';
+import { isSiteDone } from '@/lib/siteStatus';
 
 export type Crew = {
   id: string;
@@ -36,17 +37,51 @@ export type Worker = {
 
 export type Site = {
   id: string;
+  title?: string | null;
   name?: string | null;
+  project_name?: string | null;
   city?: string | null;
   customer_id?: string | null;
   status?: string | null;
   priority?: string | null;
+  start_date?: string | null;
+  end_date?: string | null;
   planned_start_date?: string | null;
   planned_end_date?: string | null;
   estimated_hours?: number | null;
   address?: string | null;
   region?: string | null;
 };
+
+export type SiteDateFields = {
+  status?: string | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  planned_start_date?: string | null;
+  planned_end_date?: string | null;
+};
+
+/**
+ * Unica regola per determinare inizio e fine effettivi di un cantiere in tutto il CRM:
+ * - Finché il cantiere non è chiuso, vincono le date previste (planned_*), con fallback alle reali.
+ * - Se il cantiere è chiuso, vincono le date reali (start_date / end_date), con fallback alle previste.
+ * - Se manca la fine, coincide con l'inizio; se la fine è precedente all'inizio, viene allineata all'inizio.
+ */
+export function resolveSiteDates(site: SiteDateFields | null | undefined): {
+  start: string | null;
+  end: string | null;
+} {
+  if (!site) return { start: null, end: null };
+  const done = isSiteDone(site.status);
+  const start = done
+    ? (site.start_date || site.planned_start_date || null)
+    : (site.planned_start_date || site.start_date || null);
+  let end = done
+    ? (site.end_date || site.planned_end_date || start)
+    : (site.planned_end_date || site.end_date || start);
+  if (start && end && end < start) end = start;
+  return { start, end };
+}
 
 export const PRIORITY_COLORS: Record<string, string> = {
   bassa: '#16a34a',
@@ -180,10 +215,11 @@ export function computeConflicts(
   const today = startOfDay(new Date());
   const in7 = addDays(today, 7);
   sites.forEach((s) => {
-    if (!s.planned_end_date) return;
-    const end = parseISO(s.planned_end_date);
+    const { end: effEndStr } = resolveSiteDates(s);
+    if (!effEndStr) return;
+    const end = parseISO(effEndStr);
     if (end < today) return;
-    if ((s.status || '').toLowerCase() === 'completato') return;
+    if (isSiteDone(s.status)) return;
     const has = assignments.some(
       (a) => a.site_id === s.id && !(parseISO(a.end_date) < today || parseISO(a.start_date) > in7),
     );
@@ -191,7 +227,7 @@ export function computeConflicts(
       out.push({
         level: 'red',
         kind: 'site_unassigned',
-        message: `Cantiere "${s.name || s.city || '—'}" senza squadra nei prossimi 7gg`,
+        message: `Cantiere "${s.title || s.name || s.city || '—'}" senza squadra nei prossimi 7gg`,
         ref: s.id,
       });
     }
@@ -199,8 +235,9 @@ export function computeConflicts(
 
   // Cantiere non finirà entro deadline: ore previste > ore_assignment fino alla deadline
   sites.forEach((s) => {
-    if (!s.planned_end_date || !s.estimated_hours) return;
-    const end = parseISO(s.planned_end_date);
+    const { end: effEndStr } = resolveSiteDates(s);
+    if (!effEndStr || !s.estimated_hours) return;
+    const end = parseISO(effEndStr);
     if (end < today) return;
     const planned = assignments
       .filter((a) => a.site_id === s.id && parseISO(a.start_date) <= end)
@@ -214,7 +251,7 @@ export function computeConflicts(
       out.push({
         level: 'amber',
         kind: 'deadline_at_risk',
-        message: `"${s.name || s.city}": ore pianificate ${Math.round(planned)}h < stimate ${s.estimated_hours}h`,
+        message: `"${s.title || s.name || s.city}": ore pianificate ${Math.round(planned)}h < stimate ${s.estimated_hours}h`,
         ref: s.id,
       });
     }

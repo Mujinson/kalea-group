@@ -5858,6 +5858,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      resolve_site_window: {
+        Args: {
+          _end_date: string
+          _planned_end_date: string
+          _planned_start_date: string
+          _start_date: string
+          _status: string
+        }
+        Returns: Record<string, unknown>
+      }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       submit_public_lead: {
