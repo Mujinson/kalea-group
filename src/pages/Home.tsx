@@ -124,12 +124,6 @@ const Home = () => {
       {/* La casa sul Garda — percorso narrativo in 7 fasi */}
       <VillaJourney />
 
-      {/* Partners marquee (right → left) */}
-      <PartnersMarquee />
-
-      {/* Posatori certificati Ravaioli Academy */}
-      <CertifiedInstallersSection />
-
       <div id="chi-siamo-next" className="scroll-mt-20" />
 
       {/* Description (Surface System + Indoor/Outdoor cards) */}
@@ -268,6 +262,12 @@ const Home = () => {
           </div>
         </div>
       </section>
+
+      {/* Partners marquee (right → left) */}
+      <PartnersMarquee />
+
+      {/* Posatori certificati Ravaioli Academy */}
+      <CertifiedInstallersSection />
 
       {/* Manifesto — Philosophy & System */}
       <section
