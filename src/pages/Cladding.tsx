@@ -13,7 +13,7 @@ const T = {
   it: {
     seoTitle: "Cladding in legno interno ed esterno | Kalēa®",
     seoDesc: "Rivestimenti in legno a doghe per pareti interne e facciate esterne: progettazione, fornitura e posa Kalēa® in tutta Italia.",
-    hero: "Cladding", heroSub: "Rivestimenti in legno a doghe per pareti interne e facciate esterne, progettati e posati dalle nostre squadre.",
+    hero: "Cladding & Ceiling", heroSub: "Rivestimenti in legno a doghe per pareti interne e facciate esterne, progettati e posati dalle nostre squadre.",
     inTitle: "Cladding interno", inText: "Pareti, boiserie, testate letto e controsoffitti in legno a doghe. Calore, acustica migliore e continuità con il parquet: lo stesso legno dal pavimento alla parete.",
     inPoints: ["Pareti e boiserie a doghe", "Controsoffitti in legno", "Abbinamento con il parquet", "Posa su listelli o a colla"],
     outTitle: "Cladding esterno", outText: "Facciate ventilate e rivestimenti esterni in legno trattato per resistere a sole, pioggia e gelo. Sottostruttura, ventilazione e fissaggi a scomparsa curati dalle nostre squadre.",
@@ -23,7 +23,7 @@ const T = {
   en: {
     seoTitle: "Indoor and outdoor wood cladding | Kalēa®",
     seoDesc: "Slatted wood cladding for interior walls and exterior façades: design, supply and installation by Kalēa® across Italy.",
-    hero: "Cladding", heroSub: "Slatted wood cladding for interior walls and exterior façades, designed and installed by our own crews.",
+    hero: "Cladding & Ceiling", heroSub: "Slatted wood cladding for interior walls and exterior façades, designed and installed by our own crews.",
     inTitle: "Indoor cladding", inText: "Walls, panelling, headboards and ceilings in slatted wood. Warmth, better acoustics and continuity with the parquet: the same wood from floor to wall.",
     inPoints: ["Slatted walls and panelling", "Wooden ceilings", "Matched with the parquet", "Batten or glue installation"],
     outTitle: "Outdoor cladding", outText: "Ventilated façades and exterior wood cladding treated to withstand sun, rain and frost. Substructure, ventilation and hidden fixings handled by our crews.",
@@ -33,7 +33,7 @@ const T = {
   de: {
     seoTitle: "Holzverkleidung innen und außen | Kalēa®",
     seoDesc: "Holzverkleidungen mit Leisten für Innenwände und Fassaden: Planung, Lieferung und Montage von Kalēa® in ganz Italien.",
-    hero: "Cladding", heroSub: "Holzverkleidungen mit Leisten für Innenwände und Fassaden, geplant und montiert von unseren eigenen Teams.",
+    hero: "Cladding & Ceiling", heroSub: "Holzverkleidungen mit Leisten für Innenwände und Fassaden, geplant und montiert von unseren eigenen Teams.",
     inTitle: "Verkleidung innen", inText: "Wände, Paneele, Kopfteile und Decken aus Holzleisten. Wärme, bessere Akustik und Kontinuität mit dem Parkett: dasselbe Holz vom Boden bis zur Wand.",
     inPoints: ["Wände und Paneele mit Leisten", "Holzdecken", "Passend zum Parkett", "Montage auf Latten oder verklebt"],
     outTitle: "Verkleidung außen", outText: "Hinterlüftete Fassaden und Außenverkleidungen aus behandeltem Holz, beständig gegen Sonne, Regen und Frost. Unterkonstruktion, Belüftung und verdeckte Befestigung durch unsere Teams.",
@@ -43,7 +43,7 @@ const T = {
   fr: {
     seoTitle: "Bardage bois intérieur et extérieur | Kalēa®",
     seoDesc: "Bardage bois à lames pour murs intérieurs et façades : conception, fourniture et pose par Kalēa® dans toute l'Italie.",
-    hero: "Cladding", heroSub: "Bardage bois à lames pour murs intérieurs et façades, conçu et posé par nos propres équipes.",
+    hero: "Cladding & Ceiling", heroSub: "Bardage bois à lames pour murs intérieurs et façades, conçu et posé par nos propres équipes.",
     inTitle: "Bardage intérieur", inText: "Murs, lambris, têtes de lit et plafonds en lames de bois. Chaleur, meilleure acoustique et continuité avec le parquet : le même bois du sol au mur.",
     inPoints: ["Murs et lambris à lames", "Plafonds en bois", "Assorti au parquet", "Pose sur tasseaux ou collée"],
     outTitle: "Bardage extérieur", outText: "Façades ventilées et bardages extérieurs en bois traité pour résister au soleil, à la pluie et au gel. Ossature, ventilation et fixations invisibles réalisées par nos équipes.",

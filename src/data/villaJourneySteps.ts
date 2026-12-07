@@ -332,25 +332,25 @@ export const VILLA_JOURNEY_STEPS: VillaJourneyStep[] = [
     locales: {
       it: {
         shortLabel: "Cladding & Ceiling",
-        title: "Il cladding veste la facciata.",
+        title: "Il cladding & ceiling veste la facciata.",
         description: "Doghe in legno posate verticalmente danno ritmo e continuità alla facciata, con giunti curati e dettagli a misura.",
         ctaLabel: "Esplora Cladding & Ceiling",
       },
       en: {
         shortLabel: "Cladding & Ceiling",
-        title: "Cladding dresses the façade.",
+        title: "Cladding & Ceiling dresses the façade.",
         description: "Vertically installed timber boards bring rhythm and continuity to the façade, with careful joints and tailored details.",
         ctaLabel: "Explore Cladding & Ceiling",
       },
       de: {
         shortLabel: "Cladding & Ceiling",
-        title: "Cladding gibt der Fassade ihren Charakter.",
+        title: "Cladding & Ceiling gibt der Fassade ihren Charakter.",
         description: "Vertikal verlegte Holzleisten bringen Rhythmus und Kontinuität an die Fassade, mit sauberen Fugen und passgenauen Details.",
         ctaLabel: "Cladding & Ceiling entdecken",
       },
       fr: {
         shortLabel: "Cladding & Ceiling",
-        title: "Le cladding habille la façade.",
+        title: "Le cladding & ceiling habille la façade.",
         description: "Des lames de bois posées verticalement rythment la façade, avec des joints soignés et des détails sur mesure.",
         ctaLabel: "Explorer Cladding & Ceiling",
       },

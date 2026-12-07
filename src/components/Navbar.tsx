@@ -126,7 +126,7 @@ const Navbar = () => {
           { label: nl.sopra, path: `/${language}/sopraelevati`, comingSoon: false },
         ] },
         { label: nl.walls, products: [
-          { label: "CLADDING", path: `/${language}/cladding`, comingSoon: false },
+          { label: "CLADDING & CEILING", path: `/${language}/cladding`, comingSoon: false },
         ] },
         { label: nl.out, products: [
           { label: "DECKING EXTERNO", path: `/${language}/externo`, comingSoon: false },
