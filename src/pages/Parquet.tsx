@@ -1,3 +1,4 @@
+import UsageBadges from "@/components/site/UsageBadges";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -46,6 +47,7 @@ const Parquet = () => {
       </section>
 
       {/* Collections grid */}
+      <div className="flex justify-center pt-8 px-4"><UsageBadges indoor /></div>
       <section className="py-20 md:py-28 px-4 md:px-8 lg:px-12">
         <div className="max-w-7xl mx-auto">
           <motion.div
@@ -104,6 +106,14 @@ const Parquet = () => {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+      <section className="py-16 md:py-20 px-4 md:px-8 lg:px-12 border-t border-foreground/10">
+        <div className="max-w-4xl mx-auto text-center">
+          <p className="text-xs uppercase tracking-widest text-foreground/50 mb-2">{({it:"In alternativa",en:"Alternatively",de:"Alternativ",fr:"En alternative"} as Record<string,string>)[language] ?? "In alternativa"}</p>
+          <h2 className="text-2xl md:text-3xl font-heading font-semibold mb-3">{({it:"Laminati tecnici",en:"Technical laminates",de:"Technisches Laminat",fr:"Stratifiés techniques"} as Record<string,string>)[language] ?? "Laminati tecnici"}</h2>
+          <p className="text-foreground/70 font-light mb-6">{({it:"Per chi cerca l'aspetto del legno con più resistenza e un budget contenuto.",en:"For the look of wood with more resistance and a lower budget.",de:"Für Holzoptik mit mehr Widerstandskraft und kleinerem Budget.",fr:"Pour l'aspect du bois avec plus de résistance et un budget réduit."} as Record<string,string>)[language] ?? ""}</p>
+          <Link to={`/${language}/indoor/laminati`} className="inline-flex rounded-full border border-foreground px-6 py-2.5 text-sm font-medium hover:bg-foreground hover:text-background transition-colors">{({it:"Vedi i laminati",en:"See the laminates",de:"Laminate ansehen",fr:"Voir les stratifiés"} as Record<string,string>)[language] ?? "Vedi i laminati"}</Link>
         </div>
       </section>
     </div>

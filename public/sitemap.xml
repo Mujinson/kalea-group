@@ -14,54 +14,6 @@
     <priority>1.0</priority>
   </url>
 
-  <!-- Indoor -->
-  <url>
-    <loc>https://www.kalea.space/it/indoor</loc>
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.kalea.space/it/indoor"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalea.space/en/indoor"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.kalea.space/de/indoor"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.kalea.space/fr/indoor"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalea.space/en/indoor"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <!-- Outdoor -->
-  <url>
-    <loc>https://www.kalea.space/it/outdoor</loc>
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.kalea.space/it/outdoor"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalea.space/en/outdoor"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.kalea.space/de/outdoor"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.kalea.space/fr/outdoor"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalea.space/en/outdoor"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <!-- BIOMAG FLOOR -->
-  <url>
-    <loc>https://www.kalea.space/it/hypermatt</loc>
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.kalea.space/it/hypermatt"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalea.space/en/hypermatt"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.kalea.space/de/hypermatt"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.kalea.space/fr/hypermatt"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalea.space/en/hypermatt"/>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <!-- HYPERMATT -->
-  <url>
-    <loc>https://www.kalea.space/it/biomag-floor</loc>
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.kalea.space/it/biomag-floor"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalea.space/en/biomag-floor"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.kalea.space/de/biomag-floor"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.kalea.space/fr/biomag-floor"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalea.space/en/biomag-floor"/>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
 
   <!-- Externo -->
   <url>
@@ -73,66 +25,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalea.space/en/externo"/>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-  </url>
-
-  <!-- Hypermatt XL -->
-  <url>
-    <loc>https://www.kalea.space/it/hypermatt-xl</loc>
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.kalea.space/it/hypermatt-xl"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalea.space/en/hypermatt-xl"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.kalea.space/de/hypermatt-xl"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.kalea.space/fr/hypermatt-xl"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalea.space/en/hypermatt-xl"/>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- Hypermatt Spina -->
-  <url>
-    <loc>https://www.kalea.space/it/hypermatt-spina</loc>
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.kalea.space/it/hypermatt-spina"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalea.space/en/hypermatt-spina"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.kalea.space/de/hypermatt-spina"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.kalea.space/fr/hypermatt-spina"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalea.space/en/hypermatt-spina"/>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- Hypermatt 55 -->
-  <url>
-    <loc>https://www.kalea.space/it/hypermatt-55</loc>
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.kalea.space/it/hypermatt-55"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalea.space/en/hypermatt-55"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.kalea.space/de/hypermatt-55"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.kalea.space/fr/hypermatt-55"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalea.space/en/hypermatt-55"/>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- Ceramiche Interni -->
-  <url>
-    <loc>https://www.kalea.space/it/ceramiche-interni</loc>
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.kalea.space/it/ceramiche-interni"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalea.space/en/ceramiche-interni"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.kalea.space/de/ceramiche-interni"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.kalea.space/fr/ceramiche-interni"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalea.space/en/ceramiche-interni"/>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-
-  <!-- Ceramiche Esterni -->
-  <url>
-    <loc>https://www.kalea.space/it/ceramiche-esterni</loc>
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.kalea.space/it/ceramiche-esterni"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalea.space/en/ceramiche-esterni"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.kalea.space/de/ceramiche-esterni"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.kalea.space/fr/ceramiche-esterni"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalea.space/en/ceramiche-esterni"/>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
 
 
@@ -384,4 +276,26 @@
   <url><loc>https://www.kalea.space/it/zone/posa-pavimenti-salo</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.kalea.space/it/zone/posa-pavimenti-brescia</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.kalea.space/it/zone/posa-pavimenti-verona</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+
+  <url>
+    <loc>https://www.kalea.space/it/cladding</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.kalea.space/it/cladding"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalea.space/en/cladding"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.kalea.space/de/cladding"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.kalea.space/fr/cladding"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalea.space/en/cladding"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://www.kalea.space/it/kalea-elements</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.kalea.space/it/kalea-elements"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalea.space/en/kalea-elements"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.kalea.space/de/kalea-elements"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.kalea.space/fr/kalea-elements"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalea.space/en/kalea-elements"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
 </urlset>

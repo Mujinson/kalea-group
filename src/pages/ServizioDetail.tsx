@@ -1,3 +1,4 @@
+import UsageBadges from "@/components/site/UsageBadges";
 import { motion } from "framer-motion";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
@@ -42,6 +43,7 @@ const ServizioDetail = () => {
       />
 
       {/* Intro */}
+      <div className="relative z-10 bg-background flex justify-center pt-8 px-4"><UsageBadges indoor /></div>
       <section className="relative z-10 bg-background py-16 md:py-24">
         <div className="container-custom max-w-3xl text-center">
           <motion.div

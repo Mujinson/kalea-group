@@ -1,3 +1,4 @@
+import UsageBadges from "@/components/site/UsageBadges";
 import { motion } from "framer-motion";
 import { useTranslation } from "@/i18n/useTranslation";
 import SEOHead from "@/components/SEOHead";
@@ -67,6 +68,7 @@ const Sopraelevati = () => {
         </div>
       </section>
 
+      <div className="relative z-[1] bg-background flex justify-center pt-8 px-4"><UsageBadges indoor outdoor /></div>
       {/* Intro */}
       <section className="relative z-[1] py-16 md:py-20 px-4 md:px-8 lg:px-12 bg-background">
         <div className="max-w-3xl mx-auto text-center">

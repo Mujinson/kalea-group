@@ -43,18 +43,18 @@ const Footer = () => {
             <ul className="space-y-2">
               <li>
                 <Link
-                  to={`/${language}/biomag-floor`}
+                  to={`/${language}/parquet`}
                   className="text-sm text-muted-foreground hover:text-primary transition-colors"
                 >
-                  BIOMAG FLOOR®
+                  Parquet
                 </Link>
               </li>
               <li>
                 <Link
-                  to={`/${language}/hypermatt`}
+                  to={`/${language}/cladding`}
                   className="text-sm text-muted-foreground hover:text-primary transition-colors"
                 >
-                  Hypermatt
+                  Cladding
                 </Link>
               </li>
               <li>

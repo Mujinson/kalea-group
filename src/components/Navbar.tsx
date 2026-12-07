@@ -107,53 +107,45 @@ const Navbar = () => {
     { label: t('nav.contacts'), path: `/${language}/contatti` },
   ];
 
-  // New hierarchical product structure
+  // Product menu: grouped by what Kalēa does (no Indoor/Outdoor split; each page states where it is used).
+  const NL = {
+    it: { prod: "Prodotti", serv: "Servizi", floors: "Pavimenti", walls: "Rivestimenti", out: "Esterni", acc: "Accessori", parquetSvc: "Servizi parquet", sopra: "SOPRAELEVATI", lam: "LAMINATI TECNICI", s1: "FORNITURA E POSA", s2: "RIGENERAZIONE PARQUET", s3: "LEVIGATURA E VERNICIATURA" },
+    en: { prod: "Products", serv: "Services", floors: "Floors", walls: "Cladding", out: "Outdoor", acc: "Accessories", parquetSvc: "Parquet services", sopra: "RAISED FLOORS", lam: "TECHNICAL LAMINATES", s1: "SUPPLY AND INSTALLATION", s2: "PARQUET RESTORATION", s3: "SANDING AND LACQUERING" },
+    de: { prod: "Produkte", serv: "Service", floors: "Böden", walls: "Verkleidungen", out: "Außen", acc: "Zubehör", parquetSvc: "Parkett-Service", sopra: "DOPPELBÖDEN", lam: "TECHNISCHES LAMINAT", s1: "LIEFERUNG UND VERLEGUNG", s2: "PARKETTSANIERUNG", s3: "SCHLEIFEN UND LACKIEREN" },
+    fr: { prod: "Produits", serv: "Services", floors: "Sols", walls: "Bardages", out: "Extérieur", acc: "Accessoires", parquetSvc: "Services parquet", sopra: "PLANCHERS SURÉLEVÉS", lam: "STRATIFIÉS TECHNIQUES", s1: "FOURNITURE ET POSE", s2: "RÉNOVATION PARQUET", s3: "PONÇAGE ET VITRIFICATION" },
+  } as const;
+  const nl = NL[language as keyof typeof NL] ?? NL.it;
+  const envPaths = [`/${language}/parquet`, `/${language}/servizi/fornitura-e-posa`];
   const productStructure: EnvironmentItem[] = [
     {
-      label: t('nav.indoor'),
+      label: nl.prod,
       categories: [
-        {
-          label: t('nav.floors'),
-          products: [
-            { label: "BIOMAG FLOOR®", path: `/${language}/biomag-floor`, comingSoon: false },
-            { label: "HYPERMATT", path: `/${language}/hypermatt`, comingSoon: false },
-            { label: "PARQUET", path: `/${language}/parquet`, comingSoon: false },
-            { label: "SPC SELECTION", path: `/${language}/indoor/spc`, comingSoon: false },
-            { label: "LAMINATI TECNICI", path: `/${language}/indoor/laminati`, comingSoon: false },
-            { label: "SOPRAELEVATI", path: `/${language}/sopraelevati`, comingSoon: false },
-          ]
-        },
-        {
-          label: "CERAMICHE",
-          products: [
-            { label: "CERAMICHE DA INTERNI", path: `/${language}/ceramiche-interni`, comingSoon: false },
-          ]
-        },
-      ]
+        { label: nl.floors, products: [
+          { label: "PARQUET", path: `/${language}/parquet`, comingSoon: false },
+          { label: nl.lam, path: `/${language}/indoor/laminati`, comingSoon: false },
+          { label: nl.sopra, path: `/${language}/sopraelevati`, comingSoon: false },
+        ] },
+        { label: nl.walls, products: [
+          { label: "CLADDING", path: `/${language}/cladding`, comingSoon: false },
+        ] },
+        { label: nl.out, products: [
+          { label: "DECKING EXTERNO", path: `/${language}/externo`, comingSoon: false },
+          { label: "OUTDOOR SELECTION", path: `/${language}/outdoor/selection`, comingSoon: false },
+        ] },
+        { label: nl.acc, products: [
+          { label: "KALĒA ELEMENTS", path: `/${language}/kalea-elements`, comingSoon: false },
+        ] },
+      ],
     },
     {
-      label: t('nav.outdoor'),
+      label: nl.serv,
       categories: [
-        {
-          label: t('nav.floors'),
-          products: [
-            { label: "EXTERNO", path: `/${language}/externo`, comingSoon: false },
-            { label: "OUTDOOR SELECTION", path: `/${language}/outdoor/selection`, comingSoon: false },
-          ]
-        },
-        {
-          label: "CERAMICHE",
-          products: [
-            { label: "CERAMICHE DA ESTERNI", path: `/${language}/ceramiche-esterni`, comingSoon: false },
-          ]
-        },
-        {
-          label: t('nav.accessories'),
-          products: [
-            { label: "KALEA ELEMENTS", path: `/${language}/kalea-elements`, comingSoon: true },
-          ]
-        },
-      ]
+        { label: nl.parquetSvc, products: [
+          { label: nl.s1, path: `/${language}/servizi/fornitura-e-posa`, comingSoon: false },
+          { label: nl.s2, path: `/${language}/servizi/rigenerazione-parquet`, comingSoon: false },
+          { label: nl.s3, path: `/${language}/servizi/levigatura-verniciatura-oliatura`, comingSoon: false },
+        ] },
+      ],
     },
   ];
 
@@ -392,7 +384,7 @@ const Navbar = () => {
                                 }
                               }}
                               onClick={() => {
-                                const path = index === 0 ? `/${language}/indoor` : `/${language}/outdoor`;
+                                const path = envPaths[index];
                                 setIsDropdownOpen(false);
                                 setIsIndoorExpanded(false);
                                 setIsOutdoorExpanded(false);
@@ -571,14 +563,14 @@ const Navbar = () => {
                               setIsMobileMenuOpen(false);
                               setIsMobileProductsExpanded(false);
                               setMobileIndoorExpanded(false);
-                              window.location.href = `/${language}/indoor`;
+                              window.location.href = envPaths[0];
                             } else {
                               setMobileIndoorExpanded(!mobileIndoorExpanded);
                             }
                           }}
                           className="flex items-center justify-between w-full text-sm font-medium py-2 text-[#3F3B33]"
                         >
-                          {t('nav.indoor')}
+                          {nl.prod}
                           <ChevronDown
                             size={14}
                             className={`transition-transform duration-200 ${mobileIndoorExpanded ? "rotate-180" : ""}`}
@@ -645,14 +637,14 @@ const Navbar = () => {
                               setIsMobileMenuOpen(false);
                               setIsMobileProductsExpanded(false);
                               setMobileOutdoorExpanded(false);
-                              window.location.href = `/${language}/outdoor`;
+                              window.location.href = envPaths[1];
                             } else {
                               setMobileOutdoorExpanded(!mobileOutdoorExpanded);
                             }
                           }}
                           className="flex items-center justify-between w-full text-sm font-medium py-2 text-[#3F3B33]"
                         >
-                          {t('nav.outdoor')}
+                          {nl.serv}
                           <ChevronDown
                             size={14}
                             className={`transition-transform duration-200 ${mobileOutdoorExpanded ? "rotate-180" : ""}`}

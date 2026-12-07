@@ -7,19 +7,10 @@ import { MotionConfig } from "framer-motion";
 import { isCrmHost } from "@/lib/host";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
-import Indoor from "./pages/Indoor";
-import Outdoor from "./pages/Outdoor";
-import BiomagFloor from "./pages/BiomagFloor";
-import BiocoreFloor from "./pages/BiocoreFloor";
-import HypermattXL from "./pages/HypermattXL";
-import HypermattSpina from "./pages/HypermattSpina";
-import Hypermatt55 from "./pages/Hypermatt55";
 import EdgeLine from "./pages/EdgeLine";
 import Biowall from "./pages/Biowall";
 import Kaleabase from "./pages/Kaleabase";
 import Externo from "@/pages/Externo";
-import CeramicheInterni from "./pages/CeramicheInterni";
-import CeramicheEsterni from "./pages/CeramicheEsterni";
 import AreaTecnica from "./pages/AreaTecnica";
 import ChiSiamo from "./pages/ChiSiamo";
 import Contatti from "./pages/Contatti";
@@ -27,17 +18,14 @@ import DiventaPartner from "./pages/DiventaPartner";
 import Privacy from "./pages/Privacy";
 import Termini from "./pages/Termini";
 import NotFound from "./pages/NotFound";
-import CeramicaCollectionDetail from "./pages/CeramicaCollectionDetail";
 import Parquet from "./pages/Parquet";
 import ParquetCollectionDetail from "./pages/ParquetCollectionDetail";
-import IndoorSpc from "./pages/IndoorSpc";
 import ServizioDetail from "./pages/ServizioDetail";
 import LocalLanding from "./pages/LocalLanding";
 import LocalZones from "./pages/LocalZones";
 import LandingSopralluogo from "./pages/LandingSopralluogo";
 import Blog from "./pages/Blog";
 import BlogPostPage from "./pages/BlogPost";
-import SpcCollectionDetail from "./pages/SpcCollectionDetail";
 import IndoorLaminati from "./pages/IndoorLaminati";
 import LaminatoCollectionDetail from "./pages/LaminatoCollectionDetail";
 import BiowallCollectionDetail from "./pages/BiowallCollectionDetail";
@@ -74,6 +62,8 @@ const AnalyticsRouteTracker = () => {
 
 
 // Admin pages
+import Cladding from "./pages/Cladding";
+import KaleaElements from "./pages/KaleaElements";
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminResetPassword from "./pages/admin/AdminResetPassword";
 import AdminLayout from "./pages/admin/AdminLayout";
@@ -360,21 +350,21 @@ const App = () => (
 
               {/* Italian routes */}
               <Route path="/it" element={<><SEOHandler /><Layout><Home /></Layout></>} />
-              <Route path="/it/indoor" element={<><SEOHandler /><Layout><Indoor /></Layout></>} />
-              <Route path="/it/outdoor" element={<><SEOHandler /><Layout><Outdoor /></Layout></>} />
-              <Route path="/it/biomag-floor" element={<><SEOHandler /><Layout><BiomagFloor /></Layout></>} />
-              <Route path="/it/hypermatt" element={<><SEOHandler /><Layout><BiocoreFloor /></Layout></>} />
-              <Route path="/it/biocore-floor" element={<Navigate to="/it/hypermatt" replace />} />
-              <Route path="/it/hypermatt-xl" element={<><SEOHandler /><Layout><HypermattXL /></Layout></>} />
-              <Route path="/it/hypermatt-spina" element={<><SEOHandler /><Layout><HypermattSpina /></Layout></>} />
-              <Route path="/it/hypermatt-55" element={<><SEOHandler /><Layout><Hypermatt55 /></Layout></>} />
-              <Route path="/it/edgeline" element={<Navigate to="/it/indoor" replace />} />
-              <Route path="/it/biowall" element={<Navigate to="/it/indoor" replace />} />
-              <Route path="/it/kaleabase" element={<Navigate to="/it/indoor" replace />} />
+              <Route path="/it/indoor" element={<Navigate to="/it" replace />} />
+              <Route path="/it/outdoor" element={<Navigate to="/it/externo" replace />} />
+              <Route path="/it/biomag-floor" element={<Navigate to="/it/parquet" replace />} />
+              <Route path="/it/hypermatt" element={<Navigate to="/it/parquet" replace />} />
+              <Route path="/it/biocore-floor" element={<Navigate to="/it/parquet" replace />} />
+              <Route path="/it/hypermatt-xl" element={<Navigate to="/it/parquet" replace />} />
+              <Route path="/it/hypermatt-spina" element={<Navigate to="/it/parquet" replace />} />
+              <Route path="/it/hypermatt-55" element={<Navigate to="/it/parquet" replace />} />
+              <Route path="/it/edgeline" element={<Navigate to="/it/cladding" replace />} />
+              <Route path="/it/biowall" element={<Navigate to="/it/cladding" replace />} />
+              <Route path="/it/kaleabase" element={<Navigate to="/it/cladding" replace />} />
               <Route path="/it/externo" element={<><SEOHandler /><Layout><Externo /></Layout></>} />
-              <Route path="/it/kaleaceiling" element={<Navigate to="/it/outdoor" replace />} />
-              <Route path="/it/ceramiche-interni" element={<><SEOHandler /><Layout><CeramicheInterni /></Layout></>} />
-              <Route path="/it/ceramiche-esterni" element={<><SEOHandler /><Layout><CeramicheEsterni /></Layout></>} />
+              <Route path="/it/kaleaceiling" element={<Navigate to="/it/cladding" replace />} />
+              <Route path="/it/ceramiche-interni" element={<Navigate to="/it" replace />} />
+              <Route path="/it/ceramiche-esterni" element={<Navigate to="/it" replace />} />
               <Route path="/it/area-tecnica" element={<><SEOHandler /><Layout><AreaTecnica /></Layout></>} />
               <Route path="/it/chi-siamo" element={<><SEOHandler /><Layout><ChiSiamo /></Layout></>} />
               <Route path="/it/contatti" element={<><SEOHandler /><Layout><Contatti /></Layout></>} />
@@ -393,21 +383,21 @@ const App = () => (
 
               {/* English routes */}
               <Route path="/en" element={<><SEOHandler /><Layout><Home /></Layout></>} />
-              <Route path="/en/indoor" element={<><SEOHandler /><Layout><Indoor /></Layout></>} />
-              <Route path="/en/outdoor" element={<><SEOHandler /><Layout><Outdoor /></Layout></>} />
-              <Route path="/en/biomag-floor" element={<><SEOHandler /><Layout><BiomagFloor /></Layout></>} />
-              <Route path="/en/hypermatt" element={<><SEOHandler /><Layout><BiocoreFloor /></Layout></>} />
-              <Route path="/en/biocore-floor" element={<Navigate to="/en/hypermatt" replace />} />
-              <Route path="/en/hypermatt-xl" element={<><SEOHandler /><Layout><HypermattXL /></Layout></>} />
-              <Route path="/en/hypermatt-spina" element={<><SEOHandler /><Layout><HypermattSpina /></Layout></>} />
-              <Route path="/en/hypermatt-55" element={<><SEOHandler /><Layout><Hypermatt55 /></Layout></>} />
-              <Route path="/en/edgeline" element={<Navigate to="/en/indoor" replace />} />
-              <Route path="/en/biowall" element={<Navigate to="/en/indoor" replace />} />
-              <Route path="/en/kaleabase" element={<Navigate to="/en/indoor" replace />} />
+              <Route path="/en/indoor" element={<Navigate to="/en" replace />} />
+              <Route path="/en/outdoor" element={<Navigate to="/en/externo" replace />} />
+              <Route path="/en/biomag-floor" element={<Navigate to="/en/parquet" replace />} />
+              <Route path="/en/hypermatt" element={<Navigate to="/en/parquet" replace />} />
+              <Route path="/en/biocore-floor" element={<Navigate to="/en/parquet" replace />} />
+              <Route path="/en/hypermatt-xl" element={<Navigate to="/en/parquet" replace />} />
+              <Route path="/en/hypermatt-spina" element={<Navigate to="/en/parquet" replace />} />
+              <Route path="/en/hypermatt-55" element={<Navigate to="/en/parquet" replace />} />
+              <Route path="/en/edgeline" element={<Navigate to="/en/cladding" replace />} />
+              <Route path="/en/biowall" element={<Navigate to="/en/cladding" replace />} />
+              <Route path="/en/kaleabase" element={<Navigate to="/en/cladding" replace />} />
               <Route path="/en/externo" element={<><SEOHandler /><Layout><Externo /></Layout></>} />
-              <Route path="/en/kaleaceiling" element={<Navigate to="/en/outdoor" replace />} />
-              <Route path="/en/ceramiche-interni" element={<><SEOHandler /><Layout><CeramicheInterni /></Layout></>} />
-              <Route path="/en/ceramiche-esterni" element={<><SEOHandler /><Layout><CeramicheEsterni /></Layout></>} />
+              <Route path="/en/kaleaceiling" element={<Navigate to="/en/cladding" replace />} />
+              <Route path="/en/ceramiche-interni" element={<Navigate to="/en" replace />} />
+              <Route path="/en/ceramiche-esterni" element={<Navigate to="/en" replace />} />
               <Route path="/en/area-tecnica" element={<><SEOHandler /><Layout><AreaTecnica /></Layout></>} />
               <Route path="/en/chi-siamo" element={<><SEOHandler /><Layout><ChiSiamo /></Layout></>} />
               <Route path="/en/contatti" element={<><SEOHandler /><Layout><Contatti /></Layout></>} />
@@ -426,21 +416,21 @@ const App = () => (
 
               {/* German routes */}
               <Route path="/de" element={<><SEOHandler /><Layout><Home /></Layout></>} />
-              <Route path="/de/indoor" element={<><SEOHandler /><Layout><Indoor /></Layout></>} />
-              <Route path="/de/outdoor" element={<><SEOHandler /><Layout><Outdoor /></Layout></>} />
-              <Route path="/de/biomag-floor" element={<><SEOHandler /><Layout><BiomagFloor /></Layout></>} />
-              <Route path="/de/hypermatt" element={<><SEOHandler /><Layout><BiocoreFloor /></Layout></>} />
-              <Route path="/de/biocore-floor" element={<Navigate to="/de/hypermatt" replace />} />
-              <Route path="/de/hypermatt-xl" element={<><SEOHandler /><Layout><HypermattXL /></Layout></>} />
-              <Route path="/de/hypermatt-spina" element={<><SEOHandler /><Layout><HypermattSpina /></Layout></>} />
-              <Route path="/de/hypermatt-55" element={<><SEOHandler /><Layout><Hypermatt55 /></Layout></>} />
-              <Route path="/de/edgeline" element={<Navigate to="/de/indoor" replace />} />
-              <Route path="/de/biowall" element={<Navigate to="/de/indoor" replace />} />
-              <Route path="/de/kaleabase" element={<Navigate to="/de/indoor" replace />} />
+              <Route path="/de/indoor" element={<Navigate to="/de" replace />} />
+              <Route path="/de/outdoor" element={<Navigate to="/de/externo" replace />} />
+              <Route path="/de/biomag-floor" element={<Navigate to="/de/parquet" replace />} />
+              <Route path="/de/hypermatt" element={<Navigate to="/de/parquet" replace />} />
+              <Route path="/de/biocore-floor" element={<Navigate to="/de/parquet" replace />} />
+              <Route path="/de/hypermatt-xl" element={<Navigate to="/de/parquet" replace />} />
+              <Route path="/de/hypermatt-spina" element={<Navigate to="/de/parquet" replace />} />
+              <Route path="/de/hypermatt-55" element={<Navigate to="/de/parquet" replace />} />
+              <Route path="/de/edgeline" element={<Navigate to="/de/cladding" replace />} />
+              <Route path="/de/biowall" element={<Navigate to="/de/cladding" replace />} />
+              <Route path="/de/kaleabase" element={<Navigate to="/de/cladding" replace />} />
               <Route path="/de/externo" element={<><SEOHandler /><Layout><Externo /></Layout></>} />
-              <Route path="/de/kaleaceiling" element={<Navigate to="/de/outdoor" replace />} />
-              <Route path="/de/ceramiche-interni" element={<><SEOHandler /><Layout><CeramicheInterni /></Layout></>} />
-              <Route path="/de/ceramiche-esterni" element={<><SEOHandler /><Layout><CeramicheEsterni /></Layout></>} />
+              <Route path="/de/kaleaceiling" element={<Navigate to="/de/cladding" replace />} />
+              <Route path="/de/ceramiche-interni" element={<Navigate to="/de" replace />} />
+              <Route path="/de/ceramiche-esterni" element={<Navigate to="/de" replace />} />
               <Route path="/de/area-tecnica" element={<><SEOHandler /><Layout><AreaTecnica /></Layout></>} />
               <Route path="/de/chi-siamo" element={<><SEOHandler /><Layout><ChiSiamo /></Layout></>} />
               <Route path="/de/contatti" element={<><SEOHandler /><Layout><Contatti /></Layout></>} />
@@ -459,21 +449,21 @@ const App = () => (
 
               {/* French routes */}
               <Route path="/fr" element={<><SEOHandler /><Layout><Home /></Layout></>} />
-              <Route path="/fr/indoor" element={<><SEOHandler /><Layout><Indoor /></Layout></>} />
-              <Route path="/fr/outdoor" element={<><SEOHandler /><Layout><Outdoor /></Layout></>} />
-              <Route path="/fr/biomag-floor" element={<><SEOHandler /><Layout><BiomagFloor /></Layout></>} />
-              <Route path="/fr/hypermatt" element={<><SEOHandler /><Layout><BiocoreFloor /></Layout></>} />
-              <Route path="/fr/biocore-floor" element={<Navigate to="/fr/hypermatt" replace />} />
-              <Route path="/fr/hypermatt-xl" element={<><SEOHandler /><Layout><HypermattXL /></Layout></>} />
-              <Route path="/fr/hypermatt-spina" element={<><SEOHandler /><Layout><HypermattSpina /></Layout></>} />
-              <Route path="/fr/hypermatt-55" element={<><SEOHandler /><Layout><Hypermatt55 /></Layout></>} />
-              <Route path="/fr/edgeline" element={<Navigate to="/fr/indoor" replace />} />
-              <Route path="/fr/biowall" element={<Navigate to="/fr/indoor" replace />} />
-              <Route path="/fr/kaleabase" element={<Navigate to="/fr/indoor" replace />} />
+              <Route path="/fr/indoor" element={<Navigate to="/fr" replace />} />
+              <Route path="/fr/outdoor" element={<Navigate to="/fr/externo" replace />} />
+              <Route path="/fr/biomag-floor" element={<Navigate to="/fr/parquet" replace />} />
+              <Route path="/fr/hypermatt" element={<Navigate to="/fr/parquet" replace />} />
+              <Route path="/fr/biocore-floor" element={<Navigate to="/fr/parquet" replace />} />
+              <Route path="/fr/hypermatt-xl" element={<Navigate to="/fr/parquet" replace />} />
+              <Route path="/fr/hypermatt-spina" element={<Navigate to="/fr/parquet" replace />} />
+              <Route path="/fr/hypermatt-55" element={<Navigate to="/fr/parquet" replace />} />
+              <Route path="/fr/edgeline" element={<Navigate to="/fr/cladding" replace />} />
+              <Route path="/fr/biowall" element={<Navigate to="/fr/cladding" replace />} />
+              <Route path="/fr/kaleabase" element={<Navigate to="/fr/cladding" replace />} />
               <Route path="/fr/externo" element={<><SEOHandler /><Layout><Externo /></Layout></>} />
-              <Route path="/fr/kaleaceiling" element={<Navigate to="/fr/outdoor" replace />} />
-              <Route path="/fr/ceramiche-interni" element={<><SEOHandler /><Layout><CeramicheInterni /></Layout></>} />
-              <Route path="/fr/ceramiche-esterni" element={<><SEOHandler /><Layout><CeramicheEsterni /></Layout></>} />
+              <Route path="/fr/kaleaceiling" element={<Navigate to="/fr/cladding" replace />} />
+              <Route path="/fr/ceramiche-interni" element={<Navigate to="/fr" replace />} />
+              <Route path="/fr/ceramiche-esterni" element={<Navigate to="/fr" replace />} />
               <Route path="/fr/area-tecnica" element={<><SEOHandler /><Layout><AreaTecnica /></Layout></>} />
               <Route path="/fr/chi-siamo" element={<><SEOHandler /><Layout><ChiSiamo /></Layout></>} />
               <Route path="/fr/contatti" element={<><SEOHandler /><Layout><Contatti /></Layout></>} />
@@ -491,10 +481,10 @@ const App = () => (
               <Route path="/fr/visualizzatore" element={<><SEOHandler /><Layout><Suspense fallback={null}><Visualizzatore /></Suspense></Layout></>} />
 
               {/* Ceramiche collection detail (all languages) */}
-              <Route path="/it/ceramiche/:slug" element={<><SEOHandler /><Layout><CeramicaCollectionDetail /></Layout></>} />
-              <Route path="/en/ceramiche/:slug" element={<><SEOHandler /><Layout><CeramicaCollectionDetail /></Layout></>} />
-              <Route path="/de/ceramiche/:slug" element={<><SEOHandler /><Layout><CeramicaCollectionDetail /></Layout></>} />
-              <Route path="/fr/ceramiche/:slug" element={<><SEOHandler /><Layout><CeramicaCollectionDetail /></Layout></>} />
+              <Route path="/it/ceramiche/:slug" element={<Navigate to="/it" replace />} />
+              <Route path="/en/ceramiche/:slug" element={<Navigate to="/en" replace />} />
+              <Route path="/de/ceramiche/:slug" element={<Navigate to="/de" replace />} />
+              <Route path="/fr/ceramiche/:slug" element={<Navigate to="/fr" replace />} />
 
               {/* Parquet hub + collection detail (all languages) */}
               <Route path="/it/parquet" element={<><SEOHandler /><Layout><Parquet /></Layout></>} />
@@ -519,14 +509,14 @@ const App = () => (
               <Route path="/fr/servizi/:slug" element={<><SEOHandler /><Layout><ServizioDetail /></Layout></>} />
 
               {/* SPC hub + collection detail (all languages) */}
-              <Route path="/it/indoor/spc" element={<><SEOHandler /><Layout><IndoorSpc /></Layout></>} />
-              <Route path="/en/indoor/spc" element={<><SEOHandler /><Layout><IndoorSpc /></Layout></>} />
-              <Route path="/de/indoor/spc" element={<><SEOHandler /><Layout><IndoorSpc /></Layout></>} />
-              <Route path="/fr/indoor/spc" element={<><SEOHandler /><Layout><IndoorSpc /></Layout></>} />
-              <Route path="/it/spc/:slug" element={<><SEOHandler /><Layout><SpcCollectionDetail /></Layout></>} />
-              <Route path="/en/spc/:slug" element={<><SEOHandler /><Layout><SpcCollectionDetail /></Layout></>} />
-              <Route path="/de/spc/:slug" element={<><SEOHandler /><Layout><SpcCollectionDetail /></Layout></>} />
-              <Route path="/fr/spc/:slug" element={<><SEOHandler /><Layout><SpcCollectionDetail /></Layout></>} />
+              <Route path="/it/indoor/spc" element={<Navigate to="/it/parquet" replace />} />
+              <Route path="/en/indoor/spc" element={<Navigate to="/en/parquet" replace />} />
+              <Route path="/de/indoor/spc" element={<Navigate to="/de/parquet" replace />} />
+              <Route path="/fr/indoor/spc" element={<Navigate to="/fr/parquet" replace />} />
+              <Route path="/it/spc/:slug" element={<Navigate to="/it/parquet" replace />} />
+              <Route path="/en/spc/:slug" element={<Navigate to="/en/parquet" replace />} />
+              <Route path="/de/spc/:slug" element={<Navigate to="/de/parquet" replace />} />
+              <Route path="/fr/spc/:slug" element={<Navigate to="/fr/parquet" replace />} />
 
               {/* Laminati hub + collection detail (all languages) */}
               <Route path="/it/indoor/laminati" element={<><SEOHandler /><Layout><IndoorLaminati /></Layout></>} />
@@ -539,10 +529,10 @@ const App = () => (
               <Route path="/fr/laminati/:slug" element={<><SEOHandler /><Layout><LaminatoCollectionDetail /></Layout></>} />
 
               {/* BIOWALL collection detail (all languages) */}
-              <Route path="/it/biowall/:slug" element={<Navigate to="/it/indoor" replace />} />
-              <Route path="/en/biowall/:slug" element={<Navigate to="/en/indoor" replace />} />
-              <Route path="/de/biowall/:slug" element={<Navigate to="/de/indoor" replace />} />
-              <Route path="/fr/biowall/:slug" element={<Navigate to="/fr/indoor" replace />} />
+              <Route path="/it/biowall/:slug" element={<Navigate to="/it/cladding" replace />} />
+              <Route path="/en/biowall/:slug" element={<Navigate to="/en/cladding" replace />} />
+              <Route path="/de/biowall/:slug" element={<Navigate to="/de/cladding" replace />} />
+              <Route path="/fr/biowall/:slug" element={<Navigate to="/fr/cladding" replace />} />
 
               {/* Outdoor Selection (Skema alternative to Externo) */}
               <Route path="/it/outdoor/selection" element={<><SEOHandler /><Layout><OutdoorSelection /></Layout></>} />
@@ -551,14 +541,22 @@ const App = () => (
               <Route path="/fr/outdoor/selection" element={<><SEOHandler /><Layout><OutdoorSelection /></Layout></>} />
 
               {/* Fonoassorbenti */}
-              <Route path="/it/fonoassorbenti" element={<Navigate to="/it/indoor" replace />} />
-              <Route path="/en/fonoassorbenti" element={<Navigate to="/en/indoor" replace />} />
-              <Route path="/de/fonoassorbenti" element={<Navigate to="/de/indoor" replace />} />
-              <Route path="/fr/fonoassorbenti" element={<Navigate to="/fr/indoor" replace />} />
+              <Route path="/it/fonoassorbenti" element={<Navigate to="/it" replace />} />
+              <Route path="/en/fonoassorbenti" element={<Navigate to="/en" replace />} />
+              <Route path="/de/fonoassorbenti" element={<Navigate to="/de" replace />} />
+              <Route path="/fr/fonoassorbenti" element={<Navigate to="/fr" replace />} />
 
+              <Route path="/it/cladding" element={<><SEOHandler /><Layout><Cladding /></Layout></>} />
+              <Route path="/it/kalea-elements" element={<><SEOHandler /><Layout><KaleaElements /></Layout></>} />
               <Route path="/it/sopraelevati" element={<><SEOHandler /><Layout><Sopraelevati /></Layout></>} />
+              <Route path="/en/cladding" element={<><SEOHandler /><Layout><Cladding /></Layout></>} />
+              <Route path="/en/kalea-elements" element={<><SEOHandler /><Layout><KaleaElements /></Layout></>} />
               <Route path="/en/sopraelevati" element={<><SEOHandler /><Layout><Sopraelevati /></Layout></>} />
+              <Route path="/de/cladding" element={<><SEOHandler /><Layout><Cladding /></Layout></>} />
+              <Route path="/de/kalea-elements" element={<><SEOHandler /><Layout><KaleaElements /></Layout></>} />
               <Route path="/de/sopraelevati" element={<><SEOHandler /><Layout><Sopraelevati /></Layout></>} />
+              <Route path="/fr/cladding" element={<><SEOHandler /><Layout><Cladding /></Layout></>} />
+              <Route path="/fr/kalea-elements" element={<><SEOHandler /><Layout><KaleaElements /></Layout></>} />
               <Route path="/fr/sopraelevati" element={<><SEOHandler /><Layout><Sopraelevati /></Layout></>} />
 
               {/* Discover Kalēa */}
