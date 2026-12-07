@@ -1206,7 +1206,7 @@ export const translations: Record<Language, Translations> = {
       specsFooter1: "SPC effetto legno, tavole formato <strong>228,6 x 1524 mm</strong> con spessore ridotto <strong>5,5 mm</strong>. Resistente ad acqua e usura. Facilità di installazione con <strong>aggancio a secco 5G</strong> e materassino fonoassorbente incorporato. A questo straordinario livello di realismo si aggiunge l'innovativa <strong>Hypermatt Laser Technology</strong>.",
     },
     externo: {
-      heroSubtitle: "Pavimentazione outdoor per portici, terrazze e piscine",
+      heroSubtitle: "Decking, cladding e pavimenti sopraelevati per esterni",
       lifestyleTitle: "Vivi l'esterno con stile",
       lifestyleDesc: "Per non rinunciare alle emozioni che sa offrire la naturalezza del parquet, nasce Externo: la soluzione intelligente ed ecologica per vivere la passione dei pavimenti in legno anche all'esterno.",
       lifestyleFooter: "Una linea high-tech dalle performance meccaniche d'eccellenza, un pavimento in composito ideale per il decking, perfetto per arredare gli spazi esterni con alto impatto estetico ed estrema robustezza. Le doghe sono resistenti alle radiazioni UV, alle alte e basse temperature, non invecchiano e non marciscono.",
@@ -2448,7 +2448,7 @@ export const translations: Record<Language, Translations> = {
       specsFooter1: "Wood-effect SPC, planks format <strong>228.6 x 1524 mm</strong> with reduced thickness <strong>5.5 mm</strong>. Water and wear resistant. Easy installation with <strong>5G dry click</strong> and integrated sound-absorbing underlay. Added to this extraordinary level of realism is the innovative <strong>Hypermatt Laser Technology</strong>.",
     },
     externo: {
-      heroSubtitle: "Outdoor flooring for porches, terraces and pools",
+      heroSubtitle: "Decking, cladding and raised floors for outdoor spaces",
       lifestyleTitle: "Live the outdoors in style",
       lifestyleDesc: "To never give up the emotions that the naturalness of parquet offers, Externo was born: the smart and ecological solution to enjoy the passion for wood floors outdoors as well.",
       lifestyleFooter: "A high-tech line with excellent mechanical performance, a composite floor ideal for decking, perfect for furnishing outdoor spaces with high aesthetic impact and extreme robustness. The boards are resistant to UV radiation, high and low temperatures, do not age and do not rot.",
@@ -3690,7 +3690,7 @@ export const translations: Record<Language, Translations> = {
       specsFooter1: "SPC in Holzoptik, Dielenformat <strong>228,6 x 1524 mm</strong> mit reduzierter Stärke <strong>5,5 mm</strong>. Wasser- und verschleißbeständig. Einfache Verlegung mit <strong>5G-Trockenklick</strong> und integrierter Trittschalldämmung. Ergänzt wird dieses außergewöhnliche Realitätsniveau durch die innovative <strong>Hypermatt Laser Technology</strong>.",
     },
     externo: {
-      heroSubtitle: "Außenboden für Veranden, Terrassen und Pools",
+      heroSubtitle: "Decking, Cladding und Doppelböden für den Außenbereich",
       lifestyleTitle: "Erleben Sie den Außenbereich mit Stil",
       lifestyleDesc: "Um nicht auf die Emotionen zu verzichten, die die Natürlichkeit von Parkett bietet, wurde Externo geboren: die intelligente und ökologische Lösung, um die Leidenschaft für Holzböden auch im Freien zu erleben.",
       lifestyleFooter: "Eine High-Tech-Linie mit hervorragender mechanischer Leistung, ein Verbundboden ideal für Decking, perfekt zur Gestaltung von Außenbereichen mit hoher ästhetischer Wirkung und extremer Robustheit. Die Dielen sind beständig gegen UV-Strahlung, hohe und niedrige Temperaturen, altern nicht und verrotten nicht.",
@@ -4938,7 +4938,7 @@ export const translations: Record<Language, Translations> = {
       specsFooter1: "SPC effet bois, lames format <strong>228,6 x 1524 mm</strong> avec épaisseur réduite <strong>5,5 mm</strong>. Résistant à l'eau et à l'usure. Facilité d'installation avec <strong>emboîtement à sec 5G</strong> et sous-couche acoustique intégrée. À ce niveau de réalisme extraordinaire s'ajoute l'innovante <strong>Hypermatt Laser Technology</strong>.",
     },
     externo: {
-      heroSubtitle: "Revêtement extérieur pour porches, terrasses et piscines",
+      heroSubtitle: "Decking, bardage et planchers surélevés pour l'extérieur",
       lifestyleTitle: "Vivez l'extérieur avec style",
       lifestyleDesc: "Pour ne pas renoncer aux émotions qu'offre le naturel du parquet, Externo est né : la solution intelligente et écologique pour vivre la passion des sols en bois également à l'extérieur.",
       lifestyleFooter: "Une ligne high-tech aux performances mécaniques d'excellence, un sol en composite idéal pour le decking, parfait pour aménager les espaces extérieurs avec un fort impact esthétique et une robustesse extrême. Les lames sont résistantes aux rayons UV, aux hautes et basses températures, ne vieillissent pas et ne pourrissent pas.",

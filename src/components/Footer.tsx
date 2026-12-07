@@ -54,7 +54,7 @@ const Footer = () => {
                   to={`/${language}/cladding`}
                   className="text-sm text-muted-foreground hover:text-primary transition-colors"
                 >
-                  Cladding
+                  Cladding &amp; Ceiling
                 </Link>
               </li>
               <li>

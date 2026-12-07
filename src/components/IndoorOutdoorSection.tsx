@@ -15,7 +15,7 @@ import UsageBadges from "@/components/site/UsageBadges";
 const CARDS = {
   it: [
     ["Parquet", "Fornitura e posa di parquet in legno, con laminati tecnici come alternativa."],
-    ["Cladding", "Rivestimenti in legno a doghe per pareti interne e facciate esterne."],
+    ["Cladding & Ceiling", "Rivestimenti in legno a doghe per pareti interne e facciate esterne."],
     ["Decking", "Pavimenti in legno e composito per terrazze, giardini e bordo piscina."],
     ["Pavimenti sopraelevati", "Sistemi modulari ispezionabili per terrazze, coperture e uffici."],
     ["Servizi parquet", "Lamatura, levigatura, verniciatura, oliatura e rigenerazione del parquet."],
@@ -23,7 +23,7 @@ const CARDS = {
   ],
   en: [
     ["Parquet", "Supply and installation of wood parquet, with technical laminates as an alternative."],
-    ["Cladding", "Slatted wood cladding for interior walls and exterior façades."],
+    ["Cladding & Ceiling", "Slatted wood cladding for interior walls and exterior façades."],
     ["Decking", "Wood and composite decking for terraces, gardens and pool surrounds."],
     ["Raised floors", "Modular, accessible systems for terraces, roofs and offices."],
     ["Parquet services", "Sanding, lacquering, oiling and restoration of parquet."],
@@ -31,7 +31,7 @@ const CARDS = {
   ],
   de: [
     ["Parkett", "Lieferung und Verlegung von Holzparkett, mit technischem Laminat als Alternative."],
-    ["Cladding", "Holzverkleidungen mit Leisten für Innenwände und Fassaden."],
+    ["Cladding & Ceiling", "Holzverkleidungen mit Leisten für Innenwände und Fassaden."],
     ["Terrassendielen", "Holz- und WPC-Dielen für Terrassen, Gärten und Poolbereiche."],
     ["Doppelböden", "Modulare, zugängliche Systeme für Terrassen, Dächer und Büros."],
     ["Parkett-Service", "Schleifen, Lackieren, Ölen und Sanieren von Parkett."],
@@ -39,7 +39,7 @@ const CARDS = {
   ],
   fr: [
     ["Parquet", "Fourniture et pose de parquet en bois, avec stratifiés techniques en alternative."],
-    ["Cladding", "Bardage bois à lames pour murs intérieurs et façades."],
+    ["Cladding & Ceiling", "Bardage bois à lames pour murs intérieurs et façades."],
     ["Terrasses bois", "Lames en bois et composite pour terrasses, jardins et bords de piscine."],
     ["Planchers surélevés", "Systèmes modulaires accessibles pour terrasses, toitures et bureaux."],
     ["Services parquet", "Ponçage, vitrification, huilage et rénovation du parquet."],
