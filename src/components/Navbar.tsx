@@ -130,7 +130,7 @@ const Navbar = () => {
         ] },
         { label: nl.out, products: [
           { label: "DECKING EXTERNO", path: `/${language}/externo`, comingSoon: false },
-          { label: "OUTDOOR SELECTION", path: `/${language}/outdoor/selection`, comingSoon: false },
+          { label: "OUTDOOR SELECTION", path: `/${language}/externo`, comingSoon: false },
         ] },
         { label: nl.acc, products: [
           { label: "KALĒA ELEMENTS", path: `/${language}/kalea-elements`, comingSoon: false },

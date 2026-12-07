@@ -9,7 +9,7 @@ import compact from "@/assets/outdoor-extra/compact.webp";
 import pacto from "@/assets/outdoor-extra/pacto.webp";
 import real from "@/assets/outdoor-extra/real.webp";
 
-const collections = [
+export const outdoorSelectionCollections = [
   {
     slug: "compact",
     name: "Compact",
@@ -45,6 +45,7 @@ const collections = [
   },
 ];
 
+const collections = outdoorSelectionCollections;
 const OutdoorSelection = () => {
   const { language } = useTranslation();
 
