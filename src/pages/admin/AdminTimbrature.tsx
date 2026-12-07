@@ -12,10 +12,8 @@ import { toast } from 'sonner';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { reverseGeocode } from '@/lib/geo';
-import { downloadTimbratureXLSX } from '@/lib/timbratureExport';
+import { downloadTimbratureXLSX, downloadTimbraturePDF, type ExportSiteInfo } from '@/lib/timbratureExport';
 import { fetchAllRows } from '@/lib/fetchAllRows';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 
 interface Worker {
   id: string;
@@ -221,37 +219,56 @@ const AdminTimbrature = () => {
     URL.revokeObjectURL(url);
   };
 
-  const exportPDF = () => {
-    const doc = new jsPDF({ orientation: 'landscape' });
-    doc.setFontSize(14);
-    doc.text('Report Timbrature Posatori', 14, 15);
-    doc.setFontSize(10);
+  const exportDays = () => grouped.map((g) => {
+    const w = workerByUserId.get(g.userId);
+    return { date: g.date, sortKey: g.date, name: w ? `${w.first_name} ${w.last_name}` : g.userId, complete: g.stages.isComplete, entries: g.entries };
+  });
+
+  /** Dati cantieri (indirizzo, cliente, P.IVA, lavorazione dal preventivo) per gli export. */
+  const loadSiteInfo = async (): Promise<Map<string, ExportSiteInfo>> => {
+    const ids = [...new Set(grouped.flatMap((g) => g.entries.map((e) => e.site_id).filter(Boolean) as string[]))];
+    const out = new Map<string, ExportSiteInfo>();
+    if (!ids.length) return out;
+    const { data: sites } = await supabase.from('construction_sites').select('id, project_name, address, postal_code, city, customer_id, quote_id').in('id', ids);
+    const custIds = [...new Set((sites ?? []).map((s: any) => s.customer_id).filter(Boolean))];
+    const quoteIds = [...new Set((sites ?? []).map((s: any) => s.quote_id).filter(Boolean))];
+    const [{ data: custs }, { data: quotes }] = await Promise.all([
+      custIds.length ? supabase.from('customers').select('id, company_name, first_name, last_name, vat_number').in('id', custIds) : Promise.resolve({ data: [] as any[] }),
+      quoteIds.length ? supabase.from('quotes').select('id, subject, quote_data').in('id', quoteIds) : Promise.resolve({ data: [] as any[] }),
+    ]);
+    const cMap = new Map((custs ?? []).map((c: any) => [c.id, c]));
+    const qMap = new Map((quotes ?? []).map((q: any) => [q.id, q]));
+    const tipo: Record<string, string> = { fornitura_posa: 'Fornitura e posa', posa: 'Posa in opera', fornitura: 'Fornitura' };
+    (sites ?? []).forEach((s: any) => {
+      const c: any = cMap.get(s.customer_id); const q: any = qMap.get(s.quote_id);
+      const qd = q?.quote_data ?? {};
+      const arts = (qd.catalog?.articoli ?? []).map((x: any) => String(x.name ?? '').trim()).filter(Boolean).slice(0, 4).join(', ');
+      const work = q?.subject || [tipo[qd.tipoPreventivo] ?? '', arts].filter(Boolean).join(': ');
+      out.set(s.id, {
+        id: s.id,
+        name: s.project_name || '',
+        address: [s.address, [s.postal_code, s.city].filter(Boolean).join(' ')].filter(Boolean).join(', '),
+        customer: c ? (c.company_name || `${c.first_name ?? ''} ${c.last_name ?? ''}`.trim()) : '',
+        vatNumber: c?.vat_number ?? '',
+        work,
+      });
+    });
+    return out;
+  };
+
+  const exportPDF = async () => {
     const wName = workerId === 'all' ? 'Tutti i posatori' : (() => {
       const w = workers.find((x) => x.id === workerId);
       return w ? `${w.first_name} ${w.last_name}` : '';
     })();
-    doc.text(`Periodo: ${periodLabel()}  ·  ${wName}  ·  Completati ${completedCount}/${grouped.length}`, 14, 22);
-
-    autoTable(doc, {
-      startY: 28,
-      head: [['Data', 'Posatore', 'Stato', ...stageHeaders, 'Pausa', 'Ore lav.', 'Ore cant.', 'Alert']],
-      body: buildRows().map((r) => [r.date, r.name, r.status, ...r.stageTimes, r.pause, r.work, r.site, r.alerts]),
-      foot: [['TOTALE', '', '', ...stageHeaders.map(() => ''), '', totalWorkHours.toFixed(2), totalSiteHours.toFixed(2), '']],
-      styles: { fontSize: 8 },
-      headStyles: { fillColor: [30, 27, 75] },
-      footStyles: { fillColor: [245, 240, 232], textColor: 30 },
-    });
-
-    doc.save(`timbrature-${periodLabel()}${workerId !== 'all' ? '-' + workerId : ''}.pdf`);
+    const sites = await loadSiteInfo();
+    await downloadTimbraturePDF(exportDays(), sites, `timbrature-${periodLabel()}${workerId !== 'all' ? '-' + workerId : ''}`,
+      `Periodo: ${periodLabel()}  ·  ${wName}  ·  Completati ${completedCount}/${grouped.length}`);
   };
 
-  const exportExcel = (rounded: boolean) => {
-    const days = grouped.map((g) => {
-      const w = workerByUserId.get(g.userId);
-      return { date: g.date, name: w ? `${w.first_name} ${w.last_name}` : g.userId, complete: g.stages.isComplete, entries: g.entries };
-    });
+  const exportExcel = async (rounded: boolean) => {
     const base = `timbrature-${rounded ? 'commercialista-' : ''}${periodLabel()}${workerId !== 'all' ? '-' + workerId : ''}`;
-    downloadTimbratureXLSX(days, base, rounded);
+    downloadTimbratureXLSX(exportDays(), base, rounded, rounded ? await loadSiteInfo() : undefined);
   };
 
   const clearRange = () => { setFromDate(''); setToDate(''); };

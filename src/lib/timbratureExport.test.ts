@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 const expect = (a: unknown) => ({ toBe: (b: unknown) => assert.equal(a, b), toBeCloseTo: (b: number, d = 5) => assert.ok(Math.abs((a as number) - b) < 10 ** -d) });
-import { roundToHalfHour, parseHHMM, parseHours, computeDayTimes } from './timbratureExport';
+import { roundToHalfHour, parseHHMM, parseHours, computeDayTimes, buildSiteSummary } from './timbratureExport';
 
 // Ottobre/novembre: Europe/Rome = UTC+1 dopo il 25/10
 const at = (hhmm: string) => `2026-11-09T${String(Number(hhmm.slice(0, 2)) - 1).padStart(2, '0')}:${hhmm.slice(3)}:00.000Z`;
@@ -46,5 +46,21 @@ describe('ore totali vs ore cantiere', () => {
     expect(t.totalHours).toBe(10.5);
     expect(t.siteHours).toBe(8.5);
     expect(t.travelHours).toBe(2);
+  });
+});
+
+describe('riepilogo cantieri', () => {
+  it('date dal/al e ore arrotondate come commercialista', () => {
+    const e = (d: string) => day.map((x) => ({ ...x, event_at: x.event_at.replace('2026-11-09', d), site_id: 'S1' })) as any;
+    const rows = buildSiteSummary([
+      { date: '2026-11-10', name: 'Luca', complete: true, entries: e('2026-11-10') },
+      { date: '2026-11-09', name: 'Luca', complete: true, entries: e('2026-11-09') },
+    ]);
+    expect(rows.length).toBe(1);
+    expect(rows[0].from).toBe('2026-11-09');
+    expect(rows[0].to).toBe('2026-11-10');
+    const one = computeDayTimes(day as any, true);
+    expect(rows[0].siteHours).toBeCloseTo(one.siteHours! * 2, 2);
+    expect(rows[0].totalHours).toBeCloseTo(one.totalHours! * 2, 2);
   });
 });
