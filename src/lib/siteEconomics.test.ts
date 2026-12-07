@@ -255,8 +255,8 @@ describe('siteEconomics', () => {
       materials: [{ total_cost: 7406.2 }],
       expenses: [
         { amount: 203.8, expense_type: 'materiali', notes: 'Integrazione' },
-        { amount: 890, expense_type: 'trasporto', notes: 'Trasferta sostenuta' },
-        { amount: 1500, expense_type: 'alloggio', notes: 'PREVISTO albergo settimana prossima' },
+        { amount: 890, expense_type: 'altro', notes: 'Trasferta sostenuta' },
+        { amount: 1500, expense_type: 'vitto', notes: 'PREVISTO albergo settimana prossima' },
       ],
       timeEntries: [],
       workers: [],
@@ -281,7 +281,7 @@ describe('siteEconomics', () => {
       materials: [{ total_cost: 2800 }],
       expenses: [
         { amount: 400, expense_type: 'vitto', notes: 'Vitto squadra' },
-        { amount: 500, expense_type: 'alloggio', notes: 'PREVISTO completamento' },
+        { amount: 500, expense_type: 'vitto', notes: 'PREVISTO completamento' },
       ],
       timeEntries: [...d8a, ...d8b],
       workers: [WORKER],
@@ -420,7 +420,7 @@ describe('siteEconomics', () => {
       ],
       expenses: [
         { site_id: 's2', amount: 200, expense_type: 'materiali', notes: 'Colla' },
-        { site_id: 's2', amount: 300, expense_type: 'alloggio', notes: 'PREVISTO hotel' },
+        { site_id: 's2', amount: 300, expense_type: 'vitto', notes: 'PREVISTO hotel' },
       ],
       timeEntries: [],
       workers: [WORKER],
@@ -431,5 +431,19 @@ describe('siteEconomics', () => {
     assert.equal(map.get('s2')?.margin, -400);
     assert.equal(map.get('s2')?.marginWithPlanned, -700);
     assert.equal(map.get('s2')?.outcome, 'perdita');
+  });
+});
+import { splitSiteExpenses as _split } from './siteEconomics';
+describe('spese già coperte dal calcolo automatico', () => {
+  test('manodopera, trasporto e alloggio non vengono contati due volte', () => {
+    const r = _split([
+      { amount: 70, expense_type: 'alloggio', notes: null },
+      { amount: 350, expense_type: 'manodopera', notes: null },
+      { amount: 50, expense_type: 'trasporto', notes: 'PREVISTO' },
+      { amount: 15, expense_type: 'vitto', notes: null },
+    ] as any);
+    assert.equal(r.sustained, 15);
+    assert.equal(r.planned, 0);
+    assert.equal(r.covered, 470);
   });
 });

@@ -170,7 +170,19 @@ export function isMaterialExpense(expenseType?: string | null): boolean {
   return String(expenseType ?? '').trim().toLowerCase() === 'materiali';
 }
 
+/**
+ * Labour, fuel/tolls and overnight stays are already computed automatically
+ * from clock-ins and the route, so expenses of these types are not counted
+ * again (they would double the same cost).
+ */
+const AUTO_COVERED_TYPES = new Set(['manodopera', 'trasporto', 'alloggio']);
+export function isAutoCoveredExpense(expenseType?: string | null): boolean {
+  return AUTO_COVERED_TYPES.has(String(expenseType ?? '').trim().toLowerCase());
+}
+
 export function splitSiteExpenses(expenses: SiteExpenseRow[]) {
+  let covered = 0;
+  let coveredCount = 0;
   let sustained = 0;
   let planned = 0;
   let materialExpenses = 0;
@@ -179,7 +191,10 @@ export function splitSiteExpenses(expenses: SiteExpenseRow[]) {
   let materialExpensesCount = 0;
   for (const e of expenses) {
     const amt = num(e.amount);
-    if (isPlannedExpense(e.notes)) {
+    if (isAutoCoveredExpense(e.expense_type)) {
+      covered += amt;
+      coveredCount += 1;
+    } else if (isPlannedExpense(e.notes)) {
       planned += amt;
       plannedCount += 1;
     } else if (isMaterialExpense(e.expense_type)) {
@@ -197,6 +212,8 @@ export function splitSiteExpenses(expenses: SiteExpenseRow[]) {
     sustainedCount,
     plannedCount,
     materialExpensesCount,
+    covered: r2(covered),
+    coveredCount,
   };
 }
 
@@ -501,6 +518,8 @@ export function computeSiteEconomics(input: ComputeSiteEconomicsInput) {
     sustainedExpensesCount: expenses.sustainedCount,
     plannedExpenses: expenses.planned,
     plannedExpensesCount: expenses.plannedCount,
+    coveredExpenses: expenses.covered,
+    coveredExpensesCount: expenses.coveredCount,
     totalCost: current.totalCost,
     margin: current.margin,
     marginPct: current.marginPct,

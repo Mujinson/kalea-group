@@ -318,7 +318,7 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
           <div>
             <p className="text-xs text-muted-foreground">Spese sostenute</p>
             <p className="text-lg font-bold text-orange-600">{fmtEur(eco?.sustainedExpenses ?? 0)}</p>
-            <p className="text-[11px] text-muted-foreground">{eco?.sustainedExpensesCount ?? 0} voci</p>
+            <p className="text-[11px] text-muted-foreground">{eco?.sustainedExpensesCount ?? 0} voci{(eco?.coveredExpensesCount ?? 0) > 0 ? ` · ${fmtEur(eco?.coveredExpenses ?? 0)} di manodopera/viaggio/albergo non ricontati` : ''}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Spese previste</p>
