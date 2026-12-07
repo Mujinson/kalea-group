@@ -127,7 +127,7 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         origin: settingsRes.data?.origin || DEFAULT_CREW_SETTINGS.origin,
         tollEurKm: Number(settingsRes.data?.toll_eur_km ?? DEFAULT_CREW_SETTINGS.toll_eur_km),
         destination,
-        vatRate: Number((quoteRes.data as any)?.vat_rate ?? 22) || 0,
+        vatRate: (() => { const r = Number((quoteRes.data as any)?.vat_rate ?? 0.22) || 0; return r > 0 && r <= 1 ? Math.round(r * 10000) / 100 : r; })(), // quotes store 0.22
         contractAmount: (site as any)?.contract_amount ?? null,
         hasSiteCoords: site?.latitude != null && site?.longitude != null,
       };

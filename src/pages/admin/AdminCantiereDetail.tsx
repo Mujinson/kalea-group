@@ -395,7 +395,7 @@ const AdminCantiereDetail = () => {
       </div>
 
       {/* Origin links + budget vs actual */}
-      {(originQuote || originSale || budgetSummary.budget > 0) && (
+      {(originQuote || originSale) && (
         <Card className="bg-white">
           <CardContent className="p-4 space-y-3">
             <div className="flex flex-wrap items-center gap-4 text-sm">
@@ -417,41 +417,12 @@ const AdminCantiereDetail = () => {
               )}
             </div>
 
-            {budgetSummary.budget > 0 && (
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-3 pt-2 border-t">
-                <div>
-                  <p className="text-xs text-muted-foreground">Prezzo netto cantiere</p>
-                  <p className="text-lg font-semibold">€{budgetSummary.budget.toLocaleString("it-IT", { minimumFractionDigits: 2 })}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Materiali</p>
-                  <p className="text-sm font-medium">€{budgetSummary.materialsCost.toLocaleString("it-IT", { minimumFractionDigits: 2 })}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Spese</p>
-                  <p className="text-sm font-medium">€{budgetSummary.expensesCost.toLocaleString("it-IT", { minimumFractionDigits: 2 })}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Manodopera</p>
-                  <p className="text-sm font-medium">€{budgetSummary.laborCost.toLocaleString("it-IT", { minimumFractionDigits: 2 })}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Consumo ({budgetSummary.pct.toFixed(0)}%)</p>
-                  <p className={`text-lg font-semibold ${budgetSummary.delta < 0 ? "text-destructive" : "text-emerald-600"}`}>
-                    €{budgetSummary.actual.toLocaleString("it-IT", { minimumFractionDigits: 2 })}
-                  </p>
-                  <p className={`text-xs ${budgetSummary.delta < 0 ? "text-destructive" : "text-muted-foreground"}`}>
-                    {budgetSummary.delta >= 0 ? "Residuo" : "Sforamento"}: €{Math.abs(budgetSummary.delta).toLocaleString("it-IT", { minimumFractionDigits: 2 })}
-                  </p>
-                </div>
-              </div>
-            )}
           </CardContent>
         </Card>
       )}
 
       {/* Info cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         <Card className="bg-white">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
@@ -468,15 +439,6 @@ const AdminCantiereDetail = () => {
               <p className="text-xs text-muted-foreground">Ore totali</p>
             </div>
             <p className="text-xl font-bold">{totalHours}h</p>
-          </CardContent>
-        </Card>
-        <Card className="bg-white">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center"><Euro className="w-4 h-4 text-orange-600" /></div>
-              <p className="text-xs text-muted-foreground">Spese totali</p>
-            </div>
-            <p className="text-xl font-bold">€{(totalExpenses + totalMaterialCost).toLocaleString("it-IT")}</p>
           </CardContent>
         </Card>
         <Card className="bg-white">
