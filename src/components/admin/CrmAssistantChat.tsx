@@ -3,11 +3,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { MessageSquare, Send, Plus, AlertCircle, RefreshCw, Sparkles, X, Move } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { MessageSquare, Check, Send, Plus, AlertCircle, RefreshCw, Sparkles, X, Move } from 'lucide-react';
 
 type ChatMessage =
   | { id: string; role: 'user'; content: string }
   | { id: string; role: 'assistant'; content: string }
+  | { id: string; role: 'action'; content: string; actionId: string; state: 'pending' | 'done' | 'cancelled' | 'undone' | 'busy' }
   | { id: string; role: 'error'; content: string; retryOf: string };
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -56,6 +59,8 @@ const saveButtonPosition = (position: ButtonPosition) => {
 
 export default function CrmAssistantChat({ bottomOffset = 24 }: { bottomOffset?: number } = {}) {
   const [open, setOpen] = useState(false);
+  const location = useLocation();
+  const queryClient = useQueryClient();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversationId, setConversationId] = useState<string | undefined>();
   const [input, setInput] = useState('');
@@ -88,13 +93,16 @@ export default function CrmAssistantChat({ bottomOffset = 24 }: { bottomOffset?:
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('crm-assistant', {
-        body: { message: text, conversation_id: conversationId },
+        body: { message: text, conversation_id: conversationId, page: location.pathname },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
       if (data?.conversation_id) setConversationId(data.conversation_id);
       const reply = (data?.reply as string) || 'Nessuna risposta ricevuta.';
-      setMessages((m) => [...m, { id: uid(), role: 'assistant', content: reply }]);
+      const actions = ((data?.pending_actions as { id: string; summary: string }[]) || []).map(
+        (a): ChatMessage => ({ id: uid(), role: 'action', content: a.summary, actionId: a.id, state: 'pending' }),
+      );
+      setMessages((m) => [...m, { id: uid(), role: 'assistant', content: reply }, ...actions]);
     } catch (e: any) {
       setMessages((m) => [
         ...m,
@@ -108,6 +116,21 @@ export default function CrmAssistantChat({ bottomOffset = 24 }: { bottomOffset?:
     } finally {
       setLoading(false);
     }
+  };
+
+  const decide = async (msgId: string, actionId: string, decision: 'confirm' | 'cancel' | 'undo') => {
+    const setState = (state: any) =>
+      setMessages((ms) => ms.map((x) => (x.id === msgId && x.role === 'action' ? { ...x, state } : x)));
+    setState('busy');
+    const { data, error } = await supabase.functions.invoke('crm-assistant', { body: { action_id: actionId, decision } });
+    if (error || data?.error) {
+      setState(decision === 'undo' ? 'done' : 'pending');
+      setMessages((ms) => [...ms, { id: uid(), role: 'error', content: data?.error || 'Modifica non riuscita.', retryOf: '' }]);
+      return;
+    }
+    setState(decision === 'confirm' ? 'done' : decision === 'cancel' ? 'cancelled' : 'undone');
+    setMessages((ms) => [...ms, { id: uid(), role: 'assistant', content: data?.message || 'Fatto.' }]);
+    queryClient.invalidateQueries();
   };
 
   const handleSend = async () => {
@@ -301,6 +324,30 @@ export default function CrmAssistantChat({ bottomOffset = 24 }: { bottomOffset?:
                   <div key={m.id} className="flex justify-start">
                     <div className="max-w-[85%] rounded-2xl rounded-tl-sm px-3.5 py-2 text-sm whitespace-pre-wrap break-words bg-crm-primary text-white shadow-crm-sm border border-black/5 shadow-sm">
                       {m.content}
+                    </div>
+                  </div>
+                );
+              }
+              if (m.role === 'action') {
+                return (
+                  <div key={m.id} className="flex justify-start">
+                    <div className="max-w-[90%] rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm text-foreground">
+                      <div className="font-medium mb-2">{m.content}</div>
+                      {m.state === 'pending' && (
+                        <div className="flex gap-2">
+                          <Button size="sm" onClick={() => decide(m.id, m.actionId, 'confirm')}><Check className="w-3.5 h-3.5 mr-1" />Conferma</Button>
+                          <Button size="sm" variant="outline" onClick={() => decide(m.id, m.actionId, 'cancel')}>Annulla</Button>
+                        </div>
+                      )}
+                      {m.state === 'busy' && <div className="text-xs text-muted-foreground">Sto applicando…</div>}
+                      {m.state === 'done' && (
+                        <div className="flex items-center gap-2 text-xs text-emerald-700">
+                          ✓ Applicato
+                          <button className="underline text-muted-foreground" onClick={() => decide(m.id, m.actionId, 'undo')}>Annulla modifica</button>
+                        </div>
+                      )}
+                      {m.state === 'cancelled' && <div className="text-xs text-muted-foreground">Non applicato</div>}
+                      {m.state === 'undone' && <div className="text-xs text-muted-foreground">Modifica annullata</div>}
                     </div>
                   </div>
                 );

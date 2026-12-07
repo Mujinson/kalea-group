@@ -3,6 +3,7 @@
 // with function calling against Supabase, saves the exchange.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { PLANNER_TOOLS, PLANNER_TOOL_NAMES, runPlannerTool, decideAction } from './actions.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -12,7 +13,7 @@ const corsHeaders = {
 
 const AI_GATEWAY_URL = 'https://ai.gateway.lovable.dev/v1/chat/completions';
 const AI_MODEL = 'google/gemini-3-flash-preview';
-const MAX_TOOL_ITERATIONS = 5;
+const MAX_TOOL_ITERATIONS = 8;
 
 type Role = 'admin' | 'ibrido' | 'commerciale' | 'operaio';
 
@@ -437,11 +438,16 @@ Deno.serve(async (req) => {
     if (cErr || !claims?.claims?.sub) return json({ error: 'Unauthorized' }, 401);
     const userId = claims.claims.sub as string;
 
-    let body: { message?: string; conversation_id?: string };
+    let body: { message?: string; conversation_id?: string; page?: string; action_id?: string; decision?: 'confirm' | 'cancel' | 'undo' };
     try {
       body = await req.json();
     } catch {
       return json({ error: 'Invalid JSON body' }, 400);
+    }
+    if (body?.action_id && ['confirm', 'cancel', 'undo'].includes(String(body.decision))) {
+      const sbA = createClient(supabaseUrl, serviceKey);
+      const r = await decideAction(sbA, userId, String(body.action_id), body.decision as any);
+      return json(r, r.error ? 400 : 200);
     }
     const message = (body?.message ?? '').toString().trim();
     if (!message) return json({ error: 'message is required' }, 400);
@@ -540,6 +546,10 @@ Deno.serve(async (req) => {
 Oggi è il ${dateFormatted} (${weekdayFormatted}). L'anno corrente è ${currentYear}.
 Usa SEMPRE questa data come riferimento per qualsiasi calcolo o interpretazione di date relative o senza anno esplicito (es. "dal 20 al 25 luglio", "questa settimana", "il mese prossimo", "negli ultimi 30 giorni"). Assumi sempre l'anno corrente reale indicato qui sopra, non indovinarlo mai autonomamente e non usare anni diversi salvo che l'utente li specifichi esplicitamente.
 
+Pagina CRM che l'utente sta guardando ora: ${(body.page ?? '').toString().slice(0, 200) || 'sconosciuta'} (se contiene /cantieri/<id>, "questo cantiere" è quell'id).
+
+Puoi anche AGIRE: per spostare date di cantieri, cambiare prezzi pattuiti o aggiungere spese usa i tool propose_* (cerca prima il cantiere con list_sites). Non dire mai "fatto" dopo una proposta: di' che serve premere Conferma. Per "quando ho il primo spazio libero / quando posso fare un lavoro di N giorni" usa find_free_slot (giorni lavorativi, niente weekend e festivi) e rispondi con date precise. Le date di un cantiere aggiornate qui si propagano a Planner, calendari, squadre e app operai.
+
 Contesto utente corrente:
 - Ruolo: ${role}
 - Sconto massimo consentito: ${maxDiscount != null ? maxDiscount + '%' : 'non configurato'}
@@ -568,6 +578,7 @@ Regole assolute:
 
     // Tool loop
     const toolCallsLog: any[] = [];
+    const pendingActions: { id: string; summary: string }[] = [];
     let finalReply = '';
     let iterations = 0;
 
@@ -582,7 +593,7 @@ Regole assolute:
         body: JSON.stringify({
           model: AI_MODEL,
           messages,
-          tools: TOOLS,
+          tools: [...TOOLS, ...PLANNER_TOOLS],
           tool_choice: 'auto',
         }),
       });
@@ -627,7 +638,10 @@ Regole assolute:
 
         let result: any;
         try {
-          if (name === 'search_leads') {
+          if (PLANNER_TOOL_NAMES.has(name)) {
+            result = await runPlannerTool(admin, name, args, { role, userId, today: new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(new Date()) });
+            if (result?.pending_action_id) pendingActions.push({ id: result.pending_action_id, summary: result.summary });
+          } else if (name === 'search_leads') {
             result = await toolSearchLeads(admin, args, { role, salespersonId });
           } else if (name === 'get_quote_detail') {
             result = await toolGetQuoteDetail(admin, args, { role, salespersonId, userId });
@@ -676,6 +690,7 @@ Regole assolute:
       pricing_rule: rule ?? null,
       reply: finalReply,
       tool_calls: toolCallsLog,
+      pending_actions: pendingActions,
     });
   } catch (e) {
     console.error('crm-assistant error', e);

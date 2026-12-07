@@ -16,3 +16,5 @@
 - Site economics drill-downs reuse the site material/expense editors and attendance controls; totals stay in the shared economics engine. Why: edits and summaries must never diverge between tabs and dialogs.
 
 - Site VAT breakdowns are calculated in siteEconomics from quote VAT and per-site materials_vat_rate; stored material amounts stay unchanged, and overnight indicators remain informational. Why: net results must remove declared material VAT without guessing tax treatment for other sites.
+
+- CRM assistant writes (move site, price, expense) go through proposals in assistant_pending_actions confirmed from the chat (supabase/functions/crm-assistant/actions.ts, undo via before_values); scheduling math in supabase/functions/_shared/schedule.ts (tested), cronoprogramma phases/conflicts in src/lib/schedule.ts (tested), start reminders via site-start-reminders cron. Why: the assistant never changes data without an explicit click, and every surface uses the same working-day rules.

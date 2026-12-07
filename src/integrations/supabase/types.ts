@@ -245,6 +245,43 @@ export type Database = {
           },
         ]
       }
+      assistant_pending_actions: {
+        Row: {
+          before_values: Json | null
+          created_at: string
+          decided_at: string | null
+          id: string
+          payload: NonNullable<Json>
+          status: string
+          summary: string
+          tool: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          before_values?: Json | null
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          payload?: NonNullable<Json>
+          status?: string
+          summary: string
+          tool: string
+          user_id: string
+        }
+        Update: {
+          before_values?: Json | null
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          payload?: NonNullable<Json>
+          status?: string
+          summary?: string
+          tool?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       availability_blocks: {
         Row: {
           block_date: string
@@ -4668,6 +4705,74 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      site_phases: {
+        Row: {
+          created_at: string
+          depends_on: string | null
+          end_date: string
+          id: string
+          name: string
+          site_id: string
+          sort: number
+          start_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          depends_on?: string | null
+          end_date: string
+          id?: string
+          name: string
+          site_id: string
+          sort?: number
+          start_date: string
+        }
+        Update: {
+          created_at?: string
+          depends_on?: string | null
+          end_date?: string
+          id?: string
+          name?: string
+          site_id?: string
+          sort?: number
+          start_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_phases_depends_on_fkey"
+            columns: ["depends_on"]
+            isOneToOne: false
+            referencedRelation: "site_phases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_phases_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "construction_sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      site_start_reminders_sent: {
+        Row: {
+          sent_at: string
+          site_id: string
+          start_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          sent_at?: string
+          site_id: string
+          start_date: string
+        }
+        Update: {
+          sent_at?: string
+          site_id?: string
+          start_date?: string
+        }
+        Relationships: []
       }
       site_visits: {
         Row: {

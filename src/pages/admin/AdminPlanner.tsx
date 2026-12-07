@@ -36,11 +36,12 @@ import {
 import CrewManagerDialog from '@/components/admin/planner/CrewManagerDialog';
 import AssignmentDialog from '@/components/admin/planner/AssignmentDialog';
 import KaleaGoogleCalendar from '@/components/admin/KaleaGoogleCalendar';
+import Cronoprogramma from '@/components/admin/planner/Cronoprogramma';
 
-type ViewMode = 'giorno' | 'settimana' | 'mese' | 'anno' | 'gantt' | 'carico' | 'gcal';
+type ViewMode = 'giorno' | 'settimana' | 'mese' | 'anno' | 'gantt' | 'crono' | 'carico' | 'gcal';
 
 const VIEW_LABELS: Record<ViewMode, string> = {
-  giorno: 'Giorno', settimana: 'Settimana', mese: 'Mese', anno: 'Anno', gantt: 'Gantt', carico: 'Carico', gcal: 'Google Calendar',
+  giorno: 'Giorno', settimana: 'Settimana', mese: 'Mese', anno: 'Anno', gantt: 'Gantt', crono: 'Cronoprogramma', carico: 'Carico', gcal: 'Google Calendar',
 };
 
 
@@ -804,6 +805,7 @@ export default function AdminPlanner() {
           {view === 'mese' && renderMese()}
           {view === 'anno' && renderAnno()}
           {view === 'gantt' && renderGantt()}
+          {view === 'crono' && <Cronoprogramma sites={sites} assignments={assignments} crews={crews} onChanged={fetchAll} />}
           {view === 'carico' && renderCarico()}
           {view === 'gcal' && renderGcal()}
         </div>
