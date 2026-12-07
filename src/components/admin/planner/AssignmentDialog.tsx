@@ -1,4 +1,5 @@
 import { holidaysInRange } from '@/lib/italianHolidays';
+const sundaysIn = (a: string, b: string) => { let n = 0; const d = new Date(`${a}T12:00:00Z`); for (let g = 0; d.toISOString().slice(0, 10) <= b && g < 800; g++) { if (d.getUTCDay() === 0) n++; d.setUTCDate(d.getUTCDate() + 1); } return n; };
 import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -76,6 +77,9 @@ export default function AssignmentDialog({ open, onOpenChange, crews, sites, ini
           <div><Label>Ore/giorno</Label><Input type="number" value={hours} onChange={(e) => setHours(Number(e.target.value))} /></div>
           {start && end && holidaysInRange(start, end).length > 0 && (
             <p className="text-xs text-red-600">Nel periodo ci sono feste in cui non si lavora: {holidaysInRange(start, end).map((h) => `${h.date.split('-').reverse().join('/')} ${h.name}`).join(', ')}.</p>
+          )}
+          {start && end && sundaysIn(start, end) > 0 && (
+            <p className="text-xs text-amber-700">Il periodo include {sundaysIn(start, end)} domenic{sundaysIn(start, end) === 1 ? 'a' : 'he'}: si lavora solo per urgenze, come straordinario.</p>
           )}
           <div><Label>Note</Label><Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} /></div>
           <Button onClick={submit} disabled={busy} className="w-full">Salva</Button>

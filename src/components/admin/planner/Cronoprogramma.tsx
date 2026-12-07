@@ -7,7 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { ChevronLeft, ChevronRight, FileDown, Plus, Trash2, AlertTriangle } from 'lucide-react';
 import { resolveSiteDates } from '@/lib/planner';
-import { holidayName, isItalianWorkingDay } from '@/lib/italianHolidays';
+import { holidayName, isItalianWorkingDay, isSunday, SUNDAY_LABEL } from '@/lib/italianHolidays';
 import { addDays, cascadePhases, crewConflicts, diffDays, type Phase } from '@/lib/schedule';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -180,7 +180,7 @@ export default function Cronoprogramma({ sites, assignments, crews, onChanged }:
           <div className="relative" style={{ width: span * px }}>
             <div className="flex h-10 border-b">
               {days.map((d) => (
-                <div key={d} style={{ width: px }} title={holidayName(d) || undefined} className={`shrink-0 text-[10px] text-center border-r leading-tight pt-1 ${holidayName(d) ? 'bg-red-100 text-red-700' : isOff(d) ? 'bg-muted/60' : ''}`}>
+                <div key={d} style={{ width: px }} title={holidayName(d) || (isSunday(d) ? SUNDAY_LABEL : undefined)} className={`shrink-0 text-[10px] text-center border-r leading-tight pt-1 ${holidayName(d) ? 'bg-red-100 text-red-700' : isSunday(d) ? 'bg-amber-100 text-amber-800' : isOff(d) ? 'bg-muted/60' : ''}`}>
                   {(scale === 'giorni' || d.endsWith('-01') || (scale === 'settimane' && new Date(`${d}T12:00:00Z`).getUTCDay() === 1)) && (
                     <>{scale !== 'mesi' && <div>{d.slice(8)}</div>}<div className="text-muted-foreground">{d.endsWith('-01') || scale === 'giorni' ? d.slice(5, 7) : ''}</div></>
                   )}
@@ -188,7 +188,7 @@ export default function Cronoprogramma({ sites, assignments, crews, onChanged }:
               ))}
             </div>
             <div className="absolute top-0 bottom-0 flex pointer-events-none" aria-hidden>
-              {days.map((d) => <div key={d} style={{ width: px }} className={`shrink-0 ${holidayName(d) ? 'bg-red-50' : isOff(d) ? 'bg-muted/40' : ''}`} />)}
+              {days.map((d) => <div key={d} style={{ width: px }} className={`shrink-0 ${holidayName(d) ? 'bg-red-50' : isSunday(d) ? 'bg-amber-50' : isOff(d) ? 'bg-muted/40' : ''}`} />)}
             </div>
             {todayLeft >= 0 && todayLeft <= span * px && <div className="absolute top-0 bottom-0 w-px bg-red-500 pointer-events-none" style={{ left: todayLeft + px / 2 }} />}
 

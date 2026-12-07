@@ -37,3 +37,9 @@ export function holidaysInRange(start: string, end: string): { date: string; nam
   for (let g = 0; iso(d) <= end && g < 800; g++) { const k = iso(d); const n = holidayName(k); if (n && !isWeekend(k)) out.push({ date: k, name: n }); d.setUTCDate(d.getUTCDate() + 1); }
   return out;
 }
+
+/** Domenica: festiva ma lavorabile solo per urgenze, come straordinario. */
+export function isSunday(date: string | Date) {
+  return typeof date === "string" ? new Date(`${date.slice(0, 10)}T12:00:00Z`).getUTCDay() === 0 : date.getDay() === 0;
+}
+export const SUNDAY_LABEL = "Domenica · solo urgenze (straordinario)";

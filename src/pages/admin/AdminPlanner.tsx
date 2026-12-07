@@ -37,7 +37,7 @@ import CrewManagerDialog from '@/components/admin/planner/CrewManagerDialog';
 import AssignmentDialog from '@/components/admin/planner/AssignmentDialog';
 import KaleaGoogleCalendar from '@/components/admin/KaleaGoogleCalendar';
 import Cronoprogramma from '@/components/admin/planner/Cronoprogramma';
-import { holidayName } from '@/lib/italianHolidays';
+import { holidayName, isSunday, SUNDAY_LABEL } from '@/lib/italianHolidays';
 
 type ViewMode = 'giorno' | 'settimana' | 'mese' | 'anno' | 'gantt' | 'crono' | 'carico' | 'gcal';
 
@@ -489,10 +489,11 @@ export default function AdminPlanner() {
             const ds = format(d, 'yyyy-MM-dd');
             const isToday = ds === todayStr;
             return (
-              <div key={ds} className={`p-2 text-center border-l ${holidayName(ds) ? 'bg-red-50' : isToday ? 'bg-blue-50' : ''}`}>
+              <div key={ds} className={`p-2 text-center border-l ${holidayName(ds) ? 'bg-red-50' : isSunday(ds) ? 'bg-amber-50' : isToday ? 'bg-blue-50' : ''}`}>
                 <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{format(d, 'EEE', { locale: it })}</div>
                 <div className={`text-lg font-bold ${holidayName(ds) ? 'text-red-600' : isToday ? 'text-blue-600' : ''}`}>{format(d, 'd')}</div>
-                {holidayName(ds) && <div className="text-[10px] font-semibold text-red-600 truncate">Festa · {holidayName(ds)}</div>}
+                {holidayName(ds) ? <div className="text-[10px] font-semibold text-red-600 truncate">Festa · {holidayName(ds)}</div>
+                  : isSunday(ds) && <div className="text-[10px] font-semibold text-amber-700 truncate" title={SUNDAY_LABEL}>Festa · straordinario</div>}
               </div>
             );
           })}
@@ -530,7 +531,8 @@ export default function AdminPlanner() {
           <div className={`p-2 text-center border-l ${isToday ? 'bg-blue-50' : ''}`}>
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">{format(cursor, 'EEEE', { locale: it })}</div>
             <div className={`text-lg font-bold ${isToday ? 'text-blue-600' : ''}`}>{format(cursor, 'd MMMM', { locale: it })}</div>
-            {holidayName(cursor) && <div className="text-xs font-semibold text-red-600">Festa · {holidayName(cursor)} — non si lavora</div>}
+            {holidayName(cursor) ? <div className="text-xs font-semibold text-red-600">Festa · {holidayName(cursor)} — non si lavora</div>
+              : isSunday(cursor) && <div className="text-xs font-semibold text-amber-700">{SUNDAY_LABEL}</div>}
           </div>
         </div>
         <div className="overflow-auto max-h-[70vh]">
@@ -575,7 +577,8 @@ export default function AdminPlanner() {
                 className={`bg-white min-h-[90px] p-1 cursor-pointer hover:bg-blue-50/60 transition-colors ${inMonth ? '' : 'opacity-40'} ${isToday ? 'ring-2 ring-blue-500 ring-inset' : ''}`}
               >
                 <div className={`text-[10px] font-bold mb-1 inline-flex items-center justify-center ${isToday ? 'bg-blue-600 text-white rounded-full w-5 h-5' : holidayName(dayStr) ? 'text-red-600' : ''}`}>{format(d, 'd')}</div>
-                {holidayName(dayStr) && <div className="text-[9px] font-semibold text-red-600 truncate mb-0.5">{holidayName(dayStr)}</div>}
+                {holidayName(dayStr) ? <div className="text-[9px] font-semibold text-red-600 truncate mb-0.5">{holidayName(dayStr)}</div>
+                  : isSunday(dayStr) && <div className="text-[9px] font-semibold text-amber-700 truncate mb-0.5" title={SUNDAY_LABEL}>Straordinario</div>}
                 <div className="space-y-0.5">
                   {dayAssigns.slice(0, 3).map((a) => {
                     const c = crewFor(a.crew_id);
@@ -636,7 +639,7 @@ export default function AdminPlanner() {
           <div className="flex sticky top-0 bg-muted/50 z-10 border-b">
             <div style={{ width: 200 }} className="p-2 text-[10px] uppercase font-bold tracking-wider">Cantiere</div>
             {days.map((d) => (
-              <div key={d.toISOString()} style={{ width: dayW }} title={holidayName(d) || undefined} className={`p-1 text-center text-[10px] border-l ${holidayName(d) ? 'bg-red-100 text-red-700' : ''}`}>
+              <div key={d.toISOString()} style={{ width: dayW }} title={holidayName(d) || (isSunday(d) ? SUNDAY_LABEL : undefined)} className={`p-1 text-center text-[10px] border-l ${holidayName(d) ? 'bg-red-100 text-red-700' : isSunday(d) ? 'bg-amber-50 text-amber-800' : ''}`}>
                 <div className="text-muted-foreground">{format(d, 'EEEEE', { locale: it })}</div>
                 <div className="font-bold">{format(d, 'd')}</div>
               </div>
