@@ -19,6 +19,8 @@ import {
 import { DEFAULT_CREW_SETTINGS } from '@/lib/crewCosts';
 import { SiteAttendancePanel } from './SiteAttendancePanel';
 import { toast } from 'sonner';
+import { useState } from 'react';
+import { Input } from '@/components/ui/input';
 
 export const marginColor = (pct: number) => (pct >= 20 ? 'bg-green-500' : pct >= 0 ? 'bg-amber-500' : 'bg-red-500');
 
@@ -56,7 +58,7 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
       const site = siteRes.data;
       const [quoteRes, saleRes] = await Promise.all([
         site?.quote_id
-          ? supabase.from('quotes').select('total_amount').eq('id', site.quote_id).maybeSingle()
+          ? supabase.from('quotes').select('total_amount,vat_rate').eq('id', site.quote_id).maybeSingle()
           : Promise.resolve({ data: null }),
         site?.sale_id
           ? supabase.from('sales').select('total_amount,sale_price').eq('id', site.sale_id).maybeSingle()
@@ -125,6 +127,8 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         origin: settingsRes.data?.origin || DEFAULT_CREW_SETTINGS.origin,
         tollEurKm: Number(settingsRes.data?.toll_eur_km ?? DEFAULT_CREW_SETTINGS.toll_eur_km),
         destination,
+        vatRate: Number((quoteRes.data as any)?.vat_rate ?? 22) || 0,
+        contractAmount: (site as any)?.contract_amount ?? null,
         hasSiteCoords: site?.latitude != null && site?.longitude != null,
       };
     },
@@ -144,6 +148,21 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
     onError: (err: any) => {
       toast.error(err?.message || 'Errore aggiornamento trasferta');
     },
+  });
+
+  const [editingTotal, setEditingTotal] = useState(false);
+  const [totalDraft, setTotalDraft] = useState('');
+  const updateContract = useMutation({
+    mutationFn: async (value: number | null) => {
+      const { error } = await supabase.from('construction_sites').update({ contract_amount: value } as any).eq('id', siteId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      setEditingTotal(false);
+      qc.invalidateQueries({ queryKey: ['site-economics', siteId] });
+      toast.success('Prezzo finale aggiornato');
+    },
+    onError: (err: any) => toast.error(err?.message || 'Errore salvataggio prezzo'),
   });
 
   const calcRoute = useMutation({
@@ -198,6 +217,17 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
   const isTravel = data?.isTravel ?? false;
   const activeDailyRate = isTravel ? TRAVEL_DAILY_RATE : NORMAL_DAILY_RATE;
   const travelAndNights = (eco?.travelCost ?? 0) + (eco?.overnightCost ?? 0);
+  const vatRate = data?.vatRate ?? 22;
+  const netRevenue = Math.round((revenue / (1 + vatRate / 100)) * 100) / 100;
+  const vatAmount = Math.round((revenue - netRevenue) * 100) / 100;
+  const netProfit = Math.round((netRevenue - totalCost) * 100) / 100;
+  const netProfitPct = netRevenue > 0 ? (netProfit / netRevenue) * 100 : 0;
+  const netOutcome = Math.abs(netProfit) < 1 ? 'pari' : netProfit > 0 ? 'utile' : 'perdita';
+  const saveTotal = () => {
+    const v = Number(totalDraft.replace(/\./g, '').replace(',', '.'));
+    if (!Number.isFinite(v) || v < 0) return toast.error('Importo non valido');
+    updateContract.mutate(v);
+  };
 
   return (
     <Card className="bg-white">
@@ -239,8 +269,18 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
       <CardContent className="space-y-3">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div>
-            <p className="text-xs text-muted-foreground">Totale (IVA incl.)</p>
-            <p className="text-lg font-bold">{fmtEur(revenue)}</p>
+            <p className="text-xs text-muted-foreground">Prezzo finale cliente (IVA incl.)</p>
+            {editingTotal ? (
+              <div className="flex items-center gap-1 mt-0.5">
+                <Input autoFocus value={totalDraft} onChange={(e) => setTotalDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && saveTotal()} className="h-7 text-sm" inputMode="decimal" />
+                <Button size="sm" className="h-7 px-2 text-[11px]" disabled={updateContract.isPending} onClick={saveTotal}>OK</Button>
+              </div>
+            ) : (
+              <button type="button" className="text-lg font-bold hover:underline text-left" title="Modifica prezzo finale concordato" onClick={() => { setTotalDraft(String(revenue).replace('.', ',')); setEditingTotal(true); }}>
+                {fmtEur(revenue)} <span className="text-[11px] font-normal text-primary">modifica</span>
+              </button>
+            )}
+            <p className="text-[11px] text-muted-foreground">Netto {fmtEur(netRevenue)} · IVA {vatRate}% {fmtEur(vatAmount)}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Materiali</p>
@@ -277,7 +317,7 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-md border bg-slate-50/70 p-2.5">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <p className="text-xs text-muted-foreground">Margine attuale (senza previste)</p>
+              <p className="text-xs text-muted-foreground">Utile lordo (su totale IVA incl., senza previste)</p>
               <p className={`text-lg font-bold ${OUTCOME_META[outcome].textClass}`}>
                 {fmtEur(margin)} <span className="text-xs font-medium">({marginPct.toFixed(1)}%)</span>
               </p>
@@ -294,6 +334,17 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
             </div>
             <Badge className={OUTCOME_META[outcomePlanned].badgeClass}>{OUTCOME_META[outcomePlanned].label}</Badge>
           </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 rounded-md border bg-slate-50/70 p-2.5">
+          <div>
+            <p className="text-xs text-muted-foreground">Utile netto (su prezzo senza IVA, senza previste)</p>
+            <p className={`text-lg font-bold ${OUTCOME_META[netOutcome].textClass}`}>
+              {fmtEur(netProfit)} <span className="text-xs font-medium">({netProfitPct.toFixed(1)}%)</span>
+            </p>
+            <p className="text-[11px] text-muted-foreground">Con spese previste: {fmtEur(netProfit - (eco?.plannedExpenses ?? 0))}</p>
+          </div>
+          <Badge className={OUTCOME_META[netOutcome].badgeClass}>{OUTCOME_META[netOutcome].label}</Badge>
         </div>
 
         <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
