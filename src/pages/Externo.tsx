@@ -1,3 +1,4 @@
+import OutdoorWoodCollections from "@/components/site/OutdoorWoodCollections";
 import UsageBadges from "@/components/site/UsageBadges";
 import { motion } from "framer-motion";
 import { useRef, useState } from "react";
@@ -408,6 +409,7 @@ const Externo = () => {
         if (!open) setSelectedProduct(null);
       }}
     />
+      <OutdoorWoodCollections kind="decking" />
       <section className="relative z-[1] bg-background py-16 md:py-20 px-4 md:px-8 lg:px-12 border-t border-foreground/10">
         <div className="max-w-4xl mx-auto text-center">
           <p className="text-xs uppercase tracking-widest text-foreground/50 mb-2">{({it:"In alternativa",en:"Alternatively",de:"Alternativ",fr:"En alternative"} as Record<string,string>)[language] ?? "In alternativa"}</p>

@@ -1,3 +1,4 @@
+import OutdoorWoodCollections from "@/components/site/OutdoorWoodCollections";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -89,6 +90,7 @@ const Cladding = () => {
       </section>
       <Block title={t.inTitle} text={t.inText} points={t.inPoints} image={interno} indoor />
       <Block title={t.outTitle} text={t.outText} points={t.outPoints} image={interno2} reverse outdoor />
+      <OutdoorWoodCollections kind="cladding" />
       <section className="py-12 px-4 text-center bg-background">
         <Link to={`/${language}/contatti`} className="inline-flex items-center rounded-full bg-foreground text-background px-8 py-3 text-sm font-medium hover:opacity-90">{t.cta}</Link>
       </section>

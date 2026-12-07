@@ -135,8 +135,8 @@ export const HomeDescription = () => {
         {/* Indoor / Outdoor Cards */}
         <div className="grid grid-cols-2 gap-4 md:gap-6 mb-10 w-full max-w-2xl mx-auto">
           {[
-            { title: t('homeHero.indoorTitle'), desc: t('homeHero.indoorDesc'), link: `/${language}/indoor`, image: cardIndoor },
-            { title: t('homeHero.outdoorTitle'), desc: t('homeHero.outdoorDesc'), link: `/${language}/outdoor`, image: cardOutdoor },
+            { title: t('homeHero.indoorTitle'), desc: t('homeHero.indoorDesc'), link: `/${language}/parquet`, image: cardIndoor },
+            { title: t('homeHero.outdoorTitle'), desc: t('homeHero.outdoorDesc'), link: `/${language}/externo`, image: cardOutdoor },
           ].map((card, i) => (
             <Link key={card.title} to={card.link} className="block">
               <motion.div
