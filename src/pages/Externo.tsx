@@ -83,7 +83,7 @@ const Externo = () => {
         >
           <motion.img 
             src={heroOutdoor} 
-            alt="EXTERNO" 
+            alt="Outdoor" 
             className="absolute inset-0 w-full h-full object-cover will-change-transform"
             style={{ 
               y: heroImageY,
@@ -103,8 +103,7 @@ const Externo = () => {
           >
             <div className="max-w-4xl mx-auto">
               <AnimatedTitle
-                text="EXTERNO"
-                suffix={<sup className="text-2xl md:text-3xl">®</sup>}
+                text="OUTDOOR"
                 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl text-white font-bold mb-4 tracking-tight"
               />
 
@@ -141,8 +140,7 @@ const Externo = () => {
       <section className="relative z-[1] bg-background py-20 md:py-28">
         <div className="container-custom">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="text-center mb-12 md:mb-16">
-            <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-4">{t("externo.collectionsTitle") !== "externo.collectionsTitle" ? t("externo.collectionsTitle") : "Le Collezioni Externo"}</h2>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto italic">{t("externo.collectionsSubtitle") || "Due linee, infinite possibilità per il tuo spazio outdoor."}</p>
+            <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-4">{({it:"Le Collezioni Outdoor",en:"Outdoor Collections",de:"Outdoor-Kollektionen",fr:"Collections Outdoor"} as Record<string,string>)[language] ?? "Le Collezioni Outdoor"}</h2>
           </motion.div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto">
             {[
@@ -323,57 +321,6 @@ const Externo = () => {
           </div>
         </div>
       </section>
-
-      {/* Perché sceglierlo Section */}
-      <section className="relative z-[1] bg-background py-20 md:py-32">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-12 md:mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-foreground mb-4">
-              {t("externo.whyTitle")}
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              {t("externo.whySubtitle")}
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            {advantages.map((advantage, index) => (
-              <FeatureCard key={advantage.title} {...advantage} index={index} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Technical + Applications — editorial dark bar */}
-      {(() => {
-        const rawSpecs = [
-          t("externo.spec1"),
-          t("externo.spec2"),
-          t("externo.spec3"),
-          t("externo.spec4"),
-          t("externo.spec5"),
-        ];
-        const specs = rawSpecs.map((s) => {
-          const idx = s.indexOf(":");
-          if (idx === -1) return { label: "", value: s };
-          return { label: s.slice(0, idx).trim(), value: s.slice(idx + 1).trim() };
-        });
-        return (
-          <TechSpecBar
-            title={t("externo.specsTitle")}
-            subtitle={t("externo.appsSubtitle")}
-            specs={specs.slice(0, 4)}
-            applicationsLabel={t("externo.appsTitle")}
-            applications={applications}
-          />
-        );
-      })()}
 
       {/* CTA Contatti */}
       <section className="relative z-[4] py-20 md:py-32 overflow-hidden bg-background">
