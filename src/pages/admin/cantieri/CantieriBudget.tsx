@@ -36,7 +36,7 @@ const CantieriBudget = () => {
   const { data: expenses } = useQuery({
     queryKey: ["cb-expenses"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("site_expenses").select("site_id, amount").limit(1000);
+      const { data, error } = await supabase.from("site_expenses").select("site_id, amount, expense_type").limit(1000);
       if (error) throw error;
       return data as any[];
     },
@@ -85,7 +85,7 @@ const CantieriBudget = () => {
   // Build per-site budget comparison (budget reale dal cantiere, costo orario reale per operaio)
   const siteData = sites?.map(site => {
     const matCost = materials?.filter(m => m.site_id === site.id).reduce((s, m) => s + (m.total_cost || 0), 0) || 0;
-    const expCost = expenses?.filter(e => e.site_id === site.id).reduce((s, e) => s + (e.amount || 0), 0) || 0;
+    const expCost = expenses?.filter((e: any) => e.site_id === site.id && e.expense_type !== 'manodopera').reduce((s, e) => s + (e.amount || 0), 0) || 0;
     const siteWork = hoursBySite.get(site.id);
     const hours = siteWork?.hours || 0;
     const laborCost = siteWork?.laborCost || 0;

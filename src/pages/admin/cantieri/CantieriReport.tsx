@@ -64,7 +64,7 @@ const CantieriReport = () => {
   const hoursBySite = groupHoursBySite(unifiedLogs);
 
   const totalMatCost = materials?.reduce((s, m) => s + (m.total_cost || 0), 0) || 0;
-  const totalExpCost = expenses?.reduce((s, e) => s + (e.amount || 0), 0) || 0;
+  const totalExpCost = expenses?.filter(e => e.expense_type !== 'manodopera').reduce((s, e) => s + (e.amount || 0), 0) || 0;
   const totalHours = sumWorkedHours(unifiedLogs);
   const totalLaborCost = sumLaborCost(unifiedLogs);
   const grandTotal = totalMatCost + totalExpCost + totalLaborCost;
@@ -90,7 +90,7 @@ const CantieriReport = () => {
   // Per-site summary
   const siteSummary = sites?.map(site => {
     const matC = materials?.filter(m => m.site_id === site.id).reduce((s, m) => s + (m.total_cost || 0), 0) || 0;
-    const expC = expenses?.filter(e => e.site_id === site.id).reduce((s, e) => s + (e.amount || 0), 0) || 0;
+    const expC = expenses?.filter(e => e.site_id === site.id && e.expense_type !== 'manodopera').reduce((s, e) => s + (e.amount || 0), 0) || 0;
     const siteWork = hoursBySite.get(site.id);
     const hrs = siteWork?.hours || 0;
     const labC = siteWork?.laborCost || 0;
