@@ -230,6 +230,19 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
   };
 
   return (
+    <>
+    {eco && (
+      <div className="rounded-2xl p-6 bg-gradient-to-br from-[#1b1f3b] to-[#2a2a6e] text-white">
+        <p className="text-sm font-semibold tracking-wider">RIEPILOGO ECONOMICO</p>
+        <p className="text-xs text-white/60 mb-4">Prezzo pattuito netto · costi reali di cantiere · utile netto</p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div><p className="text-[11px] uppercase text-white/60">Prezzo netto</p><p className="text-2xl font-bold">{fmtEur(netRevenue)}</p><p className="text-[11px] text-white/50">{fmtEur(revenue)} IVA incl.</p></div>
+          <div><p className="text-[11px] uppercase text-white/60">Materiali</p><p className="text-2xl font-bold">{fmtEur(eco.materialsCost ?? 0)}</p></div>
+          <div><p className="text-[11px] uppercase text-white/60">Manodopera, viaggi e spese</p><p className="text-2xl font-bold">{fmtEur(totalCost - (eco.materialsCost ?? 0))}</p><p className="text-[11px] text-white/50">manodopera {fmtEur(eco.laborCost ?? 0)} · viaggio/notti {fmtEur(travelAndNights)}</p></div>
+          <div className="rounded-xl bg-white/10 p-3"><p className="text-[11px] uppercase text-white/60">Utile netto</p><p className={`text-2xl font-bold ${netProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{fmtEur(netProfit)}</p><p className="text-[11px] text-white/50">{netProfitPct.toFixed(1)}% del netto</p></div>
+        </div>
+      </div>
+    )}
     <Card className="bg-white">
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -409,6 +422,7 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         )}
       </CardContent>
     </Card>
+    </>
   );
 }
 
