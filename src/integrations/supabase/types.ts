@@ -4666,6 +4666,52 @@ export type Database = {
           },
         ]
       }
+      site_visits: {
+        Row: {
+          city: string | null
+          country: string | null
+          country_code: string | null
+          created_at: string
+          device: string | null
+          id: string
+          lang: string | null
+          lat: number | null
+          lng: number | null
+          path: string
+          referrer_host: string | null
+          session_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string | null
+          country?: string | null
+          country_code?: string | null
+          created_at?: string
+          device?: string | null
+          id?: string
+          lang?: string | null
+          lat?: number | null
+          lng?: number | null
+          path: string
+          referrer_host?: string | null
+          session_id: string
+        }
+        Update: {
+          city?: string | null
+          country?: string | null
+          country_code?: string | null
+          created_at?: string
+          device?: string | null
+          id?: string
+          lang?: string | null
+          lat?: number | null
+          lng?: number | null
+          path?: string
+          referrer_host?: string | null
+          session_id?: string
+        }
+        Relationships: []
+      }
       site_work_logs: {
         Row: {
           break_minutes: number

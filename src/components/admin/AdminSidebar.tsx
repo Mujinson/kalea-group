@@ -46,6 +46,7 @@ import {
   Library,
   History,
   AlertTriangle,
+  Globe2,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Brain, Send } from 'lucide-react';
@@ -134,6 +135,7 @@ const menuStructure: MenuEntry[] = [
         { title: 'Margini', url: '/admin/margini', icon: Percent, adminOnly: true },
         { title: 'Marginalità cantieri', url: '/admin/cantieri-marginalita', icon: Percent, adminOnly: true },
         { title: 'Analytics', url: '/admin/analytics', icon: BarChart3, adminOnly: true },
+        { title: 'Visitatori sito', url: '/admin/visitatori', icon: Globe2, adminOnly: true },
         { title: 'Commissioni', url: '/admin/commissioni', icon: DollarSign, adminOnly: true },
       ],
     },

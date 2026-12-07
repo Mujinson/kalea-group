@@ -211,6 +211,13 @@
       "when": 1796382728881,
       "tag": "0029_sync_site_dates_and_worker_crew_read",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796640581122,
+      "tag": "0030_site_visits",
+      "breakpoints": true
     }
   ]
 }

@@ -59,7 +59,7 @@ import DiscoverKalea from "./pages/DiscoverKalea";
 import { I18nProvider } from "./i18n/context";
 import ScrollToTop from "./components/ScrollToTop";
 import { useEffect } from "react";
-import { initAnalytics, trackPageView } from "@/lib/analytics";
+import { initAnalytics, trackPageView, trackSiteVisit } from "@/lib/analytics";
 
 // GA4 page_view on every SPA navigation. Init runs once.
 const AnalyticsRouteTracker = () => {
@@ -67,6 +67,7 @@ const AnalyticsRouteTracker = () => {
   useEffect(() => { initAnalytics(); }, []);
   useEffect(() => {
     trackPageView(location.pathname + location.search);
+    trackSiteVisit(location.pathname);
   }, [location.pathname, location.search]);
   return null;
 };
@@ -81,6 +82,7 @@ import AdminSales from "./pages/admin/AdminSales";
 import AdminCustomers from "./pages/admin/AdminCustomers";
 import AdminInventory from "./pages/admin/AdminInventory";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import AdminVisitatori from "./pages/admin/AdminVisitatori";
 import AdminMargini from "./pages/admin/AdminMargini";
 import AssistenteGabriel from "./pages/admin/AssistenteGabriel";
 import AdminCosts from "./pages/admin/AdminCosts";
@@ -288,6 +290,7 @@ const App = () => (
                 <Route path="catalogo/import-flags" element={<CatalogImportFlags />} />
                 <Route path="catalogo/prezzi" element={<CatalogPrices />} />
                 <Route path="analytics" element={<AdminAnalytics />} />
+                <Route path="visitatori" element={<AdminVisitatori />} />
                 <Route path="margini" element={<AdminMargini />} />
                 <Route path="assistente" element={<AssistenteGabriel />} />
                 <Route path="leads" element={<AdminLeads />} />

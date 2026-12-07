@@ -73,3 +73,19 @@ export function trackGenerateLead(params: {
     ...params,
   });
 }
+
+/** First-party visit log for the CRM "Visitatori" page (no cookies, no IP stored). */
+export function trackSiteVisit(path: string): void {
+  if (typeof window === "undefined" || path.startsWith("/admin") || path.startsWith("/cantieri-app")) return;
+  if (/lovableproject\.com|localhost|id-preview--/.test(window.location.hostname)) return;
+  let sid = sessionStorage.getItem("kv_sid");
+  if (!sid) { sid = crypto.randomUUID(); sessionStorage.setItem("kv_sid", sid); }
+  const w = window.innerWidth;
+  const device = w < 768 ? "mobile" : w < 1100 ? "tablet" : "desktop";
+  const url = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/track-visit`;
+  fetch(url, {
+    method: "POST", keepalive: true,
+    headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+    body: JSON.stringify({ session_id: sid, path, referrer: document.referrer || null, device, lang: navigator.language?.slice(0, 10) }),
+  }).catch(() => {});
+}
