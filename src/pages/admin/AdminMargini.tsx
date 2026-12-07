@@ -56,8 +56,8 @@ export default function AdminMargini() {
     (async () => {
       setLoading(true);
       const [sitesR, quotesR, salesR, saleItemsR, matsR, expR, entriesR, workersR, ovR, settingsR, spR, prodR] = await Promise.all([
-        db.from('construction_sites').select('id,title,project_name,city,budget_amount,contract_amount,sale_id,quote_id,salesperson_id,start_date,planned_start_date,created_at,latitude,longitude,travel_mode,route_km_one_way,route_toll_one_way'),
-        db.from('quotes').select('id,total_amount'),
+        db.from('construction_sites').select('id,title,project_name,city,budget_amount,contract_amount,sale_id,quote_id,salesperson_id,start_date,planned_start_date,created_at,latitude,longitude,travel_mode,materials_vat_rate,route_km_one_way,route_toll_one_way'),
+        db.from('quotes').select('id,total_amount,vat_rate'),
         db.from('sales').select('id,sale_date,total_amount,sale_price,customer_name,created_at'),
         db.from('sale_items').select('sale_id,product_type,product_variant,quantity_sqm,unit_price,total_price'),
         db.from('site_materials').select('site_id,quantity,unit_cost,total_cost,product_id'),

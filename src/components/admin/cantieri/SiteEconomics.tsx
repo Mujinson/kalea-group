@@ -43,7 +43,7 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
       const [siteRes, matRes, expRes, workersRes, settingsRes, ovRes] = await Promise.all([
         supabase
           .from('construction_sites')
-          .select('sale_id,quote_id,address,city,province,postal_code,country,latitude,longitude,start_date,end_date,planned_start_date,planned_end_date,created_at,travel_mode,budget_amount,contract_amount,route_km_one_way,route_toll_one_way,route_calculated_at')
+          .select('sale_id,quote_id,address,city,province,postal_code,country,latitude,longitude,start_date,end_date,planned_start_date,planned_end_date,created_at,travel_mode,budget_amount,contract_amount,route_km_one_way,route_toll_one_way,route_calculated_at,materials_vat_rate')
           .eq('id', siteId)
           .maybeSingle(),
         supabase.from('site_materials').select('total_cost,quantity,unit_cost').eq('site_id', siteId),
@@ -69,7 +69,7 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
       ]);
       const todayIso = new Date().toISOString().slice(0, 10);
       const candidateStarts = [site?.start_date, site?.planned_start_date, site?.created_at?.slice(0, 10)].filter(Boolean) as string[];
-      const earliest = candidateStarts.length > 0 ? candidateStarts.sort()[0]! : addDaysIso(todayIso, -180);
+      const earliest = candidateStarts.length > 0 ? (candidateStarts.sort()[0] ?? todayIso) : addDaysIso(todayIso, -180);
       const fromDate = addDaysIso(earliest, -30);
       const candidateEnds = [site?.end_date, site?.planned_end_date, todayIso].filter(Boolean) as string[];
       const latest = candidateEnds.sort().slice(-1)[0] || todayIso;
@@ -102,6 +102,8 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
       const economics = computeSiteEconomics({
         siteId,
         revenue,
+        revenueVatRate: (() => { const r = Number(quoteRes.data?.vat_rate ?? 0.22); return r > 0 && r <= 1 ? r * 100 : r; })(),
+        materialsVatRate: Number(site?.materials_vat_rate ?? 0),
         materials: (matRes.data || []) as any[],
         expenses: (expRes.data || []) as any[],
         timeEntries: timeEntries as any[],
@@ -131,6 +133,7 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
         tollEurKm: Number(settingsRes.data?.toll_eur_km ?? DEFAULT_CREW_SETTINGS.toll_eur_km),
         destination,
         vatRate: (() => { const r = Number((quoteRes.data as any)?.vat_rate ?? 0.22) || 0; return r > 0 && r <= 1 ? Math.round(r * 10000) / 100 : r; })(), // quotes store 0.22
+        materialsVatRate: Number(site?.materials_vat_rate ?? 0),
         contractAmount: (site as any)?.contract_amount ?? null,
         hasSiteCoords: site?.latitude != null && site?.longitude != null,
       };
@@ -213,17 +216,15 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
   const margin = eco?.margin ?? 0;
   const marginPct = eco?.marginPct ?? 0;
   const outcome = eco?.outcome ?? 'pari';
-  const outcomePlanned = eco?.outcomeWithPlanned ?? 'pari';
   const ratio = revenue > 0 ? Math.min(100, (totalCost / revenue) * 100) : 0;
-  const budgetVal = Number(budget || 0);
+  const budgetVal = eco?.netRevenue ?? 0;
   const travelMode = data?.travelMode ?? 'auto';
   const isTravel = data?.isTravel ?? false;
   const activeDailyRate = isTravel ? TRAVEL_DAILY_RATE : NORMAL_DAILY_RATE;
-  const travelAndNights = (eco?.travelCost ?? 0) + (eco?.overnightCost ?? 0);
   const vatRate = data?.vatRate ?? 22;
-  const netRevenue = Math.round((revenue / (1 + vatRate / 100)) * 100) / 100;
+  const netRevenue = eco?.netRevenue ?? 0;
   const vatAmount = Math.round((revenue - netRevenue) * 100) / 100;
-  const netProfit = Math.round((netRevenue - totalCost) * 100) / 100;
+  const netProfit = eco?.netProfit ?? 0;
   const netProfitPct = netRevenue > 0 ? (netProfit / netRevenue) * 100 : 0;
   const netOutcome = Math.abs(netProfit) < 1 ? 'pari' : netProfit > 0 ? 'utile' : 'perdita';
   const saveTotal = () => {
@@ -235,14 +236,14 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
   return (
     <>
     {eco && (
-      <div className="rounded-2xl p-6 bg-gradient-to-br from-[#1b1f3b] to-[#2a2a6e] text-white">
+      <div className="rounded-2xl p-6 bg-foreground text-background">
         <p className="text-sm font-semibold tracking-wider">RIEPILOGO ECONOMICO</p>
-        <p className="text-xs text-white/60 mb-4">Prezzo pattuito netto · costi reali di cantiere · utile netto</p>
+        <p className="text-xs text-background/60 mb-4">Prezzo pattuito netto · costi reali di cantiere · utile netto</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div><p className="text-[11px] uppercase text-white/60">Prezzo netto</p><p className="text-2xl font-bold">{fmtEur(netRevenue)}</p><p className="text-[11px] text-white/50">{fmtEur(revenue)} IVA incl.</p></div>
-          <Button variant="ghost" aria-label="Apri riepilogo materiali" onClick={() => setDetail("materials")} className="h-auto w-full flex flex-col items-start justify-start whitespace-normal text-left p-0 text-inherit hover:bg-muted/10 hover:text-inherit"><span className="text-[11px] uppercase opacity-60">Materiali</span><span className="text-2xl font-bold">{fmtEur(eco.materialsCost ?? 0)}</span></Button>
+          <div><p className="text-[11px] uppercase text-background/60">Prezzo netto</p><p className="text-2xl font-bold">{fmtEur(netRevenue)}</p><p className="text-[11px] text-background/60">{fmtEur(revenue)} IVA incl.</p></div>
+          <Button variant="ghost" aria-label="Apri riepilogo materiali" onClick={() => setDetail("materials")} className="h-auto w-full flex flex-col items-start justify-start whitespace-normal text-left p-0 text-inherit hover:bg-muted/10 hover:text-inherit"><span className="text-[11px] uppercase opacity-60">Materiali</span><span className="text-2xl font-bold">{fmtEur(eco.materialsCost ?? 0)}</span><span className="text-[11px] opacity-60">{data?.materialsVatRate ? `IVA ${data.materialsVatRate}% inclusa · netto ${fmtEur(eco.netMaterialsCost)}` : "Senza IVA da scorporare"}</span></Button>
           <Button variant="ghost" aria-label="Apri riepilogo giornate operai e altre spese" onClick={() => setDetail("costs")} className="h-auto w-full flex flex-col items-start justify-start whitespace-normal text-left p-0 text-inherit hover:bg-muted/10 hover:text-inherit"><span className="text-[11px] uppercase opacity-60">Giornate operai e altre spese</span><span className="text-2xl font-bold">{fmtEur((eco.laborCost ?? 0) + (eco.sustainedExpenses ?? 0))}</span><span className="text-[11px] opacity-50">giornate {fmtEur(eco.laborCost ?? 0)} · altre spese {fmtEur(eco.sustainedExpenses ?? 0)}</span></Button>
-          <div className="rounded-xl bg-white/10 p-3"><p className="text-[11px] uppercase text-white/60">Utile netto</p><p className={`text-2xl font-bold ${netProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{fmtEur(netProfit)}</p><p className="text-[11px] text-white/50">{netProfitPct.toFixed(1)}% del netto</p></div>
+          <div className="rounded-xl bg-background/10 p-3"><p className="text-[11px] uppercase text-background/60">Utile netto</p><p className={`text-2xl font-bold ${netProfit >= 0 ? 'text-[var(--crm-success-soft)]' : 'text-[var(--crm-danger-soft)]'}`}>{fmtEur(netProfit)}</p><p className="text-[11px] text-background/60">{netProfitPct.toFixed(1)}% · IVA esclusa, prima delle imposte</p></div>
         </div>
       </div>
     )}
@@ -292,15 +293,16 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
                 <Button size="sm" className="h-7 px-2 text-[11px]" disabled={updateContract.isPending} onClick={saveTotal}>OK</Button>
               </div>
             ) : (
-              <button type="button" className="text-lg font-bold hover:underline text-left" title="Modifica prezzo finale concordato" onClick={() => { setTotalDraft(String(revenue).replace('.', ',')); setEditingTotal(true); }}>
+              <Button type="button" variant="link" className="h-auto p-0 text-lg font-bold text-left whitespace-normal" title="Modifica prezzo finale concordato" onClick={() => { setTotalDraft(String(revenue).replace('.', ',')); setEditingTotal(true); }}>
                 {fmtEur(revenue)} <span className="text-[11px] font-normal text-primary">modifica</span>
-              </button>
+              </Button>
             )}
             <p className="text-[11px] text-muted-foreground">Netto {fmtEur(netRevenue)} · IVA {vatRate}% {fmtEur(vatAmount)}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Materiali</p>
             <Button variant="link" className="h-auto p-0 text-lg font-bold" onClick={() => setDetail("materials")}>{fmtEur(eco?.materialsCost ?? 0)}</Button>
+            <p className="text-[11px] text-muted-foreground">Netto {fmtEur(eco?.netMaterialsCost ?? 0)} · IVA inclusa {fmtEur(eco?.materialsVatAmount ?? 0)}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Giornate operai ({activeDailyRate} €/g tutto compreso)</p>
@@ -324,47 +326,38 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
 
         {budgetVal > 0 && (() => {
           // Consuntivo: same engine totals as above, compared with the site's net price.
-          const delta = budgetVal - totalCost;
-          const pctUsed = (totalCost / budgetVal) * 100;
+          const delta = netProfit;
+          const pctUsed = ((eco?.netTotalCost ?? 0) / budgetVal) * 100;
           return (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-md border p-2.5">
               <div><p className="text-xs text-muted-foreground">Consuntivo · Prezzo netto cantiere</p><p className="text-lg font-bold">{fmtEur(budgetVal)}</p></div>
-              <div><p className="text-xs text-muted-foreground">Costi reali totali</p><p className="text-lg font-bold text-orange-600">{fmtEur(totalCost)}</p><p className="text-[11px] text-muted-foreground">materiali + giornate tutto compreso + altre spese sostenute</p></div>
+              <div><p className="text-xs text-muted-foreground">Costi reali senza IVA materiali</p><p className="text-lg font-bold text-foreground">{fmtEur(eco?.netTotalCost ?? 0)}</p><p className="text-[11px] text-muted-foreground">materiali + giornate tutto compreso + altre spese sostenute</p></div>
               <div><p className="text-xs text-muted-foreground">Consumo</p><p className={`text-lg font-bold ${delta < 0 ? 'text-destructive' : 'text-emerald-600'}`}>{pctUsed.toFixed(0)}%</p></div>
-              <div><p className="text-xs text-muted-foreground">{delta >= 0 ? 'Residuo' : 'Sforamento'}</p><p className={`text-lg font-bold ${delta < 0 ? 'text-destructive' : 'text-emerald-600'}`}>{fmtEur(Math.abs(delta))}</p></div>
+              <div><p className="text-xs text-muted-foreground">Utile netto</p><p className={`text-lg font-bold ${delta < 0 ? 'text-destructive' : 'text-emerald-600'}`}>{fmtEur(delta)}</p></div>
             </div>
           );
         })()}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-md border bg-slate-50/70 p-2.5">
+        <div className="grid grid-cols-1 gap-2.5 rounded-md border bg-slate-50/70 p-2.5">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <p className="text-xs text-muted-foreground">Utile lordo (su totale IVA incl., senza previste)</p>
+              <p className="text-xs text-muted-foreground">Utile lordo · differenza IVA inclusa</p>
               <p className={`text-lg font-bold ${OUTCOME_META[outcome].textClass}`}>
                 {fmtEur(margin)} <span className="text-xs font-medium">({marginPct.toFixed(1)}%)</span>
               </p>
             </div>
             <Badge className={OUTCOME_META[outcome].badgeClass}>{OUTCOME_META[outcome].label}</Badge>
           </div>
-          <div className="flex items-center justify-between gap-2 sm:border-l sm:pl-3">
-            <div>
-              <p className="text-xs text-muted-foreground">Margine con spese previste incluse</p>
-              <p className={`text-lg font-bold ${OUTCOME_META[outcomePlanned].textClass}`}>
-                {fmtEur(eco?.marginWithPlanned ?? 0)}{' '}
-                <span className="text-xs font-medium">({(eco?.marginWithPlannedPct ?? 0).toFixed(1)}%)</span>
-              </p>
-            </div>
-            <Badge className={OUTCOME_META[outcomePlanned].badgeClass}>{OUTCOME_META[outcomePlanned].label}</Badge>
-          </div>
+
         </div>
 
         <div className="flex items-center justify-between gap-2 rounded-md border bg-slate-50/70 p-2.5">
           <div>
-            <p className="text-xs text-muted-foreground">Utile netto (su prezzo senza IVA, senza previste)</p>
+            <p className="text-xs text-muted-foreground">Utile netto · IVA esclusa, prima delle imposte</p>
             <p className={`text-lg font-bold ${OUTCOME_META[netOutcome].textClass}`}>
               {fmtEur(netProfit)} <span className="text-xs font-medium">({netProfitPct.toFixed(1)}%)</span>
             </p>
-            <p className="text-[11px] text-muted-foreground">Con spese previste: {fmtEur(netProfit - (eco?.plannedExpenses ?? 0))}</p>
+            <p className="text-[11px] text-muted-foreground">{fmtEur(netRevenue)} netto cliente − {fmtEur(eco?.netMaterialsCost ?? 0)} materiali netti − {fmtEur(eco?.laborCost ?? 0)} giornate − {fmtEur(eco?.sustainedExpenses ?? 0)} altre spese</p>
           </div>
           <Badge className={OUTCOME_META[netOutcome].badgeClass}>{OUTCOME_META[netOutcome].label}</Badge>
         </div>
@@ -398,14 +391,7 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
           </div>
         </div>
 
-        {budgetVal > 0 && (
-          <p className="text-xs text-muted-foreground">
-            Prezzo netto cantiere {fmtEur(budgetVal)} —{' '}
-            <span className={totalCost <= budgetVal ? 'text-green-600 font-semibold' : 'text-red-600 font-semibold'}>
-              {totalCost <= budgetVal ? `sotto di ${fmtEur(budgetVal - totalCost)}` : `sopra di ${fmtEur(totalCost - budgetVal)}`}
-            </span>
-          </p>
-        )}
+
 
         {eco && (
           <SiteAttendancePanel
@@ -425,6 +411,7 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
         {detail === 'materials' ? (
           <div className="space-y-4">
             <p className="text-lg font-semibold">Totale materiali: {fmtEur(eco?.materialsCost ?? 0)}</p>
+            <p className="text-sm text-muted-foreground">IVA {data?.materialsVatRate ?? 0}% inclusa: {fmtEur(eco?.materialsVatAmount ?? 0)} · Netto: {fmtEur(eco?.netMaterialsCost ?? 0)}</p>
             {materialsDetails}
           </div>
         ) : (

@@ -1,0 +1,3 @@
+ALTER TABLE public.construction_sites ADD COLUMN materials_vat_rate numeric(5,2) NOT NULL DEFAULT 0 CHECK (materials_vat_rate >= 0 AND materials_vat_rate <= 100);
+COMMENT ON COLUMN public.construction_sites.materials_vat_rate IS 'VAT percentage included in site material amounts; 0 means no VAT to remove. Does not change stored supplier amounts.';
+UPDATE public.construction_sites SET materials_vat_rate = 22 WHERE id = '7c4e90e7-fbd4-4d95-bfd1-6729079255f7';

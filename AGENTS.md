@@ -14,3 +14,5 @@
 - Site dates: always read effective start/end through resolveSiteDates in src/lib/planner.ts (planned_* win while open, real dates once closed; SQL twin resolve_site_window); a trigger propagates date changes to full-period crew_assignments/site_workers. Why: list, detail, Planner, calendars and worker app must show the same period.
 
 - Site economics drill-downs reuse the site material/expense editors and attendance controls; totals stay in the shared economics engine. Why: edits and summaries must never diverge between tabs and dialogs.
+
+- Site VAT breakdowns are calculated in siteEconomics from quote VAT and per-site materials_vat_rate; stored material amounts stay unchanged, and overnight indicators remain informational. Why: net results must remove declared material VAT without guessing tax treatment for other sites.

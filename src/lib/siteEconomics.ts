@@ -226,6 +226,8 @@ export function classifyOutcome(margin: number, epsilon = BREAK_EVEN_EPSILON): E
 export interface ComputeSiteEconomicsInput {
   siteId: string;
   revenue: number;
+  revenueVatRate?: number;
+  materialsVatRate?: number;
   materials: SiteMaterialRow[];
   expenses: SiteExpenseRow[];
   timeEntries: (TimeEntry & { worker_id?: string | null })[];
@@ -502,7 +504,22 @@ export function computeSiteEconomics(input: ComputeSiteEconomicsInput) {
     other: travelAndOvernight,
   });
 
+  const revenueVatRate = num(input.revenueVatRate);
+  const materialsVatRate = num(input.materialsVatRate);
+  const netRevenue = r2(input.revenue / (1 + revenueVatRate / 100));
+  const netMaterialsCost = r2(materialsCost / (1 + materialsVatRate / 100));
+  const materialsVatAmount = r2(materialsCost - netMaterialsCost);
+  const netTotalCost = r2(current.totalCost - materialsVatAmount);
+  const netProfit = r2(netRevenue - netTotalCost);
+
   return {
+    netRevenue,
+    netMaterialsCost,
+    materialsVatAmount,
+    netTotalCost,
+    netProfit,
+    netProfitPct: netRevenue > 0 ? netProfit / netRevenue * 100 : 0,
+    netOutcome: classifyOutcome(netProfit),
     revenue: current.revenue,
     materialsCost,
     laborCost,
@@ -549,6 +566,7 @@ export interface SiteRecordForEconomics {
   travel_mode?: TravelMode | string | null;
   contract_amount?: number | string | null;
   budget_amount?: number | string | null;
+  materials_vat_rate?: number | string | null;
   route_km_one_way?: number | string | null;
   route_toll_one_way?: number | string | null;
 }
@@ -575,7 +593,7 @@ export function resolveSiteTotalAmount(
 
 export interface ComputeAllSitesEconomicsInput {
   sites: SiteRecordForEconomics[];
-  quotes?: { id: string; total_amount?: number | string | null }[];
+  quotes?: { id: string; total_amount?: number | string | null; vat_rate?: number | string | null }[];
   sales?: { id: string; total_amount?: number | string | null; sale_price?: number | string | null }[];
   materials: SiteMaterialRow[];
   expenses: SiteExpenseRow[];
@@ -631,6 +649,8 @@ export function computeAllSitesEconomics(
     const eco = computeSiteEconomics({
       siteId: site.id,
       revenue,
+      revenueVatRate: linkedQuote?.vat_rate == null ? 22 : (num(linkedQuote.vat_rate) > 0 && num(linkedQuote.vat_rate) <= 1 ? num(linkedQuote.vat_rate) * 100 : num(linkedQuote.vat_rate)),
+      materialsVatRate: num(site.materials_vat_rate),
       materials: matBySite.get(site.id) || [],
       expenses: expBySite.get(site.id) || [],
       timeEntries: input.timeEntries,

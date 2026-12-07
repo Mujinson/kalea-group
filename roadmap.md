@@ -47,3 +47,5 @@
 - [x] QA: aggiungere Servizi B senza cambiare il tipo appalto selezionato
 
 - [x] Riepiloghi cantiere cliccabili: giornate, spese e materiali con aggiunta/modifica e totali aggiornati
+
+- [x] Aosta: notti fuori informative, materiali IVA inclusa al 22%, due risultati economici coerenti

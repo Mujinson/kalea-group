@@ -1038,6 +1038,7 @@ export type Database = {
           lead_id: string | null
           logistics_notes: string | null
           longitude: number | null
+          materials_vat_rate: number
           notes: string | null
           parking_available: boolean | null
           parking_distance_m: number | null
@@ -1102,6 +1103,7 @@ export type Database = {
           lead_id?: string | null
           logistics_notes?: string | null
           longitude?: number | null
+          materials_vat_rate?: number
           notes?: string | null
           parking_available?: boolean | null
           parking_distance_m?: number | null
@@ -1165,6 +1167,7 @@ export type Database = {
           lead_id?: string | null
           logistics_notes?: string | null
           longitude?: number | null
+          materials_vat_rate?: number
           notes?: string | null
           parking_available?: boolean | null
           parking_distance_m?: number | null

@@ -45,6 +45,18 @@ function makeDayEntries(
 }
 
 describe('siteEconomics', () => {
+  test('Aosta: 7610 € materiali includono IVA 22%, utile netto coerente con 14138.95 € cliente', () => {
+    const res = computeSiteEconomics({ siteId: SITE_ID, revenue: 14138.95, revenueVatRate: 22, materialsVatRate: 22, materials: [{ total_cost: 7610 }], expenses: [], timeEntries: [], workers: [], siteCoords: SITE_COORDS, isTravel: true });
+    assert.equal(res.netMaterialsCost, 6237.70);
+    assert.equal(res.materialsVatAmount, 1372.30);
+    assert.equal(res.netRevenue, 11589.30);
+    assert.equal(res.netProfit, 5351.60);
+    assert.equal(res.margin, 6528.95);
+  });
+  test('senza IVA materiali dichiarata non scorpora importi degli altri cantieri', () => {
+    const res = computeSiteEconomics({ siteId: SITE_ID, revenue: 10000, materials: [{ total_cost: 7610 }], expenses: [], timeEntries: [], workers: [], siteCoords: SITE_COORDS, isTravel: false });
+    assert.equal(res.netMaterialsCost, 7610);
+  });
   test('prossimità 3 km: dentro 3 km conta, fuori 3 km non conta', () => {
     // ~1.5 km da Aosta vs ~10 km da Aosta
     const near = makeDayEntries('2026-11-26', 45.7379, 7.3374, 8);
@@ -348,6 +360,8 @@ describe('siteEconomics', () => {
     assert.equal(res.laborCost, 1050);
     assert.equal(res.tripsCount, 1);
     assert.equal(res.overnightNightsCount, 2);
+    assert.equal(res.days.find(d => d.workDate === "2026-11-26")?.stayedOvernight, true);
+    assert.equal(res.days.find(d => d.workDate === "2026-11-26")?.overnightCost, 0);
     assert.equal(res.overnightCost, 0);
     assert.equal(res.fuelCost, 0);
     assert.equal(res.tollsCost, 0);

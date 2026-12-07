@@ -232,6 +232,13 @@
       "when": 1796644967658,
       "tag": "0032_sync_sale_total_from_quote",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796647956800,
+      "tag": "0033_site_materials_vat_included",
+      "breakpoints": true
     }
   ]
 }

@@ -20,8 +20,8 @@ const CantieriMarginalita = () => {
     queryKey: ['cantieri-marginalita'],
     queryFn: async () => {
       const [sites, quotesRes, salesRes, mats, exp, workers, overrides, settings, fixed, timeEntries] = await Promise.all([
-        supabase.from('construction_sites').select('id, title, city, status, budget_amount, contract_amount, sale_id, quote_id, latitude, longitude, travel_mode, route_km_one_way, route_toll_one_way'),
-        supabase.from('quotes').select('id, total_amount'),
+        supabase.from('construction_sites').select('id, title, city, status, budget_amount, contract_amount, sale_id, quote_id, latitude, longitude, travel_mode, materials_vat_rate, route_km_one_way, route_toll_one_way'),
+        supabase.from('quotes').select('id, total_amount, vat_rate'),
         supabase.from('sales').select('id, total_amount, sale_price'),
         supabase.from('site_materials').select('site_id, total_cost, quantity, unit_cost'),
         supabase.from('site_expenses').select('site_id, amount, notes, expense_type'),
