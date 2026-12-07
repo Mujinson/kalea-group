@@ -96,7 +96,7 @@ const HomeHero = () => {
               {t('hero.home.ctaInfo')}
             </Link>
             <Link 
-              to={`/${language}#surface-system`}
+              to={`/${language}#kalea-surface-systems`}
               className="inline-flex items-center justify-center gap-2 border border-white/30 text-white text-sm font-medium rounded-xl px-8 py-3.5 hover:bg-white/10 transition-all duration-150 backdrop-blur-sm"
             >
               {t('hero.home.ctaProducts')}
@@ -111,7 +111,7 @@ const HomeHero = () => {
 export const HomeDescription = () => {
   const { t, language } = useTranslation();
   return (
-    <section className="bg-[#F7F1E7] min-h-screen flex items-center justify-center">
+    <section id="kalea-surface-systems" className="bg-[#F7F1E7] min-h-screen flex items-center justify-center scroll-mt-20">
       <div className="w-full max-w-7xl mx-auto px-4 md:px-8 lg:px-12 text-center">
         <motion.h2
           initial={{ opacity: 0, y: 20 }}

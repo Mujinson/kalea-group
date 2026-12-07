@@ -50,15 +50,9 @@ const tanBgStyle: React.CSSProperties = {
 };
 
 const interestKeys = [
-  "biomag",
-  "hypermatt",
   "parquet",
-  "spc",
-  "laminati",
-  "ceramicheInterni",
   "externo",
   "kaleaElements",
-  "ceramicheEsterni",
   "sopraelevati",
   "partnership",
   "other",

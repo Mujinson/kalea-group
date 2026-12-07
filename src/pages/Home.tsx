@@ -58,14 +58,14 @@ const Home = () => {
                language === 'en' ? "Kalēa® — Turnkey Flooring Supply and Installation" :
                language === 'de' ? "Kalēa® — Schlüsselfertige Bodenbeläge Lieferung und Verlegung" :
                "Kalēa® — Fourniture et Pose de Revêtements Clé en Main"}
-        description={language === 'it' ? "Kalēa®: fornitura e posa chiavi in mano di parquet, pavimenti SPC, MgO, laminati, gres e decking a Desenzano del Garda. Serviamo Lago di Garda, Brescia, Verona e Milano, per privati, architetti e imprese." :
-                     language === 'en' ? "Kalēa®: turnkey supply and installation of parquet, MgO, SPC, laminate flooring and wall coverings. Complete solutions for interiors and exteriors, designed and made in Italy." :
-                     language === 'de' ? "Kalēa®: schlüsselfertige Lieferung und Verlegung von Parkett, MgO, SPC, Laminatböden und Wandverkleidungen. Komplettlösungen für Innen- und Außenbereiche, designed and made in Italy." :
-                     "Kalēa® : fourniture et pose clé en main de parquets, revêtements MgO, SPC, stratifiés et revêtements muraux. Solutions complètes pour intérieurs et extérieurs, conçues et réalisées en Italie."}
-        keywords={language === 'it' ? "fornitura e posa pavimenti, pavimenti desenzano del garda, pavimenti lago di garda, pavimenti brescia, posa parquet brescia, pavimenti spc lago di garda, parquet desenzano, pavimentazioni chiavi in mano, posa parquet, pavimenti MgO, pavimenti SPC, pavimenti laminati, rivestimenti interni, rivestimenti esterni, pavimenti di design, pavimenti luxury, pavimenti Made in Italy" :
-                  language === 'en' ? "turnkey flooring, flooring supply and installation, parquet installation, MgO flooring, SPC flooring, laminate flooring, interior wall coverings, exterior wall coverings, luxury flooring, Made in Italy flooring" :
-                  language === 'de' ? "schlüsselfertige Bodenbeläge, Boden Lieferung und Verlegung, Parkett Verlegung, MgO Boden, SPC Boden, Laminatboden, Innenwandverkleidungen, Außenwandverkleidungen, Luxus Bodenbeläge, Made in Italy" :
-                  "revêtements clé en main, fourniture et pose revêtements, pose parquet, sol MgO, sol SPC, sol stratifié, revêtements muraux intérieurs, revêtements muraux extérieurs, revêtements de luxe, Made in Italy"}
+        description={language === 'it' ? "Kalēa®: fornitura e posa chiavi in mano di parquet, cladding & ceiling, decking e pavimenti sopraelevati a Desenzano del Garda. Serviamo Lago di Garda, Brescia, Verona e Milano, per privati, architetti e imprese." :
+                     language === 'en' ? "Kalēa®: turnkey supply and installation of parquet, cladding & ceiling, decking and raised floors. Complete solutions for interiors and exteriors, designed and made in Italy." :
+                     language === 'de' ? "Kalēa®: schlüsselfertige Lieferung und Verlegung von Parkett, Cladding & Ceiling, Terrassendielen und Doppelböden. Komplettlösungen für Innen- und Außenbereiche, designed and made in Italy." :
+                     "Kalēa® : fourniture et pose clé en main de parquets, cladding & ceiling, decking et planchers surélevés. Solutions complètes pour intérieurs et extérieurs, conçues et réalisées en Italie."}
+        keywords={language === 'it' ? "fornitura e posa pavimenti, pavimenti desenzano del garda, pavimenti lago di garda, pavimenti brescia, posa parquet brescia, decking lago di garda, parquet desenzano, pavimentazioni chiavi in mano, posa parquet, cladding, decking, pavimenti sopraelevati, rivestimenti interni, rivestimenti esterni, pavimenti di design, pavimenti luxury, pavimenti Made in Italy" :
+                  language === 'en' ? "turnkey flooring, flooring supply and installation, parquet installation, cladding, decking, raised floors, interior wall coverings, exterior wall coverings, luxury flooring, Made in Italy flooring" :
+                  language === 'de' ? "schlüsselfertige Bodenbeläge, Boden Lieferung und Verlegung, Parkett Verlegung, Cladding, Terrassendielen, Doppelböden, Innenwandverkleidungen, Außenwandverkleidungen, Luxus Bodenbeläge, Made in Italy" :
+                  "revêtements clé en main, fourniture et pose revêtements, pose parquet, bardage, decking, planchers surélevés, revêtements muraux intérieurs, revêtements muraux extérieurs, revêtements de luxe, Made in Italy"}
         ogType="website"
       />
 
@@ -96,8 +96,8 @@ const Home = () => {
                 "@type": "Offer",
                 itemOffered: {
                   "@type": "Service",
-                  name: "Fornitura e posa BIOMAG FLOOR®",
-                  description: "Pavimento in ossido di magnesio, waterproof e ignifugo, con fornitura e posa professionale.",
+                  name: "Fornitura e posa parquet",
+                  description: "Parquet in legno con fornitura e posa professionale.",
                   category: "Pavimenti",
                 },
               },
@@ -105,9 +105,9 @@ const Home = () => {
                 "@type": "Offer",
                 itemOffered: {
                   "@type": "Service",
-                  name: "Fornitura e posa Hypermatt",
-                  description: "Collezione SPC ultra-matte con finitura laser. Realismo estremo del legno e del cemento.",
-                  category: "Pavimenti flottanti",
+                  name: "Fornitura e posa decking e cladding",
+                  description: "Decking, rivestimenti in legno e pavimenti sopraelevati per esterni.",
+                  category: "Outdoor",
                 },
               },
             ],

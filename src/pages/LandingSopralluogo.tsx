@@ -50,11 +50,10 @@ const STEPS = [
 ];
 
 const PRODUCTS = [
-  { name: "Pavimenti SPC Hypermatt", text: "Impermeabili, stabili, posa rapida anche sopra il pavimento esistente.", link: "/it/hypermatt" },
   { name: "Parquet", text: "Legno vero, prefinito o da levigare, per case che durano generazioni.", link: "/it/indoor" },
-  { name: "Laminati", text: "Resistenti e versatili, ideali per famiglie e spazi molto vissuti.", link: "/it/indoor" },
-  { name: "BIOMAG FLOOR® MgO", text: "Il pavimento minerale ignifugo e antimuffa, senza plastica.", link: "/it/biomag-floor" },
-  { name: "Esterni Externo", text: "Decking e pavimenti da esterno che resistono a sole, pioggia e gelo.", link: "/it/externo" },
+  { name: "Cladding & Ceiling", text: "Rivestimenti in doghe di legno per pareti, soffitti e facciate.", link: "/it/cladding" },
+  { name: "Pavimenti sopraelevati", text: "Sistemi su piedini per terrazze, tetti e uffici.", link: "/it/externo" },
+  { name: "Decking", text: "Pavimenti da esterno che resistono a sole, pioggia e gelo.", link: "/it/externo" },
   { name: "Levigatura parquet", text: "Il tuo vecchio parquet torna come nuovo, senza cambiarlo.", link: "/it/servizi/levigatura-parquet" },
 ];
 
@@ -129,7 +128,7 @@ const LandingSopralluogo = () => {
       name: "Sopralluogo e preventivo gratuito pavimenti",
       serviceType: "Fornitura e posa pavimenti",
       description:
-        "Sopralluogo gratuito e preventivo senza impegno per fornitura e posa di pavimenti SPC, parquet, laminati, MgO ed esterni. Sede a Desenzano del Garda, attivi in Lombardia e in tutta Italia.",
+        "Sopralluogo gratuito e preventivo senza impegno per fornitura e posa di parquet, cladding, decking e pavimenti sopraelevati. Sede a Desenzano del Garda, attivi in Lombardia e in tutta Italia.",
       url: `${BASE}${PATH}`,
       areaServed: ["Lombardia", "Italia"],
       provider: {
@@ -162,7 +161,7 @@ const LandingSopralluogo = () => {
     <div>
       <SEOHead
         title="Sopralluogo e preventivo gratuito pavimenti | Kalēa®"
-        description="Richiedi un sopralluogo gratuito per il tuo pavimento: SPC, parquet, laminato, MgO ed esterni. Fornitura e posa con squadre Kalēa®, preventivo chiaro e senza impegno."
+        description="Richiedi un sopralluogo gratuito per il tuo pavimento: parquet, cladding, decking e pavimenti sopraelevati. Fornitura e posa con squadre Kalēa®, preventivo chiaro e senza impegno."
         canonicalPath={PATH}
         italianOnly
         structuredData={structuredData}

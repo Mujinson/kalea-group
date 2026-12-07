@@ -32,7 +32,7 @@ const CARDS = {
   de: [
     ["Parkett", "Lieferung und Verlegung von Holzparkett, mit technischem Laminat als Alternative."],
     ["Cladding & Ceiling", "Holzverkleidungen mit Leisten für Innenwände und Fassaden."],
-    ["Terrassendielen", "Holz- und WPC-Dielen für Terrassen, Gärten und Poolbereiche."],
+    ["Terrassendielen", "Holz- und Bambusdielen für Terrassen, Gärten und Poolbereiche."],
     ["Doppelböden", "Modulare, zugängliche Systeme für Terrassen, Dächer und Büros."],
     ["Parkett-Service", "Schleifen, Lackieren, Ölen und Sanieren von Parkett."],
     ["Kalēa Elements", "Die Unterlage Kalēa Vapor Line und Pflegeprodukte für Parkett."],
