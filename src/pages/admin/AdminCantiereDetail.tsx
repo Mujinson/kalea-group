@@ -127,7 +127,7 @@ const AdminCantiereDetail = () => {
     queryKey: ["site-time-entries", id],
     queryFn: () => fetchAllRows<any>(
       supabase.from("worker_time_entries" as any)
-        .select("id, user_id, worker_id, site_id, event_type, event_at, event_date")
+        .select("id, user_id, worker_id, site_id, event_type, event_at, event_date, latitude, longitude")
         .order("event_at", { ascending: true }),
     ),
     enabled: !!id,
@@ -143,8 +143,8 @@ const AdminCantiereDetail = () => {
   });
 
   const unifiedWorkLogs = useMemo(
-    () => buildWorkedHours({ manualLogs: (workLogs || []) as any[], timeEntries: timeEntries || [], workers: workerRates || [], siteIdFilter: id }),
-    [workLogs, timeEntries, workerRates, id],
+    () => buildWorkedHours({ manualLogs: (workLogs || []) as any[], timeEntries: timeEntries || [], workers: workerRates || [], siteIdFilter: id, siteCoords: site ? { lat: (site as any).latitude ?? null, lng: (site as any).longitude ?? null } : null }),
+    [workLogs, timeEntries, workerRates, id, site],
   );
 
   const { data: originQuote } = useQuery({

@@ -1,3 +1,4 @@
+import { haversineMeters } from "./geo";
 import { summarizeDay, formatTime, type TimeEntry } from '@/lib/timbrature';
 
 export interface WorkLogInput {
@@ -52,6 +53,8 @@ export interface BuildWorkedHoursOptions {
   workers?: WorkerRateInput[];
   siteMap?: Record<string, { title?: string | null; city?: string | null }>;
   siteIdFilter?: string | null;
+  /** With siteIdFilter: days whose GPS is within 3 km of these coords count for the site (same rule as siteEconomics). */
+  siteCoords?: { lat: number | null; lng: number | null } | null;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -147,8 +150,16 @@ export function buildWorkedHours(opts: BuildWorkedHoursOptions): UnifiedWorkLog[
     const hours = round2(s.siteMinutes / 60);
     if (hours <= 0) continue;
 
-    const siteId = entries.find((e) => e.site_id)?.site_id ?? null;
-    if (siteIdFilter && siteId !== siteIdFilter) continue;
+    let siteId = entries.find((e) => e.site_id)?.site_id ?? null;
+    if (siteIdFilter) {
+      const c = opts.siteCoords;
+      const gps = entries.filter((e: any) => e.latitude != null && e.longitude != null);
+      if (c && c.lat != null && c.lng != null && gps.length > 0) {
+        const near = gps.some((e: any) => haversineMeters(Number(e.latitude), Number(e.longitude), Number(c.lat), Number(c.lng)) <= 3000);
+        if (!near) continue;
+        siteId = siteIdFilter;
+      } else if (siteId !== siteIdFilter) continue;
+    }
 
     const sample = entries[0];
     const date = String(sample?.event_date || '').slice(0, 10);

@@ -218,6 +218,13 @@
       "when": 1796640581122,
       "tag": "0030_site_visits",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796644800477,
+      "tag": "0031_sync_site_contract_from_quote",
+      "breakpoints": true
     }
   ]
 }
