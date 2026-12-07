@@ -314,6 +314,20 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
           </div>
         </div>
 
+        {budgetVal > 0 && (() => {
+          // Consuntivo: same engine totals as above, compared with the site's net price.
+          const delta = budgetVal - totalCost;
+          const pctUsed = (totalCost / budgetVal) * 100;
+          return (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-md border p-2.5">
+              <div><p className="text-xs text-muted-foreground">Consuntivo · Prezzo netto cantiere</p><p className="text-lg font-bold">{fmtEur(budgetVal)}</p></div>
+              <div><p className="text-xs text-muted-foreground">Costi reali totali</p><p className="text-lg font-bold text-orange-600">{fmtEur(totalCost)}</p><p className="text-[11px] text-muted-foreground">materiali + manodopera + viaggio/notti + spese sostenute</p></div>
+              <div><p className="text-xs text-muted-foreground">Consumo</p><p className={`text-lg font-bold ${delta < 0 ? 'text-destructive' : 'text-emerald-600'}`}>{pctUsed.toFixed(0)}%</p></div>
+              <div><p className="text-xs text-muted-foreground">{delta >= 0 ? 'Residuo' : 'Sforamento'}</p><p className={`text-lg font-bold ${delta < 0 ? 'text-destructive' : 'text-emerald-600'}`}>{fmtEur(Math.abs(delta))}</p></div>
+            </div>
+          );
+        })()}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-md border bg-slate-50/70 p-2.5">
           <div className="flex items-center justify-between gap-2">
             <div>
