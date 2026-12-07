@@ -58,16 +58,15 @@ interface Surface {
 }
 
 const StackCard = ({ surface, index, total, progress, discover }: { surface: Surface; index: number; total: number; progress: MotionValue<number>; discover: string }) => {
-  // While the next card slides in, this one shrinks and fades out.
+  // While the next card slides in, this one shrinks but stays fully opaque.
   const start = index / total;
   const end = (index + 1) / total;
   const isLast = index === total - 1;
   const scale = useTransform(progress, [start, end], [1, isLast ? 1 : 0.85]);
-  const opacity = useTransform(progress, [start, end], [1, isLast ? 1 : 0]);
   const dark = index % 2 === 1;
   return (
     <div className="sticky h-[78vh] md:h-[80vh] mb-[6vh]" style={{ top: "88px" }}>
-      <motion.div style={{ scale, opacity }} className="h-full origin-top">
+      <motion.div style={{ scale }} className="h-full origin-top">
         <Link to={surface.link!} className={`group grid h-full grid-rows-[45%_1fr] md:grid-rows-1 md:grid-cols-2 overflow-hidden rounded-[2rem] md:rounded-[2.5rem] ${dark ? "bg-foreground text-background" : "bg-[#EFE4D2] text-foreground"}`}>
           <div className={`relative overflow-hidden ${dark ? "md:order-2" : ""}`}>
             <img src={surface.image} alt={surface.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" />
@@ -122,7 +121,7 @@ const IndoorOutdoorSection = () => {
         </p>
       </motion.div>
 
-      {/* Stacked cards: each pins, then shrinks and fades as the next one slides over it (requested scroll effect). */}
+      {/* Stacked cards: each pins, then shrinks as the next one slides over it, without fading. */}
       <div ref={stackRef} className="relative w-full max-w-[1600px] mx-auto">
         {surfaces.map((surface, index) => (
           <StackCard key={surface.title} surface={surface} index={index} total={surfaces.length} progress={scrollYProgress} discover={t('surfaces.discover')} />
