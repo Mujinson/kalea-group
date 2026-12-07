@@ -47,7 +47,7 @@ export const VILLA_JOURNEY_COPY: Record<Language, VillaJourneyCopy> = {
     progressLabel: "Completamento",
     stageLabel: "Lavorazione",
     planCaption: "VILLA GARDA · PIANTA PIANO TERRA",
-    ariaSectionLabel: "Percorso interattivo dalla casa grezza alla posa di parquet, decking, sopraelevati e cladding",
+    ariaSectionLabel: "Percorso interattivo dalla casa grezza alla posa di parquet, decking, sopraelevati e cladding & ceiling",
   },
   en: {
     scrollHint: "Scroll through each stage",
@@ -55,7 +55,7 @@ export const VILLA_JOURNEY_COPY: Record<Language, VillaJourneyCopy> = {
     progressLabel: "Complete",
     stageLabel: "Stage",
     planCaption: "GARDA VILLA · GROUND FLOOR PLAN",
-    ariaSectionLabel: "Interactive journey from raw shell to parquet, decking, raised floors and cladding installation",
+    ariaSectionLabel: "Interactive journey from raw shell to parquet, decking, raised floors and cladding & ceiling installation",
   },
   de: {
     scrollHint: "Durch die Arbeitsschritte scrollen",
@@ -63,7 +63,7 @@ export const VILLA_JOURNEY_COPY: Record<Language, VillaJourneyCopy> = {
     progressLabel: "Fortschritt",
     stageLabel: "Abschnitt",
     planCaption: "VILLA GARDA · GRUNDRISS EG",
-    ariaSectionLabel: "Interaktiver Weg vom Rohbau bis zur Verlegung von Parkett, Terrassendielen, Doppelböden und Cladding",
+    ariaSectionLabel: "Interaktiver Weg vom Rohbau bis zur Verlegung von Parkett, Terrassendielen, Doppelböden und Cladding & Ceiling",
   },
   fr: {
     scrollHint: "Faites défiler les étapes du chantier",
@@ -71,7 +71,7 @@ export const VILLA_JOURNEY_COPY: Record<Language, VillaJourneyCopy> = {
     progressLabel: "Avancement",
     stageLabel: "Étape",
     planCaption: "VILLA GARDE · PLAN REZ-DE-CHAUSSÉE",
-    ariaSectionLabel: "Parcours interactif du gros œuvre à la pose de parquet, decking, planchers surélevés et cladding",
+    ariaSectionLabel: "Parcours interactif du gros œuvre à la pose de parquet, decking, planchers surélevés et cladding & ceiling",
   },
 };
 
@@ -369,25 +369,25 @@ export const VILLA_JOURNEY_STEPS: VillaJourneyStep[] = [
       it: {
         shortLabel: "Casa completa",
         title: "Dal grezzo all’ultima finitura.",
-        description: "Parquet, decking, sopraelevati e cladding: un unico percorso di fornitura e posa per interni ed esterni coordinati.",
+        description: "Parquet, decking, sopraelevati e cladding & ceiling: un unico percorso di fornitura e posa per interni ed esterni coordinati.",
         ctaLabel: "Scopri i servizi parquet",
       },
       en: {
         shortLabel: "Complete home",
         title: "From raw shell to final finish.",
-        description: "Parquet, decking, raised floors and cladding: one supply and installation journey for coordinated interiors and exteriors.",
+        description: "Parquet, decking, raised floors and cladding & ceiling: one supply and installation journey for coordinated interiors and exteriors.",
         ctaLabel: "Explore parquet services",
       },
       de: {
         shortLabel: "Fertiges Zuhause",
         title: "Vom Rohbau bis zur letzten Oberfläche.",
-        description: "Parkett, Terrassendielen, Doppelböden und Cladding: Lieferung und Verlegung aus einer Hand für innen und außen.",
+        description: "Parkett, Terrassendielen, Doppelböden und Cladding & Ceiling: Lieferung und Verlegung aus einer Hand für innen und außen.",
         ctaLabel: "Parkett-Service entdecken",
       },
       fr: {
         shortLabel: "Maison achevée",
         title: "Du gros œuvre à la dernière finition.",
-        description: "Parquet, decking, planchers surélevés et cladding : un seul parcours de fourniture et pose pour coordonner intérieurs et extérieurs.",
+        description: "Parquet, decking, planchers surélevés et cladding & ceiling : un seul parcours de fourniture et pose pour coordonner intérieurs et extérieurs.",
         ctaLabel: "Découvrir les services parquet",
       },
     },
