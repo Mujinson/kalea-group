@@ -19,7 +19,9 @@ import {
 import { DEFAULT_CREW_SETTINGS } from '@/lib/crewCosts';
 import { SiteAttendancePanel } from './SiteAttendancePanel';
 import { toast } from 'sonner';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 
 export const marginColor = (pct: number) => (pct >= 20 ? 'bg-green-500' : pct >= 0 ? 'bg-amber-500' : 'bg-red-500');
@@ -31,7 +33,8 @@ function addDaysIso(iso: string, delta: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: number | null }) {
+export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetails }: { siteId: string; budget?: number | null; materialsDetails?: ReactNode; expensesDetails?: ReactNode }) {
+  const [detail, setDetail] = useState<"materials" | "costs" | null>(null);
   const qc = useQueryClient();
 
   const { data } = useQuery({
@@ -237,8 +240,8 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         <p className="text-xs text-white/60 mb-4">Prezzo pattuito netto · costi reali di cantiere · utile netto</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div><p className="text-[11px] uppercase text-white/60">Prezzo netto</p><p className="text-2xl font-bold">{fmtEur(netRevenue)}</p><p className="text-[11px] text-white/50">{fmtEur(revenue)} IVA incl.</p></div>
-          <div><p className="text-[11px] uppercase text-white/60">Materiali</p><p className="text-2xl font-bold">{fmtEur(eco.materialsCost ?? 0)}</p></div>
-          <div><p className="text-[11px] uppercase text-white/60">Giornate operai e altre spese</p><p className="text-2xl font-bold">{fmtEur(totalCost - (eco.materialsCost ?? 0))}</p><p className="text-[11px] text-white/50">giornate {fmtEur(eco.laborCost ?? 0)} · altre spese {fmtEur(eco.sustainedExpenses ?? 0)}</p></div>
+          <Button variant="ghost" aria-label="Apri riepilogo materiali" onClick={() => setDetail("materials")} className="h-auto w-full flex flex-col items-start justify-start whitespace-normal text-left p-0 text-inherit hover:bg-muted/10 hover:text-inherit"><span className="text-[11px] uppercase opacity-60">Materiali</span><span className="text-2xl font-bold">{fmtEur(eco.materialsCost ?? 0)}</span></Button>
+          <Button variant="ghost" aria-label="Apri riepilogo giornate operai e altre spese" onClick={() => setDetail("costs")} className="h-auto w-full flex flex-col items-start justify-start whitespace-normal text-left p-0 text-inherit hover:bg-muted/10 hover:text-inherit"><span className="text-[11px] uppercase opacity-60">Giornate operai e altre spese</span><span className="text-2xl font-bold">{fmtEur((eco.laborCost ?? 0) + (eco.sustainedExpenses ?? 0))}</span><span className="text-[11px] opacity-50">giornate {fmtEur(eco.laborCost ?? 0)} · altre spese {fmtEur(eco.sustainedExpenses ?? 0)}</span></Button>
           <div className="rounded-xl bg-white/10 p-3"><p className="text-[11px] uppercase text-white/60">Utile netto</p><p className={`text-2xl font-bold ${netProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{fmtEur(netProfit)}</p><p className="text-[11px] text-white/50">{netProfitPct.toFixed(1)}% del netto</p></div>
         </div>
       </div>
@@ -297,11 +300,11 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Materiali</p>
-            <p className="text-lg font-bold text-orange-600">{fmtEur(eco?.materialsCost ?? 0)}</p>
+            <Button variant="link" className="h-auto p-0 text-lg font-bold" onClick={() => setDetail("materials")}>{fmtEur(eco?.materialsCost ?? 0)}</Button>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Giornate operai ({activeDailyRate} €/g tutto compreso)</p>
-            <p className="text-lg font-bold text-orange-600">{fmtEur(eco?.laborCost ?? 0)}</p>
+            <Button variant="link" className="h-auto p-0 text-lg font-bold" onClick={() => setDetail("costs")}>{fmtEur(eco?.laborCost ?? 0)}</Button>
             <p className="text-[11px] text-muted-foreground">
               {eco?.laborDaysCount ?? 0} gg · {eco?.regularHours ?? 0}h
               {(eco?.overtimeHours ?? 0) > 0 ? ` + ${eco?.overtimeHours}h str.` : ''}
@@ -309,7 +312,7 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Spese sostenute</p>
-            <p className="text-lg font-bold text-orange-600">{fmtEur(eco?.sustainedExpenses ?? 0)}</p>
+            <Button variant="link" className="h-auto p-0 text-lg font-bold" onClick={() => setDetail("costs")}>{fmtEur(eco?.sustainedExpenses ?? 0)}</Button>
             <p className="text-[11px] text-muted-foreground">{eco?.sustainedExpensesCount ?? 0} voci{(eco?.coveredExpensesCount ?? 0) > 0 ? ` · ${fmtEur(eco?.coveredExpenses ?? 0)} di vitto/viaggio/albergo/manodopera già nella tariffa` : ''}</p>
           </div>
           <div>
@@ -326,7 +329,7 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
           return (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-md border p-2.5">
               <div><p className="text-xs text-muted-foreground">Consuntivo · Prezzo netto cantiere</p><p className="text-lg font-bold">{fmtEur(budgetVal)}</p></div>
-              <div><p className="text-xs text-muted-foreground">Costi reali totali</p><p className="text-lg font-bold text-orange-600">{fmtEur(totalCost)}</p><p className="text-[11px] text-muted-foreground">materiali + manodopera + viaggio/notti + spese sostenute</p></div>
+              <div><p className="text-xs text-muted-foreground">Costi reali totali</p><p className="text-lg font-bold text-orange-600">{fmtEur(totalCost)}</p><p className="text-[11px] text-muted-foreground">materiali + giornate tutto compreso + altre spese sostenute</p></div>
               <div><p className="text-xs text-muted-foreground">Consumo</p><p className={`text-lg font-bold ${delta < 0 ? 'text-destructive' : 'text-emerald-600'}`}>{pctUsed.toFixed(0)}%</p></div>
               <div><p className="text-xs text-muted-foreground">{delta >= 0 ? 'Residuo' : 'Sforamento'}</p><p className={`text-lg font-bold ${delta < 0 ? 'text-destructive' : 'text-emerald-600'}`}>{fmtEur(Math.abs(delta))}</p></div>
             </div>
@@ -414,6 +417,31 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         )}
       </CardContent>
     </Card>
+    <Dialog open={detail !== null} onOpenChange={(open) => { if (!open) setDetail(null); }}>
+      <DialogContent className="max-w-4xl max-h-[85dvh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{detail === 'materials' ? 'Riepilogo materiali' : 'Giornate operai e altre spese'}</DialogTitle>
+        </DialogHeader>
+        {detail === 'materials' ? (
+          <div className="space-y-4">
+            <p className="text-lg font-semibold">Totale materiali: {fmtEur(eco?.materialsCost ?? 0)}</p>
+            {materialsDetails}
+          </div>
+        ) : (
+          <Tabs defaultValue="days" className="space-y-4">
+            <p className="text-lg font-semibold">Totale: {fmtEur((eco?.laborCost ?? 0) + (eco?.sustainedExpenses ?? 0))}</p>
+            <TabsList className="h-auto flex flex-wrap justify-start">
+              <TabsTrigger value="days">Giornate operai · {fmtEur(eco?.laborCost ?? 0)}</TabsTrigger>
+              <TabsTrigger value="expenses">Altre spese · {fmtEur(eco?.sustainedExpenses ?? 0)}</TabsTrigger>
+            </TabsList>
+            <TabsContent value="days">
+              {eco && <SiteAttendancePanel siteId={siteId} days={eco.days} allWorkerDays={eco.allWorkerDays} hasSiteCoords={data?.hasSiteCoords ?? false} />}
+            </TabsContent>
+            <TabsContent value="expenses">{expensesDetails}</TabsContent>
+          </Tabs>
+        )}
+      </DialogContent>
+    </Dialog>
     </>
   );
 }

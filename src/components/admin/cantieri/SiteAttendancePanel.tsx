@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { fmtEur } from '@/lib/finance';
 import type { AttendanceDecision, SiteAttendanceDay } from '@/lib/siteEconomics';
-import { Check, ChevronUp, MapPin, Moon, Plus, RotateCcw, X } from 'lucide-react';
+import { Check, ChevronUp, MapPin, Plus, RotateCcw, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface SiteAttendancePanelProps {
@@ -66,7 +66,7 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
       if (error) throw error;
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['site-economics', siteId] });
+      qc.invalidateQueries();
     },
     onError: (err: any) => {
       toast.error(err?.message || 'Errore nel salvataggio della spunta');
@@ -108,7 +108,7 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
         <div className="divide-y rounded-md border bg-slate-50/50">
           {days.map((d) => (
             <div key={d.key} className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 text-xs">
-              <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="min-w-0 w-full sm:w-auto sm:flex-1 space-y-0.5">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className={`font-medium ${d.included ? 'text-foreground' : 'line-through text-muted-foreground'}`}>
                     {d.workerName}
@@ -137,27 +137,6 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
 
               {d.workerId && (
                 <div className="flex flex-wrap items-center gap-1 shrink-0">
-                  {d.included && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={d.stayedOvernight ? 'secondary' : 'outline'}
-                      className={`h-7 px-2 text-[11px] ${d.stayedOvernight ? 'bg-indigo-100 text-indigo-900 hover:bg-indigo-200' : ''}`}
-                      title="Dormito fuori sì/no (+100 € albergo e cena)"
-                      disabled={setDecision.isPending}
-                      onClick={() =>
-                        setDecision.mutate({
-                          workerId: d.workerId!,
-                          workDate: d.workDate,
-                          decision: d.overrideDecision ?? 'ammessa',
-                          overnightStay: !d.stayedOvernight,
-                        })
-                      }
-                    >
-                      <Moon className="w-3 h-3 mr-1" />
-                      {d.stayedOvernight ? 'Notte: Sì' : 'Notte: No'}
-                    </Button>
-                  )}
                   <Button
                     type="button"
                     size="sm"
@@ -166,7 +145,7 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
                     disabled={setDecision.isPending}
                     onClick={() =>
                       setDecision.mutate({
-                        workerId: d.workerId!,
+                        workerId: d.workerId ?? '',
                         workDate: d.workDate,
                         decision: d.overrideDecision === 'ammessa' ? null : 'ammessa',
                         overnightStay: d.overrideDecision === 'ammessa' ? null : d.overnightOverride,
@@ -183,7 +162,7 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
                     disabled={setDecision.isPending}
                     onClick={() =>
                       setDecision.mutate({
-                        workerId: d.workerId!,
+                        workerId: d.workerId ?? '',
                         workDate: d.workDate,
                         decision: d.overrideDecision === 'esclusa' ? null : 'esclusa',
                         overnightStay: null,
@@ -202,7 +181,7 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
                       disabled={setDecision.isPending}
                       onClick={() =>
                         setDecision.mutate({
-                          workerId: d.workerId!,
+                          workerId: d.workerId ?? '',
                           workDate: d.workDate,
                           decision: null,
                           overnightStay: null,
@@ -240,7 +219,7 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
                   className="h-6 px-2 text-[11px] shrink-0"
                   disabled={setDecision.isPending}
                   onClick={() =>
-                    setDecision.mutate({ workerId: d.workerId!, workDate: d.workDate, decision: 'ammessa' })
+                    setDecision.mutate({ workerId: d.workerId ?? '', workDate: d.workDate, decision: 'ammessa' })
                   }
                 >
                   <Plus className="w-3 h-3 mr-1" /> Ammetti

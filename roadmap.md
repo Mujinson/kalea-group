@@ -45,3 +45,5 @@
 - [x] Passo 6: ore lavorate e costo manodopera unificati (src/lib/workedHours.ts)
 - [x] QA: paginare tutte le timbrature oltre 1.000 record in ogni schermata ore/costi
 - [x] QA: aggiungere Servizi B senza cambiare il tipo appalto selezionato
+
+- [x] Riepiloghi cantiere cliccabili: giornate, spese e materiali con aggiunta/modifica e totali aggiornati

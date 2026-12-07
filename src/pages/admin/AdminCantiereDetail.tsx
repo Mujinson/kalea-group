@@ -1,5 +1,6 @@
 import { useState, useRef, useMemo } from "react";
 import SiteEconomics from "@/components/admin/cantieri/SiteEconomics";
+import { isAutoCoveredExpense, isMaterialExpense, isPlannedExpense, sumSiteMaterials } from "@/lib/siteEconomics";
 import { WON_QUOTE_STATUSES } from "@/lib/quoteStatus";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   ArrowLeft, Upload, Trash2, Image, Film, FileText, Search, Download,
   Users, Package, Receipt, Clock, Plus, CalendarDays, MapPin, Phone, Mail, X,
-  CheckCircle2, AlertCircle, Euro, Settings, AlertTriangle
+  CheckCircle2, AlertCircle, Euro, Settings, AlertTriangle, Pencil
 } from "lucide-react";
 import { toast } from "sonner";
 import { format, differenceInDays } from "date-fns";
@@ -47,6 +48,9 @@ const AdminCantiereDetail = () => {
   const [addWorkerOpen, setAddWorkerOpen] = useState(false);
   const [addMaterialOpen, setAddMaterialOpen] = useState(false);
   const [addExpenseOpen, setAddExpenseOpen] = useState(false);
+  const [editingMaterialId, setEditingMaterialId] = useState<string | null>(null);
+  const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
+  const [savingCost, setSavingCost] = useState(false);
 
   // Worker form
   const [workerForm, setWorkerForm] = useState({ worker_email: "", worker_role: "operaio", notes: "" });
@@ -233,11 +237,11 @@ const AdminCantiereDetail = () => {
     // Try to find by checking all users with operaio role
     // For now, we insert with a placeholder approach - admin knows the user_id
     // Better: look up user by their email from salespeople or a profiles approach
-    
+
     // Simplified: store worker_user_id as the email for now, or use a known user_id
     // Let's try to find the user via auth - but we can't. Instead use a workaround:
     // The admin should know the user's ID or we look for operaio users
-    
+
     // Actually, let's just insert directly - the admin will pick from existing operaio users
     toast.error("Usa il selettore per aggiungere un operaio esistente");
   };
@@ -274,48 +278,66 @@ const AdminCantiereDetail = () => {
     toast.success("Operaio rimosso");
   };
 
+  const openMaterialForm = (material?: any) => {
+    setEditingMaterialId(material?.id ?? null);
+    setMaterialForm({ material_name: material?.material_name ?? "", quantity: material ? String(material.quantity) : "", unit: material?.unit ?? "pz", unit_cost: material ? String(material.unit_cost ?? 0) : "", notes: material?.notes ?? "" });
+    setAddMaterialOpen(true);
+  };
+
+  const openExpenseForm = (expense?: any, type = "Altro") => {
+    setEditingExpenseId(expense?.id ?? null);
+    setExpenseForm({ expense_type: expense?.expense_type ?? type, description: expense?.description ?? "", amount: expense ? String(expense.amount) : "", expense_date: expense?.expense_date ?? new Date().toISOString().slice(0, 10), notes: expense?.notes ?? "" });
+    setAddExpenseOpen(true);
+  };
+
   const handleAddMaterial = async () => {
-    if (!materialForm.material_name || !materialForm.quantity || !id) {
-      toast.error("Nome materiale e quantità obbligatori"); return;
+    if (!id || savingCost) return;
+    const quantity = Number(materialForm.quantity.replace(',', '.'));
+    const unitCost = Number(materialForm.unit_cost.replace(',', '.'));
+    if (!materialForm.material_name.trim() || !Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(unitCost) || unitCost < 0) {
+      toast.error("Inserisci nome, quantità positiva e costo valido"); return;
     }
-    const { error } = await supabase.from("site_materials" as any).insert({
-      site_id: id, material_name: materialForm.material_name,
-      quantity: parseFloat(materialForm.quantity), unit: materialForm.unit,
-      unit_cost: materialForm.unit_cost ? parseFloat(materialForm.unit_cost) : 0,
-      notes: materialForm.notes || null,
-    });
-    if (error) { toast.error("Errore nel salvataggio"); return; }
-    toast.success("Materiale aggiunto");
+    setSavingCost(true);
+    const payload = { site_id: id, material_name: materialForm.material_name.trim(), quantity, unit: materialForm.unit, unit_cost: unitCost, notes: materialForm.notes || null };
+    const { error } = editingMaterialId
+      ? await supabase.from("site_materials").update(payload).eq("id", editingMaterialId).eq("site_id", id)
+      : await supabase.from("site_materials").insert(payload);
+    setSavingCost(false);
+    if (error) { toast.error("Errore nel salvataggio: " + error.message); return; }
+    toast.success(editingMaterialId ? "Materiale aggiornato" : "Materiale aggiunto");
     setAddMaterialOpen(false);
-    setMaterialForm({ material_name: "", quantity: "", unit: "pz", unit_cost: "", notes: "" });
-    queryClient.invalidateQueries({ queryKey: ["site-materials", id] });
+    queryClient.invalidateQueries();
   };
 
   const handleDeleteMaterial = async (matId: string) => {
-    await supabase.from("site_materials" as any).delete().eq("id", matId);
-    queryClient.invalidateQueries({ queryKey: ["site-materials", id] });
+    const { error } = await supabase.from("site_materials").delete().eq("id", matId);
+    if (error) { toast.error(error.message); return; }
+    queryClient.invalidateQueries();
     toast.success("Materiale eliminato");
   };
 
   const handleAddExpense = async () => {
-    if (!expenseForm.description || !expenseForm.amount || !id) {
-      toast.error("Descrizione e importo obbligatori"); return;
+    if (!id || savingCost) return;
+    const amount = Number(expenseForm.amount.replace(',', '.'));
+    if (!expenseForm.description.trim() || !expenseForm.amount || !Number.isFinite(amount) || amount < 0 || !expenseForm.expense_date) {
+      toast.error("Inserisci descrizione, importo valido e data"); return;
     }
-    const { error } = await supabase.from("site_expenses" as any).insert({
-      site_id: id, expense_type: expenseForm.expense_type, description: expenseForm.description,
-      amount: parseFloat(expenseForm.amount), expense_date: expenseForm.expense_date,
-      notes: expenseForm.notes || null,
-    });
-    if (error) { toast.error("Errore nel salvataggio"); return; }
-    toast.success("Spesa aggiunta");
+    setSavingCost(true);
+    const payload = { site_id: id, expense_type: expenseForm.expense_type, description: expenseForm.description.trim(), amount, expense_date: expenseForm.expense_date, notes: expenseForm.notes || null };
+    const { error } = editingExpenseId
+      ? await supabase.from("site_expenses").update(payload).eq("id", editingExpenseId).eq("site_id", id)
+      : await supabase.from("site_expenses").insert(payload);
+    setSavingCost(false);
+    if (error) { toast.error("Errore nel salvataggio: " + error.message); return; }
+    toast.success(editingExpenseId ? "Spesa aggiornata" : "Spesa aggiunta");
     setAddExpenseOpen(false);
-    setExpenseForm({ expense_type: "Materiali", description: "", amount: "", expense_date: new Date().toISOString().split("T")[0], notes: "" });
-    queryClient.invalidateQueries({ queryKey: ["site-expenses", id] });
+    queryClient.invalidateQueries();
   };
 
   const handleDeleteExpense = async (expId: string) => {
-    await supabase.from("site_expenses" as any).delete().eq("id", expId);
-    queryClient.invalidateQueries({ queryKey: ["site-expenses", id] });
+    const { error } = await supabase.from("site_expenses").delete().eq("id", expId);
+    if (error) { toast.error(error.message); return; }
+    queryClient.invalidateQueries();
     toast.success("Spesa eliminata");
   };
 
@@ -350,7 +372,7 @@ const AdminCantiereDetail = () => {
 
   // Stats
   const totalHours = sumWorkedHours(unifiedWorkLogs);
-  const totalMaterialCost = materials?.reduce((sum, m) => sum + (m.total_cost || 0), 0) || 0;
+  const totalMaterialCost = sumSiteMaterials(materials || []);
   const totalExpenses = expenses?.reduce((sum, e) => sum + (e.amount || 0), 0) || 0;
   const unpaidExpenses = expenses?.filter(e => !e.is_paid).reduce((sum, e) => sum + (e.amount || 0), 0) || 0;
 
@@ -374,6 +396,116 @@ const AdminCantiereDetail = () => {
   const marginePerc = totalIncassi > 0 ? (margine / totalIncassi) * 100 : 0;
 
   if (!site) return <div className="p-8 text-center text-muted-foreground">Caricamento...</div>;
+
+  const renderExpensePanel = (materialOnly = false) => {
+    const panelExpenses = (expenses || []).filter(e => !materialOnly || isMaterialExpense(e.expense_type));
+    return (
+          <Card className="bg-white">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-lg">{materialOnly ? "Spese materiali" : "Spese registrate"}</CardTitle>
+                  <div className="flex gap-4 mt-1">
+                    <p className="text-sm text-muted-foreground">Totale registrato: €{panelExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0).toLocaleString("it-IT")}</p>
+
+                  </div>
+                </div>
+                <Button size="sm" onClick={() => openExpenseForm(undefined, materialOnly ? "Materiali" : "Altro")}><Plus className="w-4 h-4 mr-2" /> Aggiungi</Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {panelExpenses.length > 0 ? (
+                <div className="space-y-2">
+                  {panelExpenses.map((e: any) => (
+                    <div key={e.id} className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border">
+                      <div className="flex items-center gap-3">
+                        <button onClick={() => handleToggleExpensePaid(e.id, e.is_paid)}>
+                          {e.is_paid ? (
+                            <CheckCircle2 className="w-5 h-5 text-green-500" />
+                          ) : (
+                            <AlertCircle className="w-5 h-5 text-orange-400" />
+                          )}
+                        </button>
+                        <div>
+                          <p className="text-sm font-medium">{e.description}</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="outline" className="text-[10px]">{e.expense_type}</Badge>
+                            <Badge variant="secondary" className="text-[10px]">{isAutoCoveredExpense(e.expense_type) ? "Già nella tariffa giornaliera" : isPlannedExpense(e.notes) ? "Prevista · esclusa dal consuntivo" : isMaterialExpense(e.expense_type) ? "Nel totale materiali" : "Nel totale altre spese"}</Badge>
+                            <span className="text-xs text-muted-foreground">{e.expense_date ? format(new Date(e.expense_date), "dd/MM/yy") : ""}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm font-bold">€{(e.amount || 0).toLocaleString("it-IT")}</span>
+                        <Button size="icon" variant="ghost" aria-label={`Modifica spesa ${e.description}`} title="Modifica spesa" onClick={() => openExpenseForm(e)}><Pencil className="w-3.5 h-3.5" /></Button>
+                        <Button size="icon" variant="ghost" onClick={() => handleDeleteExpense(e.id)}>
+                          <Trash2 className="w-3.5 h-3.5 text-destructive" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="py-8 text-center text-sm text-muted-foreground">
+                  Nessuna spesa registrata
+                </div>
+              )}
+            </CardContent>
+          </Card>
+    );
+  };
+  const materialPanel = (
+          <Card className="bg-white">
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-lg">Materiali</CardTitle>
+                  {totalMaterialCost > 0 && <p className="text-sm text-muted-foreground mt-1">Costo totale: €{totalMaterialCost.toLocaleString("it-IT")}</p>}
+                </div>
+                <Button size="sm" onClick={() => openMaterialForm()}><Plus className="w-4 h-4 mr-2" /> Aggiungi</Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {materials && materials.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b text-left">
+                        <th className="pb-2 text-xs font-medium text-muted-foreground">Materiale</th>
+                        <th className="pb-2 text-xs font-medium text-muted-foreground">Quantità</th>
+                        <th className="pb-2 text-xs font-medium text-muted-foreground">Costo unit.</th>
+                        <th className="pb-2 text-xs font-medium text-muted-foreground">Totale</th>
+                        <th className="pb-2 text-xs font-medium text-muted-foreground">Data</th>
+                        <th className="pb-2"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {materials.map((m: any) => (
+                        <tr key={m.id} className="border-b last:border-0">
+                          <td className="py-2 text-sm font-medium">{m.material_name}</td>
+                          <td className="py-2 text-sm">{m.quantity} {m.unit}</td>
+                          <td className="py-2 text-sm">€{(m.unit_cost || 0).toFixed(2)}</td>
+                          <td className="py-2 text-sm font-medium">€{(m.total_cost || 0).toFixed(2)}</td>
+                          <td className="py-2 text-xs text-muted-foreground">{m.usage_date ? format(new Date(m.usage_date), "dd/MM/yy") : "—"}</td>
+                          <td className="py-2 text-right">
+                            <Button size="icon" variant="ghost" aria-label={`Modifica materiale ${m.material_name}`} title="Modifica materiale" onClick={() => openMaterialForm(m)}><Pencil className="w-3.5 h-3.5" /></Button>
+                            <Button size="icon" variant="ghost" onClick={() => handleDeleteMaterial(m.id)}>
+                              <Trash2 className="w-3.5 h-3.5 text-destructive" />
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="py-8 text-center text-sm text-muted-foreground">
+                  Nessun materiale registrato
+                </div>
+              )}
+            </CardContent>
+          </Card>
+  );
 
   return (
     <div className="space-y-6">
@@ -485,7 +617,7 @@ const AdminCantiereDetail = () => {
         </div>
       )}
 
-      <SiteEconomics siteId={id!} budget={(site as any)?.budget_amount} />
+      <SiteEconomics siteId={site.id} budget={(site as any)?.budget_amount} materialsDetails={<div className="space-y-4">{materialPanel}{renderExpensePanel(true)}</div>} expensesDetails={renderExpensePanel()} />
 
       {/* Tabs */}
       <Tabs defaultValue="config" className="space-y-4">
@@ -552,109 +684,12 @@ const AdminCantiereDetail = () => {
 
         {/* MATERIALS TAB */}
         <TabsContent value="materials">
-          <Card className="bg-white">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-lg">Materiali</CardTitle>
-                  {totalMaterialCost > 0 && <p className="text-sm text-muted-foreground mt-1">Costo totale: €{totalMaterialCost.toLocaleString("it-IT")}</p>}
-                </div>
-                <Button size="sm" onClick={() => setAddMaterialOpen(true)}><Plus className="w-4 h-4 mr-2" /> Aggiungi</Button>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {materials && materials.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b text-left">
-                        <th className="pb-2 text-xs font-medium text-muted-foreground">Materiale</th>
-                        <th className="pb-2 text-xs font-medium text-muted-foreground">Quantità</th>
-                        <th className="pb-2 text-xs font-medium text-muted-foreground">Costo unit.</th>
-                        <th className="pb-2 text-xs font-medium text-muted-foreground">Totale</th>
-                        <th className="pb-2 text-xs font-medium text-muted-foreground">Data</th>
-                        <th className="pb-2"></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {materials.map((m: any) => (
-                        <tr key={m.id} className="border-b last:border-0">
-                          <td className="py-2 text-sm font-medium">{m.material_name}</td>
-                          <td className="py-2 text-sm">{m.quantity} {m.unit}</td>
-                          <td className="py-2 text-sm">€{(m.unit_cost || 0).toFixed(2)}</td>
-                          <td className="py-2 text-sm font-medium">€{(m.total_cost || 0).toFixed(2)}</td>
-                          <td className="py-2 text-xs text-muted-foreground">{m.usage_date ? format(new Date(m.usage_date), "dd/MM/yy") : "—"}</td>
-                          <td className="py-2 text-right">
-                            <Button size="icon" variant="ghost" onClick={() => handleDeleteMaterial(m.id)}>
-                              <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                            </Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <div className="py-8 text-center text-sm text-muted-foreground">
-                  Nessun materiale registrato
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          {materialPanel}
         </TabsContent>
 
         {/* EXPENSES TAB */}
         <TabsContent value="expenses">
-          <Card className="bg-white">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-lg">Spese</CardTitle>
-                  <div className="flex gap-4 mt-1">
-                    <p className="text-sm text-muted-foreground">Totale: €{totalExpenses.toLocaleString("it-IT")}</p>
-                    {unpaidExpenses > 0 && <p className="text-sm text-orange-600">Da pagare: €{unpaidExpenses.toLocaleString("it-IT")}</p>}
-                  </div>
-                </div>
-                <Button size="sm" onClick={() => setAddExpenseOpen(true)}><Plus className="w-4 h-4 mr-2" /> Aggiungi</Button>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {expenses && expenses.length > 0 ? (
-                <div className="space-y-2">
-                  {expenses.map((e: any) => (
-                    <div key={e.id} className="flex items-center justify-between p-3 rounded-xl border">
-                      <div className="flex items-center gap-3">
-                        <button onClick={() => handleToggleExpensePaid(e.id, e.is_paid)}>
-                          {e.is_paid ? (
-                            <CheckCircle2 className="w-5 h-5 text-green-500" />
-                          ) : (
-                            <AlertCircle className="w-5 h-5 text-orange-400" />
-                          )}
-                        </button>
-                        <div>
-                          <p className="text-sm font-medium">{e.description}</p>
-                          <div className="flex items-center gap-2">
-                            <Badge variant="outline" className="text-[10px]">{e.expense_type}</Badge>
-                            <span className="text-xs text-muted-foreground">{e.expense_date ? format(new Date(e.expense_date), "dd/MM/yy") : ""}</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-bold">€{(e.amount || 0).toLocaleString("it-IT")}</span>
-                        <Button size="icon" variant="ghost" onClick={() => handleDeleteExpense(e.id)}>
-                          <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="py-8 text-center text-sm text-muted-foreground">
-                  Nessuna spesa registrata
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          {renderExpensePanel()}
         </TabsContent>
 
         {/* WORK LOGS TAB */}
@@ -864,7 +899,7 @@ const AdminCantiereDetail = () => {
       <Dialog open={addMaterialOpen} onOpenChange={setAddMaterialOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Aggiungi materiale</DialogTitle>
+            <DialogTitle>{editingMaterialId ? "Modifica materiale" : "Aggiungi materiale"}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -896,7 +931,7 @@ const AdminCantiereDetail = () => {
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setAddMaterialOpen(false)}>Annulla</Button>
-              <Button onClick={handleAddMaterial}>Salva</Button>
+              <Button onClick={handleAddMaterial} disabled={savingCost}>{savingCost ? "Salvataggio…" : "Salva"}</Button>
             </div>
           </div>
         </DialogContent>
@@ -906,7 +941,7 @@ const AdminCantiereDetail = () => {
       <Dialog open={addExpenseOpen} onOpenChange={setAddExpenseOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Aggiungi spesa</DialogTitle>
+            <DialogTitle>{editingExpenseId ? "Modifica spesa" : "Aggiungi spesa"}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -914,7 +949,7 @@ const AdminCantiereDetail = () => {
               <Select value={expenseForm.expense_type} onValueChange={v => setExpenseForm({ ...expenseForm, expense_type: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {EXPENSE_TYPES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                  {Array.from(new Set([expenseForm.expense_type, ...EXPENSE_TYPES])).map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
@@ -938,7 +973,7 @@ const AdminCantiereDetail = () => {
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setAddExpenseOpen(false)}>Annulla</Button>
-              <Button onClick={handleAddExpense}>Salva</Button>
+              <Button onClick={handleAddExpense} disabled={savingCost}>{savingCost ? "Salvataggio…" : "Salva"}</Button>
             </div>
           </div>
         </DialogContent>
