@@ -253,6 +253,13 @@
       "when": 1796654953943,
       "tag": "0035_sync_crew_assignments_to_site_workers",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796655205584,
+      "tag": "0036_site_workers_default_dates_from_site",
+      "breakpoints": true
     }
   ]
 }
