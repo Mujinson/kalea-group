@@ -246,6 +246,13 @@
       "when": 1796653183002,
       "tag": "0034_assistant_actions_reminders_phases",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796654953943,
+      "tag": "0035_sync_crew_assignments_to_site_workers",
+      "breakpoints": true
     }
   ]
 }

@@ -18,3 +18,5 @@
 - Site VAT breakdowns are calculated in siteEconomics from quote VAT and per-site materials_vat_rate; stored material amounts stay unchanged, and overnight indicators remain informational. Why: net results must remove declared material VAT without guessing tax treatment for other sites.
 
 - CRM assistant writes (move site, price, expense) go through proposals in assistant_pending_actions confirmed from the chat (supabase/functions/crm-assistant/actions.ts, undo via before_values); scheduling math in supabase/functions/_shared/schedule.ts (tested), cronoprogramma phases/conflicts in src/lib/schedule.ts (tested), start reminders via site-start-reminders cron. Why: the assistant never changes data without an explicit click, and every surface uses the same working-day rules.
+
+- Crew assignments are mirrored into site_workers by DB triggers (sync_crew_assignment_workers, sync_crew_member_sites; rows tagged source_crew_assignment_id, manual rows never touched or duplicated). Why: worker app, timbrature and digests read only site_workers, so assigning a crew must be enough.

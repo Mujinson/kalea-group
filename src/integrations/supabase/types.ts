@@ -4949,6 +4949,7 @@ export type Database = {
           is_active: boolean | null
           notes: string | null
           site_id: string
+          source_crew_assignment_id: string | null
           start_date: string | null
           updated_at: string
           worker_id: string | null
@@ -4963,6 +4964,7 @@ export type Database = {
           is_active?: boolean | null
           notes?: string | null
           site_id: string
+          source_crew_assignment_id?: string | null
           start_date?: string | null
           updated_at?: string
           worker_id?: string | null
@@ -4976,6 +4978,7 @@ export type Database = {
           is_active?: boolean | null
           notes?: string | null
           site_id?: string
+          source_crew_assignment_id?: string | null
           start_date?: string | null
           updated_at?: string
           worker_id?: string | null
@@ -4988,6 +4991,13 @@ export type Database = {
             columns: ["site_id"]
             isOneToOne: false
             referencedRelation: "construction_sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_workers_source_crew_assignment_id_fkey"
+            columns: ["source_crew_assignment_id"]
+            isOneToOne: false
+            referencedRelation: "crew_assignments"
             referencedColumns: ["id"]
           },
           {
@@ -6005,6 +6015,16 @@ export type Database = {
       }
     }
     Functions: {
+      add_crew_worker_to_site: {
+        Args: {
+          _ca: Omit<
+            Database["public"]["Tables"]["crew_assignments"]["Row"],
+            Database["public"]["Tables"]["crew_assignments"]["ComputedFields"]
+          >
+          _worker_id: string
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
