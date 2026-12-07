@@ -122,9 +122,8 @@ const Home = () => {
       <ChiSiamoManifesto language={language} nextSectionId="chi-siamo-next" />
 
       {/* La casa sul Garda — percorso narrativo in 7 fasi */}
+      <div id="chi-siamo-next" />
       <VillaJourney />
-
-      <div id="chi-siamo-next" className="scroll-mt-20" />
 
       {/* Description (Surface Systems + Indoor/Outdoor cards) */}
       <HomeDescription />
