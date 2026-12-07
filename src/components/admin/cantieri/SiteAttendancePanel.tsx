@@ -118,7 +118,7 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
                   {d.status === 'ammessa' && <Badge className="text-[10px] py-0 bg-green-600 text-white hover:bg-green-600">Ammessa</Badge>}
                   {d.status === 'esclusa' && <Badge variant="destructive" className="text-[10px] py-0">Esclusa</Badge>}
                   {d.status === 'fuori_raggio' && <Badge variant="outline" className="text-[10px] py-0">Fuori 3 km</Badge>}
-                  {d.included && d.stayedOvernight && (
+                  {d.included && d.stayedOvernight && d.overnightCost > 0 && (
                     <Badge variant="secondary" className="text-[10px] py-0 bg-indigo-100 text-indigo-800 hover:bg-indigo-100">
                       Notte fuori +{fmtEur(d.overnightCost)}
                     </Badge>

@@ -209,7 +209,7 @@ describe('siteEconomics', () => {
       materials: [{ total_cost: 7406.2 }],
       expenses: [
         { amount: 203.8, expense_type: 'materiali', notes: 'Differenza fornitore' },
-        { amount: 100, expense_type: 'vitto', notes: 'Pranzi' },
+        { amount: 100, expense_type: 'altro', notes: 'Pranzi' },
         { amount: 300, expense_type: 'materiali', notes: 'PREVISTO materiale extra' },
       ],
       timeEntries: [],
@@ -256,7 +256,7 @@ describe('siteEconomics', () => {
       expenses: [
         { amount: 203.8, expense_type: 'materiali', notes: 'Integrazione' },
         { amount: 890, expense_type: 'altro', notes: 'Trasferta sostenuta' },
-        { amount: 1500, expense_type: 'vitto', notes: 'PREVISTO albergo settimana prossima' },
+        { amount: 1500, expense_type: 'altro', notes: 'PREVISTO albergo settimana prossima' },
       ],
       timeEntries: [],
       workers: [],
@@ -280,8 +280,8 @@ describe('siteEconomics', () => {
       revenue: 3000,
       materials: [{ total_cost: 2800 }],
       expenses: [
-        { amount: 400, expense_type: 'vitto', notes: 'Vitto squadra' },
-        { amount: 500, expense_type: 'vitto', notes: 'PREVISTO completamento' },
+        { amount: 400, expense_type: 'altro', notes: 'Vitto squadra' },
+        { amount: 500, expense_type: 'altro', notes: 'PREVISTO completamento' },
       ],
       timeEntries: [...d8a, ...d8b],
       workers: [WORKER],
@@ -316,12 +316,12 @@ describe('siteEconomics', () => {
     assert.equal(res.tripsCount, 1);
     assert.equal(res.overnightNightsCount, 0);
     assert.equal(res.overnightCost, 0);
-    assert.equal(res.fuelCost, 35);
-    assert.equal(res.tollsCost, 24);
-    assert.equal(res.travelCost, 59);
+    assert.equal(res.fuelCost, 0);
+    assert.equal(res.tollsCost, 0);
+    assert.equal(res.travelCost, 0);
     assert.equal(res.routeSource, 'percorso_reale');
-    assert.equal(res.totalCost, 319); // 260 manodopera + 59 viaggio
-    assert.equal(res.margin, 681);
+    assert.equal(res.totalCost, 260); // tariffa tutto compreso
+    assert.equal(res.margin, 740);
   });
 
   test('piano caso 2: trasferta di 3 giorni con 2 notti (1 solo viaggio A/R + 200 € albergo/cena)', () => {
@@ -348,12 +348,12 @@ describe('siteEconomics', () => {
     assert.equal(res.laborCost, 1050);
     assert.equal(res.tripsCount, 1);
     assert.equal(res.overnightNightsCount, 2);
-    assert.equal(res.overnightCost, 200);
-    assert.equal(res.fuelCost, 70);
-    assert.equal(res.tollsCost, 50);
-    assert.equal(res.travelCost, 120);
-    assert.equal(res.totalCost, 1370); // 1050 + 120 + 200
-    assert.equal(res.margin, 1130);
+    assert.equal(res.overnightCost, 0);
+    assert.equal(res.fuelCost, 0);
+    assert.equal(res.tollsCost, 0);
+    assert.equal(res.travelCost, 0);
+    assert.equal(res.totalCost, 1050); // tariffa tutto compreso
+    assert.equal(res.margin, 1450);
     assert.equal(res.outcome, 'utile');
   });
 
@@ -400,8 +400,8 @@ describe('siteEconomics', () => {
     assert.equal(res.overnightNightsCount, 0);
     assert.equal(res.overnightCost, 0);
     assert.equal(res.tripsCount, 2);
-    assert.equal(res.fuelCost, 70); // 2 × (200 × 0.1 × 1.75)
-    assert.equal(res.tollsCost, 40); // 2 × 20
+    assert.equal(res.fuelCost, 0);
+    assert.equal(res.tollsCost, 0);
   });
 
   test('computeAllSitesEconomics calcola in batch con le stesse regole', () => {
@@ -420,7 +420,7 @@ describe('siteEconomics', () => {
       ],
       expenses: [
         { site_id: 's2', amount: 200, expense_type: 'materiali', notes: 'Colla' },
-        { site_id: 's2', amount: 300, expense_type: 'vitto', notes: 'PREVISTO hotel' },
+        { site_id: 's2', amount: 300, expense_type: 'altro', notes: 'PREVISTO hotel' },
       ],
       timeEntries: [],
       workers: [WORKER],
@@ -441,9 +441,10 @@ describe('spese già coperte dal calcolo automatico', () => {
       { amount: 350, expense_type: 'manodopera', notes: null },
       { amount: 50, expense_type: 'trasporto', notes: 'PREVISTO' },
       { amount: 15, expense_type: 'vitto', notes: null },
+      { amount: 40, expense_type: 'altro', notes: null },
     ] as any);
-    assert.equal(r.sustained, 15);
+    assert.equal(r.sustained, 40);
     assert.equal(r.planned, 0);
-    assert.equal(r.covered, 470);
+    assert.equal(r.covered, 485);
   });
 });

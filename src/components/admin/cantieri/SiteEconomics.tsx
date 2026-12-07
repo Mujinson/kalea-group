@@ -238,7 +238,7 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div><p className="text-[11px] uppercase text-white/60">Prezzo netto</p><p className="text-2xl font-bold">{fmtEur(netRevenue)}</p><p className="text-[11px] text-white/50">{fmtEur(revenue)} IVA incl.</p></div>
           <div><p className="text-[11px] uppercase text-white/60">Materiali</p><p className="text-2xl font-bold">{fmtEur(eco.materialsCost ?? 0)}</p></div>
-          <div><p className="text-[11px] uppercase text-white/60">Manodopera, viaggi e spese</p><p className="text-2xl font-bold">{fmtEur(totalCost - (eco.materialsCost ?? 0))}</p><p className="text-[11px] text-white/50">manodopera {fmtEur(eco.laborCost ?? 0)} · viaggio/notti {fmtEur(travelAndNights)} · spese {fmtEur(eco.sustainedExpenses ?? 0)}</p></div>
+          <div><p className="text-[11px] uppercase text-white/60">Giornate operai e altre spese</p><p className="text-2xl font-bold">{fmtEur(totalCost - (eco.materialsCost ?? 0))}</p><p className="text-[11px] text-white/50">giornate {fmtEur(eco.laborCost ?? 0)} · altre spese {fmtEur(eco.sustainedExpenses ?? 0)}</p></div>
           <div className="rounded-xl bg-white/10 p-3"><p className="text-[11px] uppercase text-white/60">Utile netto</p><p className={`text-2xl font-bold ${netProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{fmtEur(netProfit)}</p><p className="text-[11px] text-white/50">{netProfitPct.toFixed(1)}% del netto</p></div>
         </div>
       </div>
@@ -300,7 +300,7 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
             <p className="text-lg font-bold text-orange-600">{fmtEur(eco?.materialsCost ?? 0)}</p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Manodopera ({activeDailyRate} €/g)</p>
+            <p className="text-xs text-muted-foreground">Giornate operai ({activeDailyRate} €/g tutto compreso)</p>
             <p className="text-lg font-bold text-orange-600">{fmtEur(eco?.laborCost ?? 0)}</p>
             <p className="text-[11px] text-muted-foreground">
               {eco?.laborDaysCount ?? 0} gg · {eco?.regularHours ?? 0}h
@@ -308,17 +308,9 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
             </p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Viaggio &amp; Notti</p>
-            <p className="text-lg font-bold text-orange-600">{fmtEur(travelAndNights)}</p>
-            <p className="text-[11px] text-muted-foreground">
-              {eco?.tripsCount ?? 0} A/R ({fmtEur(eco?.fuelCost ?? 0)} benz. · {fmtEur(eco?.tollsCost ?? 0)} ped.)
-              {(eco?.overnightNightsCount ?? 0) > 0 ? ` · ${eco?.overnightNightsCount} notti (${fmtEur(eco?.overnightCost ?? 0)})` : ''}
-            </p>
-          </div>
-          <div>
             <p className="text-xs text-muted-foreground">Spese sostenute</p>
             <p className="text-lg font-bold text-orange-600">{fmtEur(eco?.sustainedExpenses ?? 0)}</p>
-            <p className="text-[11px] text-muted-foreground">{eco?.sustainedExpensesCount ?? 0} voci{(eco?.coveredExpensesCount ?? 0) > 0 ? ` · ${fmtEur(eco?.coveredExpenses ?? 0)} di manodopera/viaggio/albergo non ricontati` : ''}</p>
+            <p className="text-[11px] text-muted-foreground">{eco?.sustainedExpensesCount ?? 0} voci{(eco?.coveredExpensesCount ?? 0) > 0 ? ` · ${fmtEur(eco?.coveredExpenses ?? 0)} di vitto/viaggio/albergo/manodopera già nella tariffa` : ''}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">Spese previste</p>

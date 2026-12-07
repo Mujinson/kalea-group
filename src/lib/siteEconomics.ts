@@ -175,7 +175,7 @@ export function isMaterialExpense(expenseType?: string | null): boolean {
  * from clock-ins and the route, so expenses of these types are not counted
  * again (they would double the same cost).
  */
-const AUTO_COVERED_TYPES = new Set(['manodopera', 'trasporto', 'alloggio']);
+const AUTO_COVERED_TYPES = new Set(['manodopera', 'trasporto', 'alloggio', 'vitto']);
 export function isAutoCoveredExpense(expenseType?: string | null): boolean {
   return AUTO_COVERED_TYPES.has(String(expenseType ?? '').trim().toLowerCase());
 }
@@ -474,6 +474,11 @@ export function computeSiteEconomics(input: ComputeSiteEconomicsInput) {
       travelCost = r2(fuelCost + tollsCost);
     }
   }
+
+  // The 260/350 €/day rates are all-inclusive (fuel, tolls, food, hotel):
+  // travel and overnight stays are never added on top.
+  fuelCost = 0; tollsCost = 0; travelCost = 0; overnightCost = 0;
+  for (const d of includedList) d.overnightCost = 0;
 
   const laborCost = r2(includedList.reduce((s, d) => s + d.cost, 0));
   const regularHours = r2(includedList.reduce((s, d) => s + d.regularHours, 0));
