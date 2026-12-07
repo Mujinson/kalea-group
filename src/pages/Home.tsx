@@ -6,7 +6,6 @@ import ChiSiamoManifesto from "@/components/ChiSiamoManifesto";
 import PartnersMarquee from "@/components/PartnersMarquee";
 import CertifiedInstallersSection from "@/components/CertifiedInstallersSection";
 import VillaJourney from "@/components/home/VillaJourney";
-import MetodoKalea from "@/components/MetodoKalea";
 
 import IndoorOutdoorSection from "@/components/IndoorOutdoorSection";
 import SEOHead from "@/components/SEOHead";
@@ -132,9 +131,6 @@ const Home = () => {
       <CertifiedInstallersSection />
 
       <div id="chi-siamo-next" className="scroll-mt-20" />
-
-      {/* Il Metodo Kalēa — 10 step editorial grid */}
-      <MetodoKalea />
 
       {/* Description (Surface System + Indoor/Outdoor cards) */}
       <HomeDescription />
