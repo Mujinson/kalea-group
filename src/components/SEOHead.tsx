@@ -15,10 +15,10 @@ interface SEOHeadProps {
 const BASE_URL = "https://www.kalea.space";
 const DEFAULT_OG_IMAGE = `${BASE_URL}/og-image.jpg`;
 
-export const BRAND_PAYOFF = "Kalēa – Surface System®";
+export const BRAND_PAYOFF = "Kalēa – Surface Systems®";
 
 export const withBrandPayoff = (title: string) => {
-  if (/Surface System/i.test(title)) return title;
+  if (/Surface Systems/i.test(title)) return title;
   const replaced = title.replace(/Kal[eē]a®?(\s*)$/u, `${BRAND_PAYOFF}$1`);
   if (replaced !== title) return replaced;
   return `${title} | ${BRAND_PAYOFF}`;
@@ -37,7 +37,7 @@ const SEOHead = ({
   const location = useLocation();
   
   useEffect(() => {
-    // Brand payoff: every title carries "Kalēa – Surface System®"
+    // Brand payoff: every title carries "Kalēa – Surface Systems®"
     const brandedTitle = withBrandPayoff(title);
     document.title = brandedTitle;
     

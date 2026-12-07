@@ -76,7 +76,7 @@ const Home = () => {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Organization",
-            name: "Kalēa – Surface System®",
+            name: "Kalēa – Surface Systems®",
             url: "https://www.kalea.space",
             logo: "https://www.kalea.space/favicon-k.png",
             description: "Servizio chiavi in mano di fornitura e posa di pavimentazioni e rivestimenti di design. Progettato e realizzato in Italia.",
@@ -126,7 +126,7 @@ const Home = () => {
 
       <div id="chi-siamo-next" className="scroll-mt-20" />
 
-      {/* Description (Surface System + Indoor/Outdoor cards) */}
+      {/* Description (Surface Systems + Indoor/Outdoor cards) */}
       <HomeDescription />
 
       {/* Indoor/Outdoor Section */}
@@ -372,7 +372,7 @@ const Home = () => {
 
               <div className="space-y-3 pt-4">
                 <p className="text-sm md:text-base lg:text-lg tracking-[0.3em] text-white font-medium uppercase">
-                  KALĒA® — SURFACE SYSTEM®
+                  KALĒA® — SURFACE SYSTEMS®
                 </p>
                 <div className="h-px w-12 mx-auto bg-white/40" />
                 <p className="text-sm md:text-base text-white/85 font-light italic">

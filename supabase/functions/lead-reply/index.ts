@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
     const senderName =
       fromAccount === "gabriel@kalea.space"
         ? "Gabriel Vladu – Kalēa Group"
-        : "Kalēa – Surface System®";
+        : "Kalēa – Surface Systems®";
 
     const transporter = nodemailer.createTransport({
       host: "smtp.hostinger.com",

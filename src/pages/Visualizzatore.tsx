@@ -281,7 +281,7 @@ export default function Visualizzatore() {
   return (
     <div className="bg-background min-h-screen pt-28 pb-16">
       <SEOHead
-        title="Visualizzatore pavimenti | Kalēa – Surface System®"
+        title="Visualizzatore pavimenti | Kalēa – Surface Systems®"
         description="Carica una foto della tua stanza e prova i pavimenti Kalēa direttamente sul tuo pavimento. La foto resta sul tuo dispositivo."
       />
       <div className="container mx-auto px-4 max-w-7xl">

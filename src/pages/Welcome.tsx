@@ -124,7 +124,7 @@ const Welcome = () => {
           transition={{ duration: 0.6, delay: 0.8 }}
           className="mt-12 text-white/60 text-sm"
         >
-          © {new Date().getFullYear()} Kalēa® Surface System®
+          © {new Date().getFullYear()} Kalēa® Surface Systems®
         </motion.p>
       </div>
     </div>

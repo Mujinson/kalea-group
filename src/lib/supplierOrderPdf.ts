@@ -200,7 +200,7 @@ export async function buildSupplierOrderPdf(o: OrderPdfData): Promise<jsPDF> {
     doc.setDrawColor(...LINE); doc.setLineWidth(0.3);
     doc.line(M, 285, W - M, 285);
     doc.setFontSize(7); doc.setTextColor(...MUTED);
-    doc.text("Kalea – Surface System®", M, 290);
+    doc.text("Kalea – Surface Systems®", M, 290);
     doc.text(`Ordine ${o.order_number} - Pagina ${p} di ${pages}`, W - M, 290, { align: "right" });
   }
   return doc;

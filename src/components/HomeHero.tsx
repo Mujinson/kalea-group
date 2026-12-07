@@ -19,7 +19,7 @@ const HomeHero = () => {
         <div className="absolute inset-0">
           <img 
             src={heroImage} 
-            alt="Kalēa® Surface System®" 
+            alt="Kalēa® Surface Systems®" 
             width={1920}
             height={1080}
             fetchPriority="high"
@@ -33,13 +33,13 @@ const HomeHero = () => {
         <div className="relative z-10 h-full flex flex-col items-center justify-center">
           {/* H1 for SEO - visually hidden but accessible */}
           <h1 className="sr-only">
-            Kalēa® — Surface System® | Fornitura e posa pavimenti a Desenzano del Garda, Lago di Garda e Brescia
+            Kalēa® — Surface Systems® | Fornitura e posa pavimenti a Desenzano del Garda, Lago di Garda e Brescia
           </h1>
           
           {/* Centered Logo */}
           <motion.img
             src={logoImage}
-            alt="Kalēa® Surface System®"
+            alt="Kalēa® Surface Systems®"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1, ease: "easeOut" }}

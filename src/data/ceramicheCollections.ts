@@ -1,6 +1,6 @@
 // Data file for ceramiche collection detail pages
 // Naming policy: never mention the original manufacturer.
-// All collections are presented as Kalēa® Surface System® exclusive selections.
+// All collections are presented as Kalēa® Surface Systems® exclusive selections.
 
 import type { ColorItem } from "@/components/ColorCircleGallery";
 

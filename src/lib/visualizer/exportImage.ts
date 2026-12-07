@@ -16,6 +16,6 @@ export async function exportRender(glCanvas: HTMLCanvasElement, productName: str
   ctx.fillStyle = "#333333";
   ctx.font = `600 ${Math.round(bar * 0.32)}px system-ui, sans-serif`;
   ctx.textBaseline = "middle";
-  ctx.fillText(`${productName} · Kalēa – Surface System®`, bar * 0.3, h + bar / 2);
+  ctx.fillText(`${productName} · Kalēa – Surface Systems®`, bar * 0.3, h + bar / 2);
   return await new Promise<Blob>((res) => c.toBlob((b) => res(b!), "image/png"));
 }

@@ -194,7 +194,7 @@ const Indoor = () => {
               Le Nostre Superfici
             </h2>
             <p className="text-base md:text-lg text-foreground/70 font-light">
-              KALĒA® — SURFACE SYSTEM® offre sei mondi di eccellenza per interni ed esterni.
+              KALĒA® — SURFACE SYSTEMS® offre sei mondi di eccellenza per interni ed esterni.
             </p>
           </motion.div>
 

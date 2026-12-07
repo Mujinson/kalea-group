@@ -53,10 +53,10 @@ const PosatoriCertificati = () => {
   const { language, t } = useTranslation();
 
   const titles = {
-    it: "Posatori certificati Ravaioli Academy — Kalēa® Surface System®",
-    en: "Ravaioli Academy certified installers — Kalēa® Surface System®",
-    de: "Zertifizierte Verleger der Ravaioli Academy — Kalēa® Surface System®",
-    fr: "Poseurs certifiés Ravaioli Academy — Kalēa® Surface System®",
+    it: "Posatori certificati Ravaioli Academy — Kalēa® Surface Systems®",
+    en: "Ravaioli Academy certified installers — Kalēa® Surface Systems®",
+    de: "Zertifizierte Verleger der Ravaioli Academy — Kalēa® Surface Systems®",
+    fr: "Poseurs certifiés Ravaioli Academy — Kalēa® Surface Systems®",
   } as const;
 
   const descriptions = {

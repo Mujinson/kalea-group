@@ -63,7 +63,7 @@ export const translations: Record<Language, Translations> = {
       sectorParquetText:
         "Interni e grandi superfici: umidità del massetto, giunti di dilatazione e accostamenti.",
       bandQuote: "Una posa perfetta non si vede: si vive.",
-      bandAuthor: "Kalēa® Surface System®",
+      bandAuthor: "Kalēa® Surface Systems®",
       ctaTitle: "Parla con chi posa, non con un commerciale",
       ctaText:
         "Dietro ogni superficie Kalēa® c'è un nostro posatore: raccontaci il tuo spazio e ti diamo la squadra giusta.",
@@ -95,7 +95,7 @@ export const translations: Record<Language, Translations> = {
         subtitle: "Pavimenti, profili e pannelli. Architettura degli interni, progettata in Italia.",
         ctaPrimary: "Scopri il sistema",
         ctaSecondary: "Diventa Partner",
-        surfaceSystem: "SURFACE SYSTEM®",
+        surfaceSystem: "SURFACE SYSTEMS®",
         newStandard: "The New Standard in Surface Systems.",
         tagline: "Italian Surface Design — Designed in Italy.",
         systemDescription: "KALĒA® è un sistema integrato di superfici architettoniche, progettato per offrire soluzioni complete e coordinate a professionisti del design e dell'architettura.",
@@ -141,7 +141,7 @@ export const translations: Record<Language, Translations> = {
       },
     },
     home: {
-      linesTitle: "KALĒA® — SURFACE SYSTEM®",
+      linesTitle: "KALĒA® — SURFACE SYSTEMS®",
       linesSubtitle: "Quattro linee integrate per la continuità visiva degli spazi",
       certification: {
         eyebrow: "Posatori certificati",
@@ -1042,7 +1042,7 @@ export const translations: Record<Language, Translations> = {
     },
     welcome: {
       title: "Benvenuto in Kalēa®",
-      subtitle: "Surface System® — Superfici contemporanee per interni ed esterni",
+      subtitle: "Surface Systems® — Superfici contemporanee per interni ed esterni",
       go: "Vai",
       cards: {
         discover: { title: "Scopri Kalēa®", description: "Esplora il nostro sistema integrato per superfici contemporanee" },
@@ -1054,10 +1054,10 @@ export const translations: Record<Language, Translations> = {
     ceramicaDetail: {
       backInterni: "Ceramiche da Interni",
       backEsterni: "Ceramiche da Esterni",
-      introEyebrow: "Kalēa® Surface System®",
+      introEyebrow: "Kalēa® Surface Systems®",
       introTitle: "Una collezione, infinite possibilità",
       variantsTitle: "Esplora le varianti",
-      variantsSubtitle: "{count} declinazioni cromatiche selezionate per il Kalēa® Surface System®.",
+      variantsSubtitle: "{count} declinazioni cromatiche selezionate per il Kalēa® Surface Systems®.",
       specsTitle: "Specifiche tecniche",
       specsSubtitle: "Caratteristiche del gres porcellanato {name}.",
       thickness: "Spessori",
@@ -1107,7 +1107,7 @@ export const translations: Record<Language, Translations> = {
       "Esterni commerciali": "Esterni commerciali",
     },
     homeHero: {
-      title: "KALĒA® — SURFACE SYSTEM®",
+      title: "KALĒA® — SURFACE SYSTEMS®",
       subtitle: "Superfici di pregio per interni ed esterni. Soluzioni complete di pavimenti, rivestimenti e accessori.",
       indoorTitle: "Indoor",
       indoorDesc: "Pavimenti di design per interni di alto livello",
@@ -1323,7 +1323,7 @@ export const translations: Record<Language, Translations> = {
       sectorParquetText:
         "Interiors and large surfaces: screed moisture, expansion joints and transitions.",
       bandQuote: "A perfect installation is not seen: it is lived.",
-      bandAuthor: "Kalēa® Surface System®",
+      bandAuthor: "Kalēa® Surface Systems®",
       ctaTitle: "Talk to who lays it, not to a salesperson",
       ctaText:
         "Behind every Kalēa® surface there is one of our installers: tell us your space and we assign the right team.",
@@ -1351,11 +1351,11 @@ export const translations: Record<Language, Translations> = {
     },
     hero: {
       home: {
-        title: "HYPERMATT and BIOMAG FLOOR® Surface System",
+        title: "HYPERMATT and BIOMAG FLOOR® Surface Systems",
         subtitle: "Floors, profiles and panels. Interior architecture, designed in Italy.",
         ctaPrimary: "Discover the system",
         ctaSecondary: "Become Partner",
-        surfaceSystem: "SURFACE SYSTEM®",
+        surfaceSystem: "SURFACE SYSTEMS®",
         newStandard: "The New Standard in Surface Systems.",
         tagline: "Italian Surface Design — Designed in Italy.",
         systemDescription: "KALĒA® is an integrated system of architectural surfaces, designed to offer complete and coordinated solutions to design and architecture professionals.",
@@ -1401,7 +1401,7 @@ export const translations: Record<Language, Translations> = {
       },
     },
     home: {
-      linesTitle: "KALĒA® — SURFACE SYSTEM®",
+      linesTitle: "KALĒA® — SURFACE SYSTEMS®",
       linesSubtitle: "Four integrated lines for visual continuity across spaces",
       certification: {
         eyebrow: "Certified installers",
@@ -2284,7 +2284,7 @@ export const translations: Record<Language, Translations> = {
     },
     welcome: {
       title: "Welcome to Kalēa®",
-      subtitle: "Surface System® — Contemporary surfaces for indoor and outdoor",
+      subtitle: "Surface Systems® — Contemporary surfaces for indoor and outdoor",
       go: "Go",
       cards: {
         discover: { title: "Discover Kalēa®", description: "Explore our integrated system for contemporary surfaces" },
@@ -2296,10 +2296,10 @@ export const translations: Record<Language, Translations> = {
     ceramicaDetail: {
       backInterni: "Indoor Ceramics",
       backEsterni: "Outdoor Ceramics",
-      introEyebrow: "Kalēa® Surface System®",
+      introEyebrow: "Kalēa® Surface Systems®",
       introTitle: "One collection, infinite possibilities",
       variantsTitle: "Explore the variants",
-      variantsSubtitle: "{count} chromatic shades selected for the Kalēa® Surface System®.",
+      variantsSubtitle: "{count} chromatic shades selected for the Kalēa® Surface Systems®.",
       specsTitle: "Technical specifications",
       specsSubtitle: "Characteristics of {name} porcelain stoneware.",
       thickness: "Thicknesses",
@@ -2349,7 +2349,7 @@ export const translations: Record<Language, Translations> = {
       "Esterni commerciali": "Commercial outdoor",
     },
     homeHero: {
-      title: "KALĒA® — SURFACE SYSTEM®",
+      title: "KALĒA® — SURFACE SYSTEMS®",
       subtitle: "Premium surfaces for interiors and exteriors. Complete solutions of flooring, coverings and accessories.",
       indoorTitle: "Indoor",
       indoorDesc: "Designer flooring for high-end interiors",
@@ -2565,7 +2565,7 @@ export const translations: Record<Language, Translations> = {
       sectorParquetText:
         "Innenräume und große Flächen: Estrichfeuchte, Dehnfugen und Übergänge.",
       bandQuote: "Eine perfekte Verlegung sieht man nicht: man lebt sie.",
-      bandAuthor: "Kalēa® Surface System®",
+      bandAuthor: "Kalēa® Surface Systems®",
       ctaTitle: "Sprechen Sie mit dem Verleger, nicht mit dem Vertrieb",
       ctaText:
         "Hinter jeder Kalēa®-Fläche steht einer unserer Verleger: Beschreiben Sie Ihren Raum, wir stellen das richtige Team.",
@@ -2597,7 +2597,7 @@ export const translations: Record<Language, Translations> = {
         subtitle: "Böden, Profile und Paneele. Innenarchitektur, entworfen in Italien.",
         ctaPrimary: "System entdecken",
         ctaSecondary: "Partner werden",
-        surfaceSystem: "SURFACE SYSTEM®",
+        surfaceSystem: "SURFACE SYSTEMS®",
         newStandard: "The New Standard in Surface Systems.",
         tagline: "Italian Surface Design — Designed in Italy.",
         systemDescription: "KALĒA ist ein integriertes System architektonischer MgO-Oberflächen, das vollständige und koordinierte Lösungen für Design- und Architekturprofis bietet.",
@@ -2643,7 +2643,7 @@ export const translations: Record<Language, Translations> = {
       },
     },
     home: {
-      linesTitle: "KALĒA® — SURFACE SYSTEM®",
+      linesTitle: "KALĒA® — SURFACE SYSTEMS®",
       linesSubtitle: "Vier integrierte Linien für visuelle Kontinuität in Räumen",
       certification: {
         eyebrow: "Zertifizierte Verleger",
@@ -3526,7 +3526,7 @@ export const translations: Record<Language, Translations> = {
     },
     welcome: {
       title: "Willkommen bei Kalēa®",
-      subtitle: "Surface System® — Zeitgenössische Oberflächen für Innen und Außen",
+      subtitle: "Surface Systems® — Zeitgenössische Oberflächen für Innen und Außen",
       go: "Los",
       cards: {
         discover: { title: "Kalēa® entdecken", description: "Entdecken Sie unser integriertes System für zeitgenössische Oberflächen" },
@@ -3538,10 +3538,10 @@ export const translations: Record<Language, Translations> = {
     ceramicaDetail: {
       backInterni: "Innenkeramik",
       backEsterni: "Außenkeramik",
-      introEyebrow: "Kalēa® Surface System®",
+      introEyebrow: "Kalēa® Surface Systems®",
       introTitle: "Eine Kollektion, unendliche Möglichkeiten",
       variantsTitle: "Varianten erkunden",
-      variantsSubtitle: "{count} chromatische Nuancen ausgewählt für das Kalēa® Surface System®.",
+      variantsSubtitle: "{count} chromatische Nuancen ausgewählt für das Kalēa® Surface Systems®.",
       specsTitle: "Technische Spezifikationen",
       specsSubtitle: "Eigenschaften des Feinsteinzeugs {name}.",
       thickness: "Stärken",
@@ -3591,7 +3591,7 @@ export const translations: Record<Language, Translations> = {
       "Esterni commerciali": "Gewerbebereich Außen",
     },
     homeHero: {
-      title: "KALĒA® — SURFACE SYSTEM®",
+      title: "KALĒA® — SURFACE SYSTEMS®",
       subtitle: "Hochwertige Oberflächen für Innen- und Außenbereiche. Komplettlösungen für Böden, Verkleidungen und Zubehör.",
       indoorTitle: "Indoor",
       indoorDesc: "Designböden für hochwertige Innenräume",
@@ -3807,7 +3807,7 @@ export const translations: Record<Language, Translations> = {
       sectorParquetText:
         "Intérieurs et grandes surfaces: humidité de la chape, joints de dilatation et assemblages.",
       bandQuote: "Une pose parfaite ne se voit pas: elle se vit.",
-      bandAuthor: "Kalēa® Surface System®",
+      bandAuthor: "Kalēa® Surface Systems®",
       ctaTitle: "Parlez à celui qui pose, pas à un commercial",
       ctaText:
         "Derrière chaque surface Kalēa® il y a un de nos poseurs: décrivez-nous votre espace et nous vous donnons la bonne équipe.",
@@ -3839,7 +3839,7 @@ export const translations: Record<Language, Translations> = {
         subtitle: "Sols, profilés et panneaux. Architecture d'intérieur, conçue en Italie.",
         ctaPrimary: "Découvrir le système",
         ctaSecondary: "Devenir Partenaire",
-        surfaceSystem: "SURFACE SYSTEM®",
+        surfaceSystem: "SURFACE SYSTEMS®",
         newStandard: "The New Standard in Surface Systems.",
         tagline: "Italian Surface Design — Designed in Italy.",
         systemDescription: "KALĒA est un système intégré de surfaces architecturales en MgO, conçu pour offrir des solutions complètes et coordonnées aux professionnels du design et de l'architecture.",
@@ -3885,7 +3885,7 @@ export const translations: Record<Language, Translations> = {
       },
     },
     home: {
-      linesTitle: "KALĒA® — SURFACE SYSTEM®",
+      linesTitle: "KALĒA® — SURFACE SYSTEMS®",
       linesSubtitle: "Quatre lignes intégrées pour la continuité visuelle des espaces",
       certification: {
         eyebrow: "Poseurs certifiés",
@@ -4774,7 +4774,7 @@ export const translations: Record<Language, Translations> = {
     },
     welcome: {
       title: "Bienvenue chez Kalēa®",
-      subtitle: "Surface System® — Surfaces contemporaines pour intérieur et extérieur",
+      subtitle: "Surface Systems® — Surfaces contemporaines pour intérieur et extérieur",
       go: "Aller",
       cards: {
         discover: { title: "Découvrir Kalēa®", description: "Explorez notre système intégré pour surfaces contemporaines" },
@@ -4786,10 +4786,10 @@ export const translations: Record<Language, Translations> = {
     ceramicaDetail: {
       backInterni: "Céramiques d'Intérieur",
       backEsterni: "Céramiques d'Extérieur",
-      introEyebrow: "Kalēa® Surface System®",
+      introEyebrow: "Kalēa® Surface Systems®",
       introTitle: "Une collection, des possibilités infinies",
       variantsTitle: "Explorer les variantes",
-      variantsSubtitle: "{count} déclinaisons chromatiques sélectionnées pour le Kalēa® Surface System®.",
+      variantsSubtitle: "{count} déclinaisons chromatiques sélectionnées pour le Kalēa® Surface Systems®.",
       specsTitle: "Spécifications techniques",
       specsSubtitle: "Caractéristiques du grès cérame {name}.",
       thickness: "Épaisseurs",
@@ -4839,7 +4839,7 @@ export const translations: Record<Language, Translations> = {
       "Esterni commerciali": "Extérieur commercial",
     },
     homeHero: {
-      title: "KALĒA® — SURFACE SYSTEM®",
+      title: "KALĒA® — SURFACE SYSTEMS®",
       subtitle: "Surfaces de prestige pour intérieurs et extérieurs. Solutions complètes de sols, revêtements et accessoires.",
       indoorTitle: "Indoor",
       indoorDesc: "Sols design pour intérieurs haut de gamme",

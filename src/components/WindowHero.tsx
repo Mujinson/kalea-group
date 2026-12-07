@@ -334,7 +334,7 @@ const WindowHero = () => {
               className="text-white text-3xl md:text-4xl lg:text-5xl font-semibold mb-4 tracking-wide"
               style={{ fontFamily: "'new-order', sans-serif" }}
             >
-              Surface System
+              Surface Systems
             </motion.h1>
             
             <motion.p

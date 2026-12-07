@@ -190,7 +190,7 @@ const CeramicheInterni = () => {
             className="max-w-4xl mx-auto text-center"
           >
             <p className="text-xs md:text-sm uppercase tracking-[0.3em] text-primary/60 mb-4 font-medium">
-              Kalēa® Surface System®
+              Kalēa® Surface Systems®
             </p>
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-foreground mb-6">
               Superfici selezionate per l'eccellenza
@@ -199,7 +199,7 @@ const CeramicheInterni = () => {
               Ogni collezione è il risultato di una selezione rigorosa: materie prime di altissima qualità, 
               tecnologie produttive all'avanguardia e un'estetica che dialoga con l'architettura contemporanea. 
               Superfici selezionate da Kalēa® per la loro eccellenza materica e resistenza superiore, 
-              parte integrante del nostro Surface System®.
+              parte integrante del nostro Surface Systems®.
             </p>
           </motion.div>
 

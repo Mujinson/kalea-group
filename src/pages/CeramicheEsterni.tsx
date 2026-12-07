@@ -220,7 +220,7 @@ const CeramicheEsterni = () => {
             className="max-w-4xl mx-auto text-center"
           >
             <p className="text-xs md:text-sm uppercase tracking-[0.3em] text-primary/60 mb-4 font-medium">
-              Kalēa® Surface System®
+              Kalēa® Surface Systems®
             </p>
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-foreground mb-6">
               Resistenza superiore, design senza confini

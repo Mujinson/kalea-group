@@ -110,7 +110,7 @@ const BiocoreFloor = () => {
                 transition={{ duration: 0.7, delay: 0.3 }}
                 className="text-sm md:text-base text-white/70 font-light tracking-[0.12em] mb-4"
               >
-                Parte del KALĒA® — SURFACE SYSTEM®
+                Parte del KALĒA® — SURFACE SYSTEMS®
               </motion.p>
               <motion.p
                 initial={{ opacity: 0, y: 16 }}
@@ -333,7 +333,7 @@ const BiocoreFloor = () => {
               className="text-center space-y-6"
             >
               <p className="text-lg md:text-xl text-white/90 max-w-3xl mx-auto leading-relaxed font-light" style={{ textShadow: '0px 4px 16px rgba(0,0,0,0.55)' }}>
-                Parte integrante del KALĒA® — SURFACE SYSTEM®, la Collezione SPC Hypermatt si integra perfettamente con Biomag Floor®, con i parquet pregiati e con le soluzioni outdoor, creando continuità tra interni ed esterni.
+                Parte integrante del KALĒA® — SURFACE SYSTEMS®, la Collezione SPC Hypermatt si integra perfettamente con Biomag Floor®, con i parquet pregiati e con le soluzioni outdoor, creando continuità tra interni ed esterni.
               </p>
               <p className="text-base text-white/80 max-w-2xl mx-auto leading-relaxed font-light" style={{ textShadow: '0px 4px 16px rgba(0,0,0,0.55)' }}>
                 Pezzi speciali, profili e accessori sono disponibili per completare l'opera con la stessa attenzione al dettaglio.
