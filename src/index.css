@@ -2,6 +2,52 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---- Brand macron (Ē / ē) ----
+   Il font new-order servito da Typekit non contiene Ē (U+0112) né ē (U+0113):
+   senza queste righe il browser le disegna con un font di sistema, visibilmente
+   più grasso. I glifi qui sotto sono costruiti sul trattino dello stesso
+   new-order, quindi il macron ha il tratto del brand in ogni peso. */
+@font-face {
+  font-family: 'new-order';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/new-order-macron-300.woff2') format('woff2');
+  unicode-range: U+0112, U+0113;
+}
+@font-face {
+  font-family: 'new-order';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/new-order-macron-400.woff2') format('woff2');
+  unicode-range: U+0112, U+0113;
+}
+@font-face {
+  font-family: 'new-order';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/new-order-macron-500.woff2') format('woff2');
+  unicode-range: U+0112, U+0113;
+}
+@font-face {
+  font-family: 'new-order';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/new-order-macron-600.woff2') format('woff2');
+  unicode-range: U+0112, U+0113;
+}
+@font-face {
+  font-family: 'new-order';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/new-order-macron-700.woff2') format('woff2');
+  unicode-range: U+0112, U+0113;
+}
+
 /* Fixed-format quote preview, independent from the editor and website. */
 #pdf-preview {
   color: hsl(var(--quote-ink));
