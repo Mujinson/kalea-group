@@ -181,6 +181,8 @@ const newRate = (label: string, amount: number, days: number): Rate => ({
 export const ConvertQuoteToSaleDialog = ({ open, quote, onOpenChange, onConverted }: Props) => {
   const [rates, setRates] = useState<Rate[]>([]);
   const [createSite, setCreateSite] = useState(true);
+  const [siteStart, setSiteStart] = useState('');
+  const [siteEnd, setSiteEnd] = useState('');
   const [addCommission, setAddCommission] = useState(false);
   const [salespersonId, setSalespersonId] = useState<string>('');
   const [salespeople, setSalespeople] = useState<any[]>([]);
@@ -225,6 +227,8 @@ export const ConvertQuoteToSaleDialog = ({ open, quote, onOpenChange, onConverte
       ]);
     }
     setCreateSite(true);
+    setSiteStart(quote?.quote_data?.dataInizioLavori || '');
+    setSiteEnd(quote?.quote_data?.dataFineLavori || '');
     setAddCommission(false);
     setSalespersonId('');
     (async () => {
@@ -244,6 +248,8 @@ export const ConvertQuoteToSaleDialog = ({ open, quote, onOpenChange, onConverte
   const handleConfirm = async () => {
     if (!quote) return;
     if (!quote.customer_id) { toast.error('Preventivo senza cliente'); return; }
+    if (createSite && (!siteStart || !siteEnd)) { toast.error('Inserisci le date di inizio e fine lavori del cantiere'); return; }
+    if (createSite && siteEnd < siteStart) { toast.error('La fine lavori è prima dell\'inizio'); return; }
     if (rates.length && Math.abs(residuo) > 0.02) {
       toast.error(`Le rate non coprono il totale: residuo ${euro(residuo)}`);
       return;
@@ -421,7 +427,7 @@ export const ConvertQuoteToSaleDialog = ({ open, quote, onOpenChange, onConverte
         const { data: existingSite } = await supabase.from('construction_sites').select('id').eq('quote_id', quote.id).maybeSingle();
         let siteId = existingSite?.id as string | undefined;
         if (siteId) {
-          await supabase.from('construction_sites').update({ sale_id: sale.id, budget_amount: sub }).eq('id', siteId);
+          await supabase.from('construction_sites').update({ sale_id: sale.id, budget_amount: sub, planned_start_date: siteStart, planned_end_date: siteEnd }).eq('id', siteId);
         } else {
           const { data: cust } = await supabase.from('customers').select('address, city, province, postal_code, country, company_name, first_name, last_name').eq('id', quote.customer_id).maybeSingle();
           const title = quote.project_name || quote.subject || `Cantiere ${quote.quote_number || ''}`.trim() || 'Cantiere';
@@ -441,7 +447,8 @@ export const ConvertQuoteToSaleDialog = ({ open, quote, onOpenChange, onConverte
             country: quote.site_country || cust?.country || null,
             status: 'pianificato',
             priority: 'media',
-            planned_start_date: format(new Date(), 'yyyy-MM-dd'),
+            planned_start_date: siteStart,
+            planned_end_date: siteEnd,
             notes: quote.notes || null,
           }).select('id').single();
           if (siteErr) throw siteErr;
@@ -604,6 +611,18 @@ export const ConvertQuoteToSaleDialog = ({ open, quote, onOpenChange, onConverte
             </Label>
 
           </div>
+          {createSite && (
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="site-start">Inizio lavori *</Label>
+                <Input id="site-start" type="date" value={siteStart} onChange={(e) => setSiteStart(e.target.value)} />
+              </div>
+              <div>
+                <Label htmlFor="site-end">Fine lavori *</Label>
+                <Input id="site-end" type="date" value={siteEnd} min={siteStart || undefined} onChange={(e) => setSiteEnd(e.target.value)} />
+              </div>
+            </div>
+          )}
         </div>
 
         <DialogFooter>
