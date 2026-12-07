@@ -338,29 +338,36 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
           );
         })()}
 
-        <div className="grid grid-cols-1 gap-2.5 rounded-md border bg-slate-50/70 p-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="text-xs text-muted-foreground">Utile lordo · differenza IVA inclusa</p>
-              <p className={`text-lg font-bold ${OUTCOME_META[outcome].textClass}`}>
-                {fmtEur(margin)} <span className="text-xs font-medium">({marginPct.toFixed(1)}%)</span>
-              </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="rounded-md border bg-slate-50/70 p-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-xs text-muted-foreground">Utile lordo · con IVA</p>
+                <p className={`text-lg font-bold ${OUTCOME_META[outcome].textClass}`}>
+                  {fmtEur(margin)} <span className="text-xs font-medium">({marginPct.toFixed(1)}%)</span>
+                </p>
+              </div>
+              <Badge className={OUTCOME_META[outcome].badgeClass}>{OUTCOME_META[outcome].label}</Badge>
             </div>
-            <Badge className={OUTCOME_META[outcome].badgeClass}>{OUTCOME_META[outcome].label}</Badge>
+            <p className="text-[11px] text-muted-foreground mt-1">{fmtEur(revenue)} cliente − {fmtEur(eco?.totalCost ?? 0)} costi IVA inclusa</p>
           </div>
 
-        </div>
-
-        <div className="flex items-center justify-between gap-2 rounded-md border bg-slate-50/70 p-2.5">
-          <div>
-            <p className="text-xs text-muted-foreground">Utile netto · IVA esclusa, prima delle imposte</p>
-            <p className={`text-lg font-bold ${OUTCOME_META[netOutcome].textClass}`}>
-              {fmtEur(netProfit)} <span className="text-xs font-medium">({netProfitPct.toFixed(1)}%)</span>
-            </p>
-            <p className="text-[11px] text-muted-foreground">{fmtEur(netRevenue)} netto cliente − {fmtEur(eco?.netMaterialsCost ?? 0)} materiali netti − {fmtEur(eco?.laborCost ?? 0)} giornate − {fmtEur(eco?.sustainedExpenses ?? 0)} altre spese</p>
+          <div className="rounded-md border bg-slate-50/70 p-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-xs text-muted-foreground">Utile netto · senza IVA</p>
+                <p className={`text-lg font-bold ${OUTCOME_META[netOutcome].textClass}`}>
+                  {fmtEur(netProfit)} <span className="text-xs font-medium">({netProfitPct.toFixed(1)}%)</span>
+                </p>
+              </div>
+              <Badge className={OUTCOME_META[netOutcome].badgeClass}>{OUTCOME_META[netOutcome].label}</Badge>
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-1">{fmtEur(netRevenue)} netto cliente − {fmtEur(eco?.netMaterialsCost ?? 0)} materiali netti − {fmtEur(eco?.laborCost ?? 0)} giornate − {fmtEur(eco?.sustainedExpenses ?? 0)} altre spese</p>
           </div>
-          <Badge className={OUTCOME_META[netOutcome].badgeClass}>{OUTCOME_META[netOutcome].label}</Badge>
         </div>
+        <p className="text-[11px] text-muted-foreground">
+          La differenza tra i due è {fmtEur(margin - netProfit)}: l'IVA che incassi dal cliente ({fmtEur(vatAmount)}) meno quella che hai già pagato sui materiali ({fmtEur(eco?.materialsVatAmount ?? 0)}). L'IVA non resta tua, la versi allo Stato.
+        </p>
 
         <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
           <div className={`h-full ${marginColor(marginPct)}`} style={{ width: `${ratio || (revenue === 0 && totalCost > 0 ? 100 : 0)}%` }} />
