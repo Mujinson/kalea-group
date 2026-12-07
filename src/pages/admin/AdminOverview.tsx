@@ -13,6 +13,7 @@ import RevenueFunnelBlock from '@/components/admin/RevenueFunnelBlock';
 import CrewCostDashboardBlock from '@/components/admin/CrewCostDashboardBlock';
 import CompanyProfitBlock from '@/components/admin/profit/CompanyProfitBlock';
 import KaleaGoogleCalendar from '@/components/admin/KaleaGoogleCalendar';
+import AdminTodoList from '@/components/admin/AdminTodoList';
 import { resolveSiteDates } from '@/lib/planner';
 import {
   TrendingUp, FileText, HardHat, Target, Users, Wallet,
@@ -715,6 +716,7 @@ const AdminOverview = () => {
       )}
 
       {/* CALENDARIO GOOGLE — appuntamenti e lavori passati, in corso e futuri */}
+      <AdminTodoList />
       <KaleaGoogleCalendar />
 
       <RevenueFunnelBlock />

@@ -21,3 +21,4 @@
 
 - Crew assignments are mirrored into site_workers by DB triggers (sync_crew_assignment_workers, sync_crew_member_sites; rows tagged source_crew_assignment_id, manual rows never touched or duplicated); site_workers inserted without dates take the site window via trigger site_workers_fill_defaults. Why: worker app, timbrature and digests read only site_workers, so assigning a crew must be enough.
 - Italian public holidays (with names) live in src/lib/italianHolidays.ts (tested); calendars, Planner, Cronoprogramma and crewCosts read it. Why: one holiday list for every working-day calculation and calendar view.
+- Admin homepage "Da fare" (src/components/admin/AdminTodoList.tsx) = stored reminders in admin_todos (created by site-start-reminders cron, e.g. anticipo email 7 days before start, also sent on Telegram) + urgencies derived live from data (overdue invoices, pending time off). Why: reminders are created once and ticked off; urgencies never go stale.

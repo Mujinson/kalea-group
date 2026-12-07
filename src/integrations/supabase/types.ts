@@ -142,6 +142,54 @@ export type Database = {
           },
         ]
       }
+      admin_todos: {
+        Row: {
+          created_at: string
+          detail: string | null
+          done_at: string | null
+          done_by: string | null
+          due_date: string
+          id: string
+          kind: string
+          link: string | null
+          site_id: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail?: string | null
+          done_at?: string | null
+          done_by?: string | null
+          due_date: string
+          id?: string
+          kind: string
+          link?: string | null
+          site_id?: string | null
+          title: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string | null
+          done_at?: string | null
+          done_by?: string | null
+          due_date?: string
+          id?: string
+          kind?: string
+          link?: string | null
+          site_id?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_todos_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "construction_sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_settings: {
         Row: {
           key: string
