@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
-import createGlobe from 'cobe';
+import GlobeGL from 'react-globe.gl';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { CrmPageHeader } from '@/components/admin/CrmShell';
@@ -17,23 +17,37 @@ const RANGES: Record<string, { label: string; hours: number }> = {
 };
 
 function Globe({ markers }: { markers: { location: [number, number]; size: number }[] }) {
-  const ref = useRef<HTMLCanvasElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  const globeRef = useRef<any>(null);
+  const [w, setW] = useState(480);
   useEffect(() => {
-    if (!ref.current) return;
-    let phi = 0.2;
-    const size = ref.current.offsetWidth;
-    const globe = createGlobe(ref.current, {
-      devicePixelRatio: 2, width: size * 2, height: size * 2, phi, theta: 0.3,
-      dark: 1, diffuse: 1.2, mapSamples: 16000, mapBrightness: 5,
-      baseColor: [0.25, 0.22, 0.2], markerColor: [0.83, 0.68, 0.45], glowColor: [0.5, 0.42, 0.35],
-      markers,
-    });
-    let raf = 0;
-    const tick = () => { phi += 0.003; globe.update({ phi }); raf = requestAnimationFrame(tick); };
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); globe.destroy(); };
-  }, [markers]);
-  return <canvas ref={ref} className="w-full aspect-square max-w-[520px] mx-auto" />;
+    const el = wrap.current; if (!el) return;
+    const ro = new ResizeObserver(() => setW(Math.min(el.offsetWidth, 560)));
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
+  const points = markers.map((m) => ({ lat: m.location[0], lng: m.location[1], r: m.size }));
+  return (
+    <div ref={wrap} className="w-full flex justify-center cursor-grab active:cursor-grabbing">
+      <GlobeGL
+        ref={globeRef}
+        width={w}
+        height={w}
+        backgroundColor="rgba(0,0,0,0)"
+        globeImageUrl="https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
+        bumpImageUrl="https://unpkg.com/three-globe/example/img/earth-topology.png"
+        atmosphereColor="#d4ad73"
+        pointsData={points}
+        pointColor={() => '#f5c26b'}
+        pointAltitude={0.02}
+        pointRadius={(d: any) => 0.4 + d.r * 10}
+        onGlobeReady={() => {
+          const g = globeRef.current; if (!g) return;
+          g.pointOfView({ lat: 45, lng: 10, altitude: 2.2 });
+          const c = g.controls(); c.autoRotate = true; c.autoRotateSpeed = 0.4; c.enableZoom = true;
+        }}
+      />
+    </div>
+  );
 }
 
 function TopList({ title, rows }: { title: string; rows: [string, number][] }) {
