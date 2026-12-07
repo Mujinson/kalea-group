@@ -1,4 +1,7 @@
 # Roadmap CRM
+- [x] Homepage villa: eliminare piscina, ceramiche, Hypermatt e nomi di prodotto dalla sequenza
+- [x] Homepage villa: posa interna passo passo prima degli esterni, solo foto reali e link delle sei card
+- [x] Homepage villa: verificare nuova sequenza e collegamenti su desktop, iPad e telefono
 - [x] Preventivi: passaggio 1 “Intestazione & Cliente”, passaggio 2 “Calcolo & Verifica”
 - [x] Copertina: foto allegata da Gabriel inserita; verificati PDF 35/36, logo e dati invariati
 - [x] Copertina PDF e anteprima: logo senza riquadro bianco e validità spostata a destra, verificati sul KAL-2026-036

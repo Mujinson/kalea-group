@@ -50,8 +50,8 @@ const VillaFloorplanHud = ({ zone, caption }: { zone: FloorplanZone; caption: st
           y1="44"
           x2="162"
           y2="44"
-          stroke={isActive(["decking", "complete"]) ? activeStroke : mutedStroke}
-          strokeWidth={isActive(["decking", "complete"]) ? 2.4 : 1}
+          stroke={isActive(["decking", "cladding", "complete"]) ? activeStroke : mutedStroke}
+          strokeWidth={isActive(["decking", "cladding", "complete"]) ? 2.4 : 1}
         />
         <rect
           x="10"
@@ -67,9 +67,9 @@ const VillaFloorplanHud = ({ zone, caption }: { zone: FloorplanZone; caption: st
           y="66"
           width="108"
           height="22"
-          stroke={isActive(["substructure", "pool", "complete"]) ? activeStroke : mutedStroke}
-          strokeWidth={isActive(["substructure", "pool", "complete"]) ? 1.4 : 0.9}
-          fill={isActive(["pool", "complete"]) ? "rgba(120, 195, 200, 0.24)" : "transparent"}
+          stroke={isActive(["substructure", "decking", "cladding", "complete"]) ? activeStroke : mutedStroke}
+          strokeWidth={isActive(["substructure", "decking", "cladding", "complete"]) ? 1.4 : 0.9}
+          fill={isActive(["decking", "cladding", "complete"]) ? activeFill : "transparent"}
         />
       </svg>
       <span className="text-[10px] tracking-[0.22em] uppercase text-kalea-cream/55">
@@ -309,7 +309,7 @@ const VillaJourney = () => {
       id="la-casa-sul-garda"
       ref={sectionRef}
       aria-label={copy.ariaSectionLabel}
-      className="relative h-[440vh] md:h-[520vh] bg-[#12100E]"
+      className="relative h-[560vh] md:h-[640vh] bg-[#12100E]"
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
         <img
@@ -368,15 +368,6 @@ const VillaJourney = () => {
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
 
-              {activeStep.isFinal && (
-                <Link
-                  to={`/${language}/contatti`}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-kalea-cream/85 border-b border-kalea-cream/40 pb-1 hover:text-kalea-cream hover:border-kalea-cream transition-colors"
-                >
-                  {copy.secondaryCta}
-                  <ArrowUpRight className="w-4 h-4" />
-                </Link>
-              )}
             </div>
           </div>
 
