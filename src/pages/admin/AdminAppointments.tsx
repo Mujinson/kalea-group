@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { holidayName } from "@/lib/italianHolidays";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -230,6 +231,7 @@ const AdminAppointments = () => {
                     <p className={`text-xs text-right pr-1 mb-1 ${!inMonth ? "text-muted-foreground/40" : isToday(day) ? "font-bold text-primary" : "text-muted-foreground"}`}>
                       {format(day, "d")}
                     </p>
+                    {inMonth && holidayName(day) && <p className="text-[10px] font-semibold text-red-600 truncate px-1">{holidayName(day)}</p>}
                     <div className="space-y-0.5">
                       {getCrewForDay(day).map((a: any) => (
                         <a

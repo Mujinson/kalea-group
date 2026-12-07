@@ -1,3 +1,4 @@
+import { isItalianWorkingDay } from "./italianHolidays";
 // Costi squadra e trasferta: costo operaio, gasolio, Telepass, pasti, albergo.
 export interface CrewSettings {
   origin: string;
@@ -53,21 +54,8 @@ const n = (v: unknown) => Number(v) || 0;
 
 export const workerMonthlyCost = (s: CrewSettings) => n(s.net_salary) + n(s.taxes) + n(s.cape) + n(s.other_f24);
 const pad = (v: number) => String(v).padStart(2, "0");
-function easter(y: number) {
-  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
-  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
-  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-  return new Date(Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1));
-}
 const iso = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-export function isItalianWorkingDay(date: string) {
-  const d = new Date(`${date}T12:00:00Z`), dow = d.getUTCDay();
-  if (dow === 0 || dow === 6) return false;
-  const y = d.getUTCFullYear();
-  const fixed = ["01-01", "01-06", "04-25", "05-01", "06-02", "08-15", "11-01", "12-08", "12-25", "12-26"].map((md) => `${y}-${md}`);
-  const pq = easter(y); pq.setUTCDate(pq.getUTCDate() + 1);
-  return !fixed.includes(date) && iso(pq) !== date;
-}
+export { isItalianWorkingDay };
 /** Giorni lavorativi (lun–ven, senza festività italiane) del mese. month 1–12 */
 export function workingDaysInMonth(year: number, month: number) {
   const last = new Date(Date.UTC(year, month, 0)).getUTCDate();

@@ -1,3 +1,4 @@
+import { holidaysInRange } from '@/lib/italianHolidays';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -73,6 +74,9 @@ export default function AssignmentDialog({ open, onOpenChange, crews, sites, ini
             <div><Label>Fine</Label><Input type="date" value={end} onChange={(e) => setEnd(e.target.value)} /></div>
           </div>
           <div><Label>Ore/giorno</Label><Input type="number" value={hours} onChange={(e) => setHours(Number(e.target.value))} /></div>
+          {start && end && holidaysInRange(start, end).length > 0 && (
+            <p className="text-xs text-red-600">Nel periodo ci sono feste in cui non si lavora: {holidaysInRange(start, end).map((h) => `${h.date.split('-').reverse().join('/')} ${h.name}`).join(', ')}.</p>
+          )}
           <div><Label>Note</Label><Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} /></div>
           <Button onClick={submit} disabled={busy} className="w-full">Salva</Button>
         </div>
