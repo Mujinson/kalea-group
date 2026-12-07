@@ -227,7 +227,7 @@ export function computeConflicts(
       out.push({
         level: 'red',
         kind: 'site_unassigned',
-        message: `Cantiere "${s.title || s.name || s.city || '—'}" senza squadra nei prossimi 7gg`,
+        message: `Cantiere "${s.title || s.name || s.city || '—'}" senza squadra né operai nei prossimi 7gg`,
         ref: s.id,
       });
     }

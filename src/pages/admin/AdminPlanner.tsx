@@ -349,7 +349,7 @@ export default function AdminPlanner() {
     };
   }, [sites, assignments, directAssignments, siteWorkers, todayEntries, crews, crewMembers, serverKpis]);
 
-  const conflicts = useMemo(() => computeConflicts(assignments, crews, crewMembers, sites), [assignments, crews, crewMembers, sites]);
+  const conflicts = useMemo(() => computeConflicts([...assignments, ...directAssignments], crews, crewMembers, sites), [assignments, directAssignments, crews, crewMembers, sites]);
 
   // ────────────── DnD ──────────────
   const onDragEnd = async (e: DragEndEvent) => {
