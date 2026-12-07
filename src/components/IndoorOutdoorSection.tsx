@@ -71,10 +71,10 @@ const StackCard = ({ surface, index, total, progress, discover }: { surface: Sur
           <div className={`relative overflow-hidden ${dark ? "md:order-2" : ""}`}>
             <img src={surface.image} alt={surface.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" />
           </div>
-          <div className="flex flex-col justify-center items-center text-center p-6 md:p-12">
+          <div className="flex flex-col justify-center items-center text-center p-6 md:p-12 min-w-0 [container-type:inline-size]">
             <div className="mb-5"><UsageBadges indoor={surface.indoor} outdoor={surface.outdoor} tone={dark ? "dark" : "light"} showLabel={false} /></div>
             <span className={`text-xs uppercase tracking-[0.25em] mb-4 ${dark ? "text-kalea-tan" : "text-foreground/50"}`}>0{index + 1}</span>
-            <h3 className={`text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-heading font-bold mb-3 md:mb-5 whitespace-nowrap ${dark ? "text-kalea-tan" : ""}`}>{surface.title}</h3>
+            <h3 className={`text-[clamp(1.25rem,8cqi,3.75rem)] max-w-full font-heading font-bold mb-3 md:mb-5 whitespace-nowrap ${dark ? "text-kalea-tan" : ""}`}>{surface.title}</h3>
             <p className={`text-base md:text-lg font-light max-w-md leading-relaxed mb-8 ${dark ? "text-kalea-cream/80" : "text-foreground/70"}`}>{surface.description}</p>
             <span className={`inline-flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-medium transition-colors ${dark ? "border-kalea-tan text-kalea-tan group-hover:bg-kalea-tan group-hover:text-foreground" : "border-foreground group-hover:bg-foreground group-hover:text-background"}`}>
               {discover}
