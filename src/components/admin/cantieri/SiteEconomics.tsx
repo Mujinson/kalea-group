@@ -238,7 +238,7 @@ export function SiteEconomics({ siteId, budget }: { siteId: string; budget?: num
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div><p className="text-[11px] uppercase text-white/60">Prezzo netto</p><p className="text-2xl font-bold">{fmtEur(netRevenue)}</p><p className="text-[11px] text-white/50">{fmtEur(revenue)} IVA incl.</p></div>
           <div><p className="text-[11px] uppercase text-white/60">Materiali</p><p className="text-2xl font-bold">{fmtEur(eco.materialsCost ?? 0)}</p></div>
-          <div><p className="text-[11px] uppercase text-white/60">Manodopera, viaggi e spese</p><p className="text-2xl font-bold">{fmtEur(totalCost - (eco.materialsCost ?? 0))}</p><p className="text-[11px] text-white/50">manodopera {fmtEur(eco.laborCost ?? 0)} · viaggio/notti {fmtEur(travelAndNights)}</p></div>
+          <div><p className="text-[11px] uppercase text-white/60">Manodopera, viaggi e spese</p><p className="text-2xl font-bold">{fmtEur(totalCost - (eco.materialsCost ?? 0))}</p><p className="text-[11px] text-white/50">manodopera {fmtEur(eco.laborCost ?? 0)} · viaggio/notti {fmtEur(travelAndNights)} · spese {fmtEur(eco.sustainedExpenses ?? 0)}</p></div>
           <div className="rounded-xl bg-white/10 p-3"><p className="text-[11px] uppercase text-white/60">Utile netto</p><p className={`text-2xl font-bold ${netProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{fmtEur(netProfit)}</p><p className="text-[11px] text-white/50">{netProfitPct.toFixed(1)}% del netto</p></div>
         </div>
       </div>
