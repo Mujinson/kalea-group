@@ -11,7 +11,7 @@ import esternoAsset from "@/assets/cladding-esterno-ravaioli.webp.asset.json";
 
 const T = {
   it: {
-    seoTitle: "Cladding in legno interno ed esterno | Kalēa®",
+    seoTitle: "Cladding & Ceiling in legno interno ed esterno | Kalēa®",
     seoDesc: "Rivestimenti in legno a doghe per pareti interne e facciate esterne: progettazione, fornitura e posa Kalēa® in tutta Italia.",
     hero: "Cladding & Ceiling", heroSub: "Rivestimenti in legno a doghe per pareti interne e facciate esterne, progettati e posati dalle nostre squadre.",
     inTitle: "Cladding interno", inText: "Pareti, boiserie, testate letto e controsoffitti in legno a doghe. Calore, acustica migliore e continuità con il parquet: lo stesso legno dal pavimento alla parete.",
@@ -21,7 +21,7 @@ const T = {
     cta: "Richiedi un sopralluogo",
   },
   en: {
-    seoTitle: "Indoor and outdoor wood cladding | Kalēa®",
+    seoTitle: "Cladding & Ceiling: indoor and outdoor wood | Kalēa®",
     seoDesc: "Slatted wood cladding for interior walls and exterior façades: design, supply and installation by Kalēa® across Italy.",
     hero: "Cladding & Ceiling", heroSub: "Slatted wood cladding for interior walls and exterior façades, designed and installed by our own crews.",
     inTitle: "Indoor cladding", inText: "Walls, panelling, headboards and ceilings in slatted wood. Warmth, better acoustics and continuity with the parquet: the same wood from floor to wall.",
@@ -31,7 +31,7 @@ const T = {
     cta: "Book a site visit",
   },
   de: {
-    seoTitle: "Holzverkleidung innen und außen | Kalēa®",
+    seoTitle: "Cladding & Ceiling aus Holz, innen und außen | Kalēa®",
     seoDesc: "Holzverkleidungen mit Leisten für Innenwände und Fassaden: Planung, Lieferung und Montage von Kalēa® in ganz Italien.",
     hero: "Cladding & Ceiling", heroSub: "Holzverkleidungen mit Leisten für Innenwände und Fassaden, geplant und montiert von unseren eigenen Teams.",
     inTitle: "Verkleidung innen", inText: "Wände, Paneele, Kopfteile und Decken aus Holzleisten. Wärme, bessere Akustik und Kontinuität mit dem Parkett: dasselbe Holz vom Boden bis zur Wand.",
@@ -41,7 +41,7 @@ const T = {
     cta: "Vor-Ort-Termin anfragen",
   },
   fr: {
-    seoTitle: "Bardage bois intérieur et extérieur | Kalēa®",
+    seoTitle: "Cladding & Ceiling en bois, intérieur et extérieur | Kalēa®",
     seoDesc: "Bardage bois à lames pour murs intérieurs et façades : conception, fourniture et pose par Kalēa® dans toute l'Italie.",
     hero: "Cladding & Ceiling", heroSub: "Bardage bois à lames pour murs intérieurs et façades, conçu et posé par nos propres équipes.",
     inTitle: "Bardage intérieur", inText: "Murs, lambris, têtes de lit et plafonds en lames de bois. Chaleur, meilleure acoustique et continuité avec le parquet : le même bois du sol au mur.",

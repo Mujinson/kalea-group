@@ -110,7 +110,7 @@ const Navbar = () => {
   // Product menu: grouped by what Kalēa does (no Indoor/Outdoor split; each page states where it is used).
   const NL = {
     it: { prod: "Prodotti", serv: "Servizi", floors: "Pavimenti", walls: "Rivestimenti", out: "Esterni", acc: "Accessori", parquetSvc: "Servizi parquet", sopra: "SOPRAELEVATI", lam: "LAMINATI TECNICI", s1: "FORNITURA E POSA", s2: "RIGENERAZIONE PARQUET", s3: "LEVIGATURA E VERNICIATURA" },
-    en: { prod: "Products", serv: "Services", floors: "Floors", walls: "Cladding", out: "Outdoor", acc: "Accessories", parquetSvc: "Parquet services", sopra: "RAISED FLOORS", lam: "TECHNICAL LAMINATES", s1: "SUPPLY AND INSTALLATION", s2: "PARQUET RESTORATION", s3: "SANDING AND LACQUERING" },
+    en: { prod: "Products", serv: "Services", floors: "Floors", walls: "Wall coverings", out: "Outdoor", acc: "Accessories", parquetSvc: "Parquet services", sopra: "RAISED FLOORS", lam: "TECHNICAL LAMINATES", s1: "SUPPLY AND INSTALLATION", s2: "PARQUET RESTORATION", s3: "SANDING AND LACQUERING" },
     de: { prod: "Produkte", serv: "Service", floors: "Böden", walls: "Verkleidungen", out: "Außen", acc: "Zubehör", parquetSvc: "Parkett-Service", sopra: "DOPPELBÖDEN", lam: "TECHNISCHES LAMINAT", s1: "LIEFERUNG UND VERLEGUNG", s2: "PARKETTSANIERUNG", s3: "SCHLEIFEN UND LACKIEREN" },
     fr: { prod: "Produits", serv: "Services", floors: "Sols", walls: "Bardages", out: "Extérieur", acc: "Accessoires", parquetSvc: "Services parquet", sopra: "PLANCHERS SURÉLEVÉS", lam: "STRATIFIÉS TECHNIQUES", s1: "FOURNITURE ET POSE", s2: "RÉNOVATION PARQUET", s3: "PONÇAGE ET VITRIFICATION" },
   } as const;
