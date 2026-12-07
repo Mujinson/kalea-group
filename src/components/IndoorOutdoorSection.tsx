@@ -71,7 +71,7 @@ const IndoorOutdoorSection = () => {
   const surfaces: Surface[] = meta.map((m, i) => ({ ...m, title: c[i][0], description: c[i][1] }));
 
   return (
-    <section className="relative min-h-screen bg-background flex flex-col justify-center overflow-hidden px-4 md:px-8 lg:px-12 py-10">
+    <section className="relative bg-background flex flex-col px-4 md:px-8 lg:px-12 py-10">
       {/* Section Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -88,73 +88,28 @@ const IndoorOutdoorSection = () => {
         </p>
       </motion.div>
 
-      {/* 6 Cards Grid - 2x3 */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 max-w-7xl mx-auto w-full">
+      {/* Stacked cards: each one stays pinned while the next slides over it (requested scroll effect). */}
+      <div className="relative w-full max-w-[1600px] mx-auto">
         {surfaces.map((surface, index) => {
-          const cardContent = (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: index * 0.08 }}
-              whileHover={!surface.comingSoon ? { y: -6, boxShadow: "0 16px 48px rgba(0, 0, 0, 0.25)" } : undefined}
-              className={`relative group overflow-hidden rounded-2xl min-h-[220px] sm:min-h-[250px] md:min-h-[280px] ${surface.comingSoon ? 'cursor-default' : 'cursor-pointer'}`}
-            >
-              <img
-                src={surface.image}
-                alt={surface.title}
-                className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 ${surface.comingSoon ? 'opacity-50' : 'group-hover:scale-105'}`}
-                loading="lazy"
-              />
-              <div
-                className="absolute inset-0"
-                style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.65) 100%)" }}
-              />
-
-              {/* Coming Soon badge */}
-              {surface.comingSoon && (
-                <div className="absolute top-3 right-3 bg-white/20 backdrop-blur-sm text-[10px] md:text-xs font-medium px-3 py-1 rounded-full z-20" style={{ color: "#ffffff" }}>
-                  {t('surfaces.comingSoon')}
-                </div>
-              )}
-
-              <div className="absolute inset-0 z-10 flex flex-col justify-between p-4 md:p-6">
-                <div>
-                  <div className="mb-2"><UsageBadges indoor={surface.indoor} outdoor={surface.outdoor} tone="dark" showLabel={false} /></div>
-                  <h3
-                    className="text-base md:text-lg lg:text-xl font-heading font-semibold mb-1.5 tracking-wide whitespace-nowrap truncate"
-                    style={{ color: "#ffffff", textShadow: "0 1px 4px rgba(0,0,0,0.6)" }}
-                  >
-                    {surface.title}
-                  </h3>
-                  <p
-                    className="text-[11px] md:text-sm leading-relaxed line-clamp-3 font-medium"
-                    style={{ color: "#ffffff", textShadow: "0 1px 4px rgba(0,0,0,0.85), 0 0 2px rgba(0,0,0,0.6)" }}
-                  >
-                    {surface.description}
-                  </p>
-                </div>
-                {!surface.comingSoon && (
-                  <span
-                    className="inline-flex items-center gap-2 text-[10px] md:text-xs font-medium transition-all duration-300"
-                    style={{ color: "#ffffff", textShadow: "0 1px 3px rgba(0,0,0,0.55)" }}
-                  >
-                    {t('surfaces.discover')}
-                    <ArrowRight size={12} className="transition-transform duration-500 ease-out group-hover:translate-x-1" />
-                  </span>
-                )}
-              </div>
-            </motion.div>
-          );
-
-          if (surface.comingSoon) {
-            return <div key={surface.title}>{cardContent}</div>;
-          }
-
+          const inset = Math.max(0, (surfaces.length - 1 - index) * 0.6);
           return (
-            <Link key={surface.title} to={surface.link!} className="block">
-              {cardContent}
-            </Link>
+            <div key={surface.title} className="sticky h-[78vh] md:h-[80vh] mb-[6vh]" style={{ top: `${88 + index * 10}px`, paddingLeft: `${inset}rem`, paddingRight: `${inset}rem` }}>
+              <Link to={surface.link!} className="group grid h-full grid-rows-[11rem_1fr] md:grid-rows-1 md:grid-cols-2 gap-3 md:gap-4 rounded-[2rem] md:rounded-[2.5rem] bg-background">
+                <div className={`relative flex flex-col justify-center items-center text-center rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-12 ${index % 2 ? "bg-foreground text-background" : "bg-kalea-tan/25 text-foreground"} ${index % 2 ? "md:order-2" : ""}`}>
+                  <div className="mb-5"><UsageBadges indoor={surface.indoor} outdoor={surface.outdoor} tone={index % 2 ? "dark" : "light"} showLabel={false} /></div>
+                  <span className={`text-xs uppercase tracking-[0.25em] mb-4 ${index % 2 ? "text-kalea-tan" : "text-foreground/50"}`}>0{index + 1}</span>
+                  <h3 className={`text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-heading font-bold mb-3 md:mb-5 whitespace-nowrap ${index % 2 ? "text-kalea-tan" : ""}`}>{surface.title}</h3>
+                  <p className={`text-base md:text-lg font-light max-w-md leading-relaxed mb-8 ${index % 2 ? "text-kalea-cream/80" : "text-foreground/70"}`}>{surface.description}</p>
+                  <span className={`inline-flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-medium transition-colors ${index % 2 ? "border-kalea-tan text-kalea-tan group-hover:bg-kalea-tan group-hover:text-foreground" : "border-foreground group-hover:bg-foreground group-hover:text-background"}`}>
+                    {t('surfaces.discover')}
+                    <ArrowRight size={14} className="transition-transform duration-500 group-hover:translate-x-1" />
+                  </span>
+                </div>
+                <div className="relative order-first md:order-none overflow-hidden rounded-[2rem] md:rounded-[2.5rem]">
+                  <img src={surface.image} alt={surface.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" />
+                </div>
+              </Link>
+            </div>
           );
         })}
       </div>
