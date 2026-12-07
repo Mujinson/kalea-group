@@ -31,7 +31,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import {
   Crew, CrewMember, Assignment, Site, Worker, computeConflicts, crewSaturation,
-  workerName, durationDays, formatDeadline, PRIORITY_COLORS, STATUS_COLORS, STATUS_LABEL, assignmentContainsDay, shiftAssignment,
+  workerName, durationDays, formatDeadline, PRIORITY_COLORS, STATUS_COLORS, STATUS_LABEL, assignmentContainsDay, shiftAssignment, resolveSiteDates,
 } from '@/lib/planner';
 import CrewManagerDialog from '@/components/admin/planner/CrewManagerDialog';
 import AssignmentDialog from '@/components/admin/planner/AssignmentDialog';
@@ -43,7 +43,6 @@ const VIEW_LABELS: Record<ViewMode, string> = {
   giorno: 'Giorno', settimana: 'Settimana', mese: 'Mese', anno: 'Anno', gantt: 'Gantt', carico: 'Carico', gcal: 'Google Calendar',
 };
 
-const GCAL_EMBED_SRC = 'https://calendar.google.com/calendar/embed?src=135b1a2f990dd0c5081b9ac59698f6c310f5d5bf93ac607c75d13922ba84eac6%40group.calendar.google.com&ctz=Europe%2FRome';
 
 const KPI = ({ icon: Icon, label, value, color = '#1A1A2E' }: any) => (
   <div className="bg-white border rounded-md px-3 py-2 flex items-center gap-3">
@@ -254,12 +253,13 @@ export default function AdminPlanner() {
     bySite.forEach((rows, siteId) => {
       const site: any = sites.find((s) => s.id === siteId);
       if (!site || isSiteDone(site.status)) return;
-      const starts = rows.map((r) => r.start_date).filter(Boolean) as string[];
-      const start = [site.start_date, site.planned_start_date, ...starts].filter(Boolean).sort()[0]
-        || format(new Date(), 'yyyy-MM-dd');
-      const ends = rows.map((r) => r.end_date).filter(Boolean) as string[];
-      const end = (site.end_date || site.planned_end_date || ends.sort().slice(-1)[0]
-        || format(addDays(new Date(), 7), 'yyyy-MM-dd')) as string;
+      // Se l'operaio è già in una squadra assegnata a questo cantiere, non duplicare
+      const crewWorkerIds = new Set(assignments.filter((a) => a.site_id === siteId)
+        .flatMap((a) => crewMembers.filter((m) => m.crew_id === a.crew_id).map((m) => m.worker_id)));
+      if (rows.every((r) => crewWorkerIds.has(r.worker_id))) return;
+      const win = resolveSiteDates(site);
+      const start = win.start || format(new Date(), 'yyyy-MM-dd');
+      const end = win.end || format(addDays(new Date(), 7), 'yyyy-MM-dd');
       if (end < start) return;
       out.push({
         id: `direct:${siteId}`,
@@ -272,7 +272,7 @@ export default function AdminPlanner() {
       });
     });
     return out;
-  }, [siteWorkers, sites]);
+  }, [siteWorkers, sites, assignments, crewMembers]);
 
   const directCrews = useMemo(() => {
     const m = new Map<string, Crew>();
@@ -322,7 +322,7 @@ export default function AdminPlanner() {
     // Operai che hanno timbrato oggi
     todayEntries.forEach((e) => workersToday.add(e.worker_id || e.user_id));
     const freeCrews = crews.filter((c) => c.active && !busyCrewIds.has(c.id)).length;
-    const overdue = sites.filter((s) => s.planned_end_date && s.planned_end_date < today && !isSiteDone(s.status)).length;
+    const overdue = sites.filter((s) => (() => { const e = resolveSiteDates(s).end; return !!e && e < today && !isSiteDone(s.status); })()).length;
     const ws = startOfWeek(new Date(), { weekStartsOn: 1 });
     const we = endOfWeek(new Date(), { weekStartsOn: 1 });
     let weekHours = 0;
@@ -815,7 +815,7 @@ export default function AdminPlanner() {
           <SheetHeader><SheetTitle className="flex items-center gap-2"><PriorityDot priority={selectedSite?.priority} />{selectedSite?.name || selectedSite?.city}</SheetTitle></SheetHeader>
           {selectedSite && (
             <div className="mt-4 space-y-3 text-sm">
-              <div className="flex items-center gap-2"><StatusPill status={selectedSite.status} /><span className="text-xs text-muted-foreground">{formatDeadline(selectedSite.planned_end_date)}</span></div>
+              <div className="flex items-center gap-2"><StatusPill status={selectedSite.status} /><span className="text-xs text-muted-foreground">{formatDeadline(resolveSiteDates(selectedSite).end)}</span></div>
               {customerName(selectedSite.customer_id) && <div>🏠 <b>Cliente:</b> {customerName(selectedSite.customer_id)}</div>}
               {selectedSite.address && <div>📍 {selectedSite.address}</div>}
               {selectedSite.estimated_hours && <div>⏱ Ore stimate: <b>{selectedSite.estimated_hours}h</b></div>}

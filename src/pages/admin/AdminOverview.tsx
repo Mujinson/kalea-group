@@ -13,6 +13,7 @@ import RevenueFunnelBlock from '@/components/admin/RevenueFunnelBlock';
 import CrewCostDashboardBlock from '@/components/admin/CrewCostDashboardBlock';
 import CompanyProfitBlock from '@/components/admin/profit/CompanyProfitBlock';
 import KaleaGoogleCalendar from '@/components/admin/KaleaGoogleCalendar';
+import { resolveSiteDates } from '@/lib/planner';
 import {
   TrendingUp, FileText, HardHat, Target, Users, Wallet,
   AlertTriangle, Package, ChevronRight, ArrowUp, ArrowDown,
@@ -420,8 +421,8 @@ const AdminOverview = () => {
     return {
       count: attivi.length,
       inPausa: attivi.filter(s => normalizeSiteStatus(s.status) === 'sospeso').length,
-      inPartenza: attivi.filter(s => s.start_date && new Date(s.start_date) > today).length,
-      inRitardo: attivi.filter(s => s.end_date && new Date(s.end_date) < today).length,
+      inPartenza: attivi.filter(s => { const d = resolveSiteDates(s).start; return d && new Date(d) > today; }).length,
+      inRitardo: attivi.filter(s => { const d = resolveSiteDates(s).end; return d && new Date(d) < today; }).length,
     };
   }, [sites]);
 
@@ -588,8 +589,9 @@ const AdminOverview = () => {
     const key = (d: Date) => format(d, 'yyyy-MM-dd');
     weekDays.forEach(d => byDay[key(d)] = []);
     sites.forEach(c => {
-      if (c.start_date) {
-        const d = new Date(c.start_date);
+      const cs = resolveSiteDates(c).start;
+      if (cs) {
+        const d = new Date(cs);
         if (byDay[key(d)]) byDay[key(d)].push({ type: 'cantiere', label: `▶ ${c.title}`, color: '#4F46E5' });
       }
     });
@@ -972,8 +974,9 @@ const AdminOverview = () => {
               <div className="space-y-2.5">
                 {sites.filter(s => isSiteActive(s.status)).slice(0, 5).map(c => {
                   const today = new Date();
-                  const start = c.start_date ? new Date(c.start_date) : null;
-                  const end = c.end_date ? new Date(c.end_date) : null;
+                  const w = resolveSiteDates(c);
+                  const start = w.start ? new Date(w.start) : null;
+                  const end = w.end ? new Date(w.end) : null;
                   let p = 0;
                   if (start && end) {
                     const tot = differenceInDays(end, start);

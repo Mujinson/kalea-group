@@ -9,6 +9,7 @@ import CommercialeLeadDetail from './CommercialeLeadDetail';
 import RoleProfile from './RoleProfile';
 import CreaPreventivo from '@/components/role-app/MobileQuoteWrapper';
 import { supabase } from '@/integrations/supabase/client';
+import { resolveSiteDates } from '@/lib/planner';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import TimbratureCard from '@/components/role-app/TimbratureCard';
 import MonthlyHoursCard from '@/components/role-app/MonthlyHoursCard';
@@ -50,13 +51,14 @@ const OperaioHome = () => {
       // sites where I'm an active worker
       const { data: assigns } = await supabase
         .from('site_workers')
-        .select('site_id, construction_sites(id,title,address,city,product_model,status,contact_phone,contact_name,contact_surname,start_date,end_date)')
+        .select('site_id, construction_sites(id,title,address,city,product_model,status,contact_phone,contact_name,contact_surname,start_date,end_date,planned_start_date,planned_end_date)')
         .eq('worker_user_id', user.id)
         .eq('is_active', true);
 
       const list = (assigns || [])
         .map((a: any) => a.construction_sites)
         .filter(Boolean)
+        .map((s: any) => { const w = resolveSiteDates(s); return { ...s, start_date: w.start, end_date: w.end }; })
         .filter((s: any) =>
           (!s.start_date || s.start_date <= today) && (!s.end_date || s.end_date >= today)
         );

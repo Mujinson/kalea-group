@@ -2,6 +2,7 @@ import { siteStatusLabel } from '@/lib/siteStatus';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import { resolveSiteDates } from '@/lib/planner';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { Hammer, MapPin, Loader2, ChevronRight } from 'lucide-react';
 
@@ -27,7 +28,7 @@ const OperaioSites = () => {
       setLoading(true);
       const { data: assigns } = await supabase
         .from('site_workers')
-        .select('site_id, construction_sites(id,title,address,city,product_model,status,start_date,end_date)')
+        .select('site_id, construction_sites(id,title,address,city,product_model,status,start_date,end_date,planned_start_date,planned_end_date)')
         .eq('worker_user_id', user.id)
         .eq('is_active', true);
 

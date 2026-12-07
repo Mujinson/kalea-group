@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { CrmPageHeader, CrmKpiTile, CrmKpiRow, CrmFilterBar, CrmTableCard } from "@/components/admin/CrmShell";
 import SiteStatusSelect from "@/components/admin/cantieri/SiteStatusSelect";
+import { resolveSiteDates } from "@/lib/planner";
 import { SITE_STATUSES, isSiteActive, isSiteDone, isSitePlanned, normalizeSiteStatus, siteStatusLabel } from "@/lib/siteStatus";
 
 const TIPOLOGIE = [
@@ -89,7 +90,7 @@ const AdminCantieri = () => {
       contact_name: site.contact_name || "", contact_surname: site.contact_surname || "",
       contact_email: site.contact_email || "", contact_phone: site.contact_phone || "",
       status: normalizeSiteStatus(site.status),
-      start_date: site.start_date || "", end_date: site.end_date || "",
+      start_date: resolveSiteDates(site).start || "", end_date: resolveSiteDates(site).end || "",
     });
     setEditId(site.id);
     setCreateOpen(true);
@@ -117,6 +118,12 @@ const AdminCantieri = () => {
       start_date: form.start_date || null,
       end_date: form.end_date || null,
     };
+    // Le date inserite qui sono le date del cantiere: per i cantieri aperti valgono come date previste,
+    // così Planner, calendari e scheda mostrano lo stesso periodo.
+    if (!isSiteDone(form.status)) {
+      Object.assign(payload, { planned_start_date: payload.start_date, planned_end_date: payload.end_date });
+      if (editId) { delete (payload as any).start_date; delete (payload as any).end_date; }
+    }
 
     if (editId) {
       const { error } = await supabase.from("construction_sites").update(payload).eq("id", editId);

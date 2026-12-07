@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { resolveSiteDates } from '@/lib/planner';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, MapPin, Loader2 } from 'lucide-react';
@@ -21,12 +22,13 @@ const OperaioCalendario = () => {
       const today = new Date().toISOString().slice(0, 10);
       const { data } = await supabase
         .from('site_workers')
-        .select('construction_sites(id,title,address,city,status,start_date,end_date)')
+        .select('construction_sites(id,title,address,city,status,start_date,end_date,planned_start_date,planned_end_date)')
         .eq('worker_user_id', user.id)
         .eq('is_active', true);
       const list = (data || [])
         .map((r: any) => r.construction_sites)
         .filter(Boolean)
+        .map((s: any) => { const w = resolveSiteDates(s); return { ...s, start_date: w.start, end_date: w.end }; })
         .filter((s: any) => !s.end_date || s.end_date >= today)
         .sort((a: any, b: any) => (a.start_date || '').localeCompare(b.start_date || ''));
       setSites(list);

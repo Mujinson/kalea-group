@@ -16,6 +16,7 @@ import { CalendarClock, Plus, Phone, Video, MapPin, Check, X, ChevronLeft, Chevr
 import { toast } from "sonner";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { fetchAllRows } from "@/lib/fetchAllRows";
+import KaleaGoogleCalendar from "@/components/admin/KaleaGoogleCalendar";
 import { CrmPageHeader, CrmKpiTile, CrmKpiRow } from "@/components/admin/CrmShell";
 
 const APPOINTMENT_TYPES = [
@@ -266,18 +267,7 @@ const AdminAppointments = () => {
         </TabsContent>
 
         <TabsContent value="google">
-          <Card className="bg-white overflow-hidden">
-            <div className="p-3 border-b bg-amber-50 text-xs text-amber-900">
-              💡 Se non vedi gli eventi: apri Google Calendar → Impostazioni del calendario Kalēa → <b>"Rendi disponibile pubblicamente"</b> (o condividi il calendario con il tuo account). L'embed mostra solo eventi visibili pubblicamente.
-            </div>
-            <div className="w-full" style={{ aspectRatio: "4 / 3", minHeight: 600 }}>
-              <iframe
-                src="https://calendar.google.com/calendar/embed?src=135b1a2f990dd0c5081b9ac59698f6c310f5d5bf93ac607c75d13922ba84eac6%40group.calendar.google.com&ctz=Europe%2FRome"
-                className="w-full h-full border-0"
-                title="Google Calendar Kalēa"
-              />
-            </div>
-          </Card>
+          <KaleaGoogleCalendar />
         </TabsContent>
 
         <TabsContent value="list">
