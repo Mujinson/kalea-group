@@ -4,8 +4,6 @@ import { useSearchParams } from 'react-router-dom';
 import GlobeGL from 'react-globe.gl';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
-import { CrmPageHeader } from '@/components/admin/CrmShell';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 type Visit = { id: string; session_id: string; path: string; referrer_host: string | null; country: string | null; city: string | null; lat: number | null; lng: number | null; device: string | null; created_at: string };
@@ -22,7 +20,7 @@ function Globe({ markers }: { markers: { location: [number, number]; size: numbe
   const [w, setW] = useState(480);
   useEffect(() => {
     const el = wrap.current; if (!el) return;
-    const ro = new ResizeObserver(() => setW(Math.min(el.offsetWidth, 560)));
+    const ro = new ResizeObserver(() => setW(Math.min(el.offsetWidth, 760)));
     ro.observe(el); return () => ro.disconnect();
   }, []);
   const points = markers.map((m) => ({ lat: m.location[0], lng: m.location[1], r: m.size }));
@@ -50,21 +48,32 @@ function Globe({ markers }: { markers: { location: [number, number]; size: numbe
   );
 }
 
+function Panel({ title, children, aside }: { title: string; children: React.ReactNode; aside?: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border bg-card p-4 shadow-sm">
+      <div className="flex items-center justify-between mb-3"><h3 className="text-sm font-semibold">{title}</h3>{aside}</div>
+      {children}
+    </div>
+  );
+}
+
 function TopList({ title, rows }: { title: string; rows: [string, number][] }) {
   const max = rows[0]?.[1] || 1;
   return (
-    <Card>
-      <CardHeader className="pb-2"><CardTitle className="text-base">{title}</CardTitle></CardHeader>
-      <CardContent className="space-y-2">
-        {rows.length === 0 && <p className="text-sm text-muted-foreground">Nessun dato</p>}
+    <Panel title={title}>
+      <div className="space-y-2.5">
+        {rows.length === 0 && <p className="text-xs text-muted-foreground">Nessun dato</p>}
         {rows.map(([k, v]) => (
-          <div key={k} className="text-sm">
-            <div className="flex justify-between gap-2"><span className="truncate">{k}</span><span className="tabular-nums">{v}</span></div>
-            <div className="h-1.5 rounded bg-muted mt-1"><div className="h-1.5 rounded bg-primary" style={{ width: `${(v / max) * 100}%` }} /></div>
+          <div key={k}>
+            <p className="text-xs truncate">{k}</p>
+            <div className="flex items-center gap-2 mt-1">
+              <div className="h-1.5 rounded-full bg-gradient-to-r from-primary to-primary/50" style={{ width: `${Math.max(6, (v / max) * 85)}%` }} />
+              <span className="text-[11px] text-muted-foreground tabular-nums">{v}</span>
+            </div>
           </div>
         ))}
-      </CardContent>
-    </Card>
+      </div>
+    </Panel>
   );
 }
 
@@ -102,45 +111,63 @@ export default function AdminVisitatori() {
     return [...m.values()].map((e) => ({ location: e.location, size: Math.min(0.12, 0.03 + e.n * 0.005) }));
   }, [visits]);
 
+  const now = new Date();
+  const stat = (label: string, value: number | string) => (
+    <div className="rounded-xl border bg-card p-4 shadow-sm">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="text-2xl font-semibold tabular-nums mt-1">{isLoading ? '…' : value}</p>
+    </div>
+  );
+
   return (
-    <div className="space-y-6">
-      <CrmPageHeader title="Visitatori sito" subtitle="Da dove arrivano le persone su kalea.space e cosa guardano"
-        actions={
+    <div className="grid gap-6 xl:grid-cols-[1fr_340px] min-h-[calc(100vh-8rem)]">
+      <section className="flex flex-col">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold">Visitatori in diretta <span className="text-sm font-normal text-muted-foreground">{now.toLocaleString('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span></h1>
+            <div className="flex items-center gap-4 mt-1 text-sm text-muted-foreground">
+              <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary animate-pulse" />{liveSessions} online ora</span>
+              <span>kalea.space</span>
+            </div>
+          </div>
           <Select value={range} onValueChange={(v) => setParams((p) => { p.set('r', v); return p; })}>
-            <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-44 rounded-full"><SelectValue /></SelectTrigger>
             <SelectContent>{Object.entries(RANGES).map(([k, r]) => <SelectItem key={k} value={k}>{r.label}</SelectItem>)}</SelectContent>
           </Select>
-        } />
-      {error && <p className="text-sm text-destructive">Impossibile caricare le visite.</p>}
-      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        {[['Online ora', liveSessions], ['Visite', sessions], ['Pagine viste', visits.length], ['Paesi', new Set(visits.map((v) => v.country).filter(Boolean)).size]].map(([l, v]) => (
-          <Card key={l as string}><CardContent className="p-4"><p className="text-xs text-muted-foreground">{l}</p><p className="text-2xl font-semibold tabular-nums">{isLoading ? '…' : v}</p></CardContent></Card>
-        ))}
-      </div>
-      <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-        <Card className="bg-foreground text-background overflow-hidden">
-          <CardContent className="p-4"><Globe markers={markers} /></CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-base">Attività recente</CardTitle></CardHeader>
-          <CardContent className="space-y-2 max-h-[520px] overflow-auto">
-            {visits.slice(0, 40).map((v) => (
-              <div key={v.id} className="text-sm border-b pb-2 last:border-0">
-                <div className="flex justify-between gap-2"><span className="font-medium truncate">{v.path}</span>
-                  <span className="text-xs text-muted-foreground shrink-0">{new Date(v.created_at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div>
-                <div className="text-xs text-muted-foreground">{[v.city, v.country].filter(Boolean).join(', ') || 'Posizione sconosciuta'} · {v.device ?? '—'}{v.referrer_host ? ` · da ${v.referrer_host}` : ''}</div>
+        </div>
+        {error && <p className="text-sm text-destructive mt-2">Impossibile caricare le visite.</p>}
+        <div className="flex-1 flex items-center justify-center py-4">
+          <Globe markers={markers} />
+        </div>
+        <p className="text-xs text-muted-foreground text-center">Trascina per girare il globo · rotella per avvicinarti</p>
+      </section>
+
+      <aside className="space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          {stat('Online ora', liveSessions)}
+          {stat('Visite', sessions)}
+          {stat('Pagine viste', visits.length)}
+          {stat('Paesi', new Set(visits.map((v) => v.country).filter(Boolean)).size)}
+        </div>
+        <TopList title="Città principali" rows={top(visits.map((v) => [v.city, v.country].filter(Boolean).join(' · ') || null), 5)} />
+        <TopList title="Pagine più viste" rows={top(visits.map((v) => v.path), 5)} />
+        <TopList title="Provenienza" rows={top(visits.map((v) => v.referrer_host ?? 'Diretto'), 5)} />
+        <TopList title="Dispositivi" rows={top(visits.map((v) => v.device), 3)} />
+        <Panel title="Attività recente" aside={<span className="text-[11px] rounded bg-muted px-1.5 py-0.5">live</span>}>
+          <div className="space-y-2.5 max-h-80 overflow-auto">
+            {visits.slice(0, 25).map((v) => (
+              <div key={v.id} className="flex gap-2 text-xs">
+                <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                <div className="min-w-0">
+                  <p className="font-medium truncate">{v.path}</p>
+                  <p className="text-muted-foreground truncate">{[v.city, v.country].filter(Boolean).join(', ') || 'Posizione sconosciuta'} · {new Date(v.created_at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</p>
+                </div>
               </div>
             ))}
-            {!isLoading && visits.length === 0 && <p className="text-sm text-muted-foreground">Ancora nessuna visita registrata nel periodo.</p>}
-          </CardContent>
-        </Card>
-      </div>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <TopList title="Pagine più viste" rows={top(visits.map((v) => v.path))} />
-        <TopList title="Paesi" rows={top(visits.map((v) => v.country))} />
-        <TopList title="Città" rows={top(visits.map((v) => v.city))} />
-        <TopList title="Provenienza" rows={top(visits.map((v) => v.referrer_host ?? 'Diretto'))} />
-      </div>
+            {!isLoading && visits.length === 0 && <p className="text-xs text-muted-foreground">Ancora nessuna visita nel periodo.</p>}
+          </div>
+        </Panel>
+      </aside>
     </div>
   );
 }
