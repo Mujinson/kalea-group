@@ -1311,6 +1311,7 @@ export default function CreaPreventivo() {
 
   // CONDIZIONI DI FORNITURA
   const [ivaRate, setIvaRate] = useState<number>(22);
+  const [targetMode, setTargetMode] = useState<"netto"|"lordo">("netto");
   const [reverseCharge, setReverseCharge] = useState(false);
   const RC_NOTE = "Operazione in reverse charge (inversione contabile) ai sensi dell'art. 17, c. 6, DPR 633/72 – IVA non applicata.";
   const ivaLabel = reverseCharge ? "Reverse charge (IVA 0%)" : `IVA ${ivaRate}%`;
@@ -2622,20 +2623,32 @@ export default function CreaPreventivo() {
                     Chiudi il totale a una cifra pattuita
                   </div>
                   <div style={{fontSize:11,color:"#64748B",marginBottom:8}}>
-                    Se col cliente hai pattuito, per esempio, <b>€ 12.500,00 + IVA</b>, scrivi qui il netto concordato: la differenza dal netto reale diventa sconto, poi si aggiunge l'IVA.
+                    Scegli se la cifra pattuita è il <b>netto + IVA</b> o il <b>lordo IVA inclusa</b>: col lordo calcolo io il netto scorporando l'IVA del preventivo ({ivaLabel}). La differenza dal netto reale diventa sconto.
                   </div>
+                  <div style={{display:"flex",gap:6,marginBottom:8}}>
+                    {([["netto","Netto + IVA"],["lordo","Lordo IVA inclusa"]] as const).map(([k,l])=>(
+                      <button key={k} type="button" onClick={()=>setTargetMode(k)}
+                        style={{padding:"5px 10px",borderRadius:7,fontSize:12,cursor:"pointer",border:"1px solid #1A1A2E",background:targetMode===k?"#1A1A2E":"#fff",color:targetMode===k?"#fff":"#1A1A2E"}}>{l}</button>
+                    ))}
+                  </div>
+                  {targetMode==="lordo" && Number(totaleTarget)>0 && (
+                    <div style={{fontSize:11,color:"#0C447C",marginBottom:6}}>
+                      Netto risultante: {euro(Number(totaleTarget)/(1+(Number(ivaRate)||0)/100))} + IVA {euro(Number(totaleTarget)-Number(totaleTarget)/(1+(Number(ivaRate)||0)/100))}
+                    </div>
+                  )}
                   <div style={{display:"grid",gridTemplateColumns:"1fr 130px",gap:8,alignItems:"center"}}>
                     <input
                       type="number" onFocus={clearZeroOnFocus} step="0.01" min="0"
                       value={totaleTarget}
                       onChange={e=>setTotaleTarget(e.target.value)}
-                      placeholder={`Netto attuale: ${euro(calc.prezzoNetto)}`}
+                      placeholder={targetMode==="lordo" ? `Lordo attuale: ${euro(calc.prezzoNetto+calc.iva)}` : `Netto attuale: ${euro(calc.prezzoNetto)}`}
                       style={{padding:"8px 10px",borderRadius:7,border:"1px solid #E6E9F0",fontSize:13,textAlign:"right",background:"#fff"}}
                     />
                     <button
                       onClick={()=>{
-                        const target = Number(totaleTarget);
-                        if (!target || isNaN(target)) { toast.error("Inserisci un totale valido"); return; }
+                        const entered = Number(totaleTarget);
+                        if (!entered || isNaN(entered)) { toast.error("Inserisci un totale valido"); return; }
+                        const target = targetMode==="lordo" ? Math.round(entered/(1+(Number(ivaRate)||0)/100)*100)/100 : entered;
                         // Netto reale = totale voci senza eventuali vecchi "Adeguamento commerciale"
                         const adjSum = righeMat.filter((r:any)=>r.__adjustment).reduce((s:number,r:any)=>s+(Number(r.qta)||0)*(Number(r.prezzoUn)||0),0);
                         const nettoReale = calc.prezzoLordoTot - adjSum;

@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -56,8 +57,41 @@ interface Surface {
   outdoor?: boolean;
 }
 
+const StackCard = ({ surface, index, total, progress, discover }: { surface: Surface; index: number; total: number; progress: MotionValue<number>; discover: string }) => {
+  // While the next card slides in, this one shrinks and fades out.
+  const start = index / total;
+  const end = (index + 1) / total;
+  const isLast = index === total - 1;
+  const scale = useTransform(progress, [start, end], [1, isLast ? 1 : 0.85]);
+  const opacity = useTransform(progress, [start, end], [1, isLast ? 1 : 0]);
+  const dark = index % 2 === 1;
+  return (
+    <div className="sticky h-[78vh] md:h-[80vh] mb-[6vh]" style={{ top: "88px" }}>
+      <motion.div style={{ scale, opacity }} className="h-full origin-top">
+        <Link to={surface.link!} className={`group grid h-full grid-rows-[45%_1fr] md:grid-rows-1 md:grid-cols-2 overflow-hidden rounded-[2rem] md:rounded-[2.5rem] ${dark ? "bg-foreground text-background" : "bg-[#EFE4D2] text-foreground"}`}>
+          <div className={`relative overflow-hidden ${dark ? "md:order-2" : ""}`}>
+            <img src={surface.image} alt={surface.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" />
+          </div>
+          <div className="flex flex-col justify-center items-center text-center p-6 md:p-12">
+            <div className="mb-5"><UsageBadges indoor={surface.indoor} outdoor={surface.outdoor} tone={dark ? "dark" : "light"} showLabel={false} /></div>
+            <span className={`text-xs uppercase tracking-[0.25em] mb-4 ${dark ? "text-kalea-tan" : "text-foreground/50"}`}>0{index + 1}</span>
+            <h3 className={`text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-heading font-bold mb-3 md:mb-5 whitespace-nowrap ${dark ? "text-kalea-tan" : ""}`}>{surface.title}</h3>
+            <p className={`text-base md:text-lg font-light max-w-md leading-relaxed mb-8 ${dark ? "text-kalea-cream/80" : "text-foreground/70"}`}>{surface.description}</p>
+            <span className={`inline-flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-medium transition-colors ${dark ? "border-kalea-tan text-kalea-tan group-hover:bg-kalea-tan group-hover:text-foreground" : "border-foreground group-hover:bg-foreground group-hover:text-background"}`}>
+              {discover}
+              <ArrowRight size={14} className="transition-transform duration-500 group-hover:translate-x-1" />
+            </span>
+          </div>
+        </Link>
+      </motion.div>
+    </div>
+  );
+};
+
 const IndoorOutdoorSection = () => {
   const { language, t } = useTranslation();
+  const stackRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: stackRef, offset: ["start start", "end end"] });
 
   const c = CARDS[language as keyof typeof CARDS] ?? CARDS.it;
   const meta: Omit<Surface, "title" | "description">[] = [
@@ -88,30 +122,11 @@ const IndoorOutdoorSection = () => {
         </p>
       </motion.div>
 
-      {/* Stacked cards: each one stays pinned while the next slides over it (requested scroll effect). */}
-      <div className="relative w-full max-w-[1600px] mx-auto">
-        {surfaces.map((surface, index) => {
-          const inset = Math.max(0, (surfaces.length - 1 - index) * 0.6);
-          return (
-            <div key={surface.title} className="sticky h-[78vh] md:h-[80vh] mb-[6vh]" style={{ top: `${88 + index * 10}px`, paddingLeft: `${inset}rem`, paddingRight: `${inset}rem` }}>
-              <Link to={surface.link!} className="group grid h-full grid-rows-[11rem_1fr] md:grid-rows-1 md:grid-cols-2 gap-3 md:gap-4 rounded-[2rem] md:rounded-[2.5rem] bg-background">
-                <div className={`relative flex flex-col justify-center items-center text-center rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-12 ${index % 2 ? "bg-foreground text-background" : "bg-kalea-tan/25 text-foreground"} ${index % 2 ? "md:order-2" : ""}`}>
-                  <div className="mb-5"><UsageBadges indoor={surface.indoor} outdoor={surface.outdoor} tone={index % 2 ? "dark" : "light"} showLabel={false} /></div>
-                  <span className={`text-xs uppercase tracking-[0.25em] mb-4 ${index % 2 ? "text-kalea-tan" : "text-foreground/50"}`}>0{index + 1}</span>
-                  <h3 className={`text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-heading font-bold mb-3 md:mb-5 whitespace-nowrap ${index % 2 ? "text-kalea-tan" : ""}`}>{surface.title}</h3>
-                  <p className={`text-base md:text-lg font-light max-w-md leading-relaxed mb-8 ${index % 2 ? "text-kalea-cream/80" : "text-foreground/70"}`}>{surface.description}</p>
-                  <span className={`inline-flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-medium transition-colors ${index % 2 ? "border-kalea-tan text-kalea-tan group-hover:bg-kalea-tan group-hover:text-foreground" : "border-foreground group-hover:bg-foreground group-hover:text-background"}`}>
-                    {t('surfaces.discover')}
-                    <ArrowRight size={14} className="transition-transform duration-500 group-hover:translate-x-1" />
-                  </span>
-                </div>
-                <div className="relative order-first md:order-none overflow-hidden rounded-[2rem] md:rounded-[2.5rem]">
-                  <img src={surface.image} alt={surface.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-105" />
-                </div>
-              </Link>
-            </div>
-          );
-        })}
+      {/* Stacked cards: each pins, then shrinks and fades as the next one slides over it (requested scroll effect). */}
+      <div ref={stackRef} className="relative w-full max-w-[1600px] mx-auto">
+        {surfaces.map((surface, index) => (
+          <StackCard key={surface.title} surface={surface} index={index} total={surfaces.length} progress={scrollYProgress} discover={t('surfaces.discover')} />
+        ))}
       </div>
 
       {/* Bottom connector text */}
