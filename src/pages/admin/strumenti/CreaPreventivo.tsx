@@ -1324,7 +1324,7 @@ export default function CreaPreventivo() {
   const [terminiCustom, setTerminiCustom] = useState<string | null>(null);
   const [appalto, setAppalto] = useState(false);
   const [appaltoTipo, setAppaltoTipo] = useState<PublicTenderKind>("lavorazioni");
-  const tenderMarker: unknown[] = (appalto || serviziB.length > 0) ? [1] : [];
+  const tenderMarker: unknown[] = appalto ? [1] : [];
 
   // In regime appalto il testo cambia tra sola posa e fornitura + posa.
   const standardTerms = QUOTE_TERMS[tipoPreventivo] || t.termini_testo;
@@ -1337,6 +1337,7 @@ export default function CreaPreventivo() {
     if (shouldPrefillSalPagamenti(serviziB, next, pagamenti)) setPagamenti(publicTenderPagamenti());
     if (!isPublicTenderQuote(serviziB) && isPublicTenderQuote(next)) {
       setAppaltoTipo((current) => preservePublicTenderKind(current));
+      setAppalto(true);
     }
     setServiziB(next);
   };
@@ -1644,7 +1645,7 @@ export default function CreaPreventivo() {
         if (d.metodoTrasporto) setMetodoTrasporto(d.metodoTrasporto);
         if (d.showCondizioniFornitura != null) setShowCondizioniFornitura(!!d.showCondizioniFornitura);
         if (d.tipoPreventivo) setTipoPreventivo(d.tipoPreventivo);
-        setAppalto(!!d.appalto);
+        setAppalto(d.appaltoScelta ? !!d.appalto : (!!d.appalto || (Array.isArray(d.catalog?.serviziB) && d.catalog.serviziB.length > 0)));
         setAppaltoTipo(d.appaltoTipo === "fornitura_posa" ? "fornitura_posa" : "lavorazioni");
         if (typeof d.terminiCustom === "string") setTerminiCustom(d.terminiCustom);
 
@@ -1860,7 +1861,7 @@ export default function CreaPreventivo() {
         dataInizioLavori, dataFineLavori,
         incPosa, incTapp, incTrasporto, kmDist, righeMat, pagamenti,
         ivaRate, reverseCharge, metodoTrasporto, tempiConsegna, tipoPagamento, tonalita, showCondizioniFornitura,
-        tipoPreventivo, terminiCustom, appalto, appaltoTipo,
+        tipoPreventivo, terminiCustom, appalto, appaltoTipo, appaltoScelta: true,
 
         wcSel, noteCliente, noteInterne, calc, lingua, stato, overrides,
         catalog: { articoli, accessori, servizi, serviziB },
