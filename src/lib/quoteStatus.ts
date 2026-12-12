@@ -95,6 +95,31 @@ export function quoteStatusLabel(status?: string | null): string {
   return QUOTE_STATUS_LABELS[normalizeQuoteStatus(status)];
 }
 
+export type QuoteEditorStatus = 'bozza' | 'inviato' | 'accettato' | 'rifiutato';
+
+const EDITOR_STATUS_TO_DB: Record<QuoteEditorStatus, QuoteStatusKey> = {
+  bozza: 'draft',
+  inviato: 'sent',
+  accettato: 'accepted',
+  rifiutato: 'rejected',
+};
+
+/** Aggiornamento condiviso tra editor e salvataggio completo del preventivo. */
+export function buildQuoteStatusUpdate(
+  nextStatus: QuoteEditorStatus,
+  currentStatus?: string | null,
+  sentAt = new Date().toISOString(),
+): { status: QuoteStatusKey; sent_date?: string } {
+  const current = normalizeQuoteStatus(currentStatus);
+  const status = nextStatus === 'accettato' && (current === 'converted' || current === 'invoiced')
+    ? current
+    : EDITOR_STATUS_TO_DB[nextStatus];
+  return {
+    status,
+    ...(nextStatus === 'inviato' ? { sent_date: sentAt } : {}),
+  };
+}
+
 /**
  * Anti-doppio conteggio: un preventivo può essere vinto (o perso) una sola volta.
  * Quando un preventivo vinto è già stato convertito in vendita, il suo valore

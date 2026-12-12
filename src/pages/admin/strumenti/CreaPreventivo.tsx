@@ -10,6 +10,7 @@ import { DEFAULT_CREW_SETTINGS } from '@/lib/crewCosts';
 import QuoteCatalogSections, { catalogLinesTotal, type CatalogLine } from "@/components/admin/quotes/QuoteCatalogSections";
 import { takeImportedQuote, type ImportedLine } from "@/lib/quoteImport";
 import { ensureLeadForQuote } from "@/lib/quoteCrm";
+import { buildQuoteStatusUpdate } from "@/lib/quoteStatus";
 import { PRICING_KEY_DEFAULTS, resolvePricingKey } from "@/pages/admin/strumenti/_shared";
 import { QUOTE_TYPES, QUOTE_TERMS, type QuoteType } from "@/data/quoteTerms";
 import { PUBLIC_TENDER_TERMS } from "@/data/quotePublicTenderTerms";
@@ -196,10 +197,10 @@ function Slider({ label, min, max, value, step, onChange, format, unit, editable
   );
 }
 
-function Btn({ active, onClick, children, color }: any) {
+function Btn({ active, onClick, children, color, disabled = false }: any) {
   return (
-    <button onClick={onClick} style={{
-      padding:"5px 14px",borderRadius:20,border:"1px solid",cursor:"pointer",fontSize:12,fontWeight:500,
+    <button onClick={onClick} disabled={disabled} style={{
+      padding:"5px 14px",borderRadius:20,border:"1px solid",cursor:disabled?"wait":"pointer",fontSize:12,fontWeight:500,opacity:disabled?0.65:1,
       background:active?(color||"#1A1A2E"):"transparent",
       color:active?"#fff":(color||"#475569"),
       borderColor:active?(color||"#1A1A2E"):"#E6E9F0",
@@ -1301,6 +1302,7 @@ export default function CreaPreventivo() {
   const [noteCliente, setNoteCliente] = useState("");
   const [noteInterne, setNoteInterne] = useState("");
   const [stato, setStato] = useState<"bozza"|"inviato"|"accettato"|"rifiutato">("bozza");
+  const [statusSaving, setStatusSaving] = useState(false);
   const [saving, setSaving] = useState(false);
   const [preventivoId, setPreventivoId] = useState<string|null>(null);
   const [errors, setErrors] = useState<Set<string>>(new Set());
@@ -1882,7 +1884,6 @@ export default function CreaPreventivo() {
         importo: (Number(r.quantity) || 0) * (Number(r.unit_price) || 0) * (1 - (Number(r.discount_pct) || 0) / 100),
       });
 
-      const statusMap: any = { bozza: "draft", inviato: "sent", accettato: "accepted", rifiutato: "rejected" };
       const items = [
         prodotto && {
           type: "prodotto",
@@ -1931,16 +1932,17 @@ export default function CreaPreventivo() {
       // Non perdere i collegamenti/stati esistenti (lead d'origine, preventivo già convertito)
       let prev: any = null;
       if (preventivoId) {
-        const { data: p } = await supabase.from("quotes").select("lead_id, customer_id, status").eq("id", preventivoId).maybeSingle();
+        const { data: p } = await supabase.from("quotes").select("lead_id, customer_id, status, sent_date").eq("id", preventivoId).maybeSingle();
         prev = p;
       }
-      let nextStatus = statusMap[stato] || "draft";
-      if (stato === "accettato" && ["converted", "invoiced"].includes(prev?.status)) nextStatus = prev.status;
+      const statusUpdate = buildQuoteStatusUpdate(stato, prev?.status);
+      const nextStatus = statusUpdate.status;
       const quotePayload: any = {
         customer_id: link?.source === "customer" ? link.id : (prev?.customer_id ?? null),
         lead_id: link?.source === "lead" ? link.id : (prev?.lead_id ?? null),
         quote_number: num,
         status: nextStatus,
+        ...(nextStatus === "sent" && !prev?.sent_date ? { sent_date: statusUpdate.sent_date } : {}),
         total_amount: Math.round(calc.totaleIva * 100) / 100,
         vat_amount: Math.round(calc.iva * 100) / 100,
         vat_included: true,
@@ -2030,6 +2032,51 @@ export default function CreaPreventivo() {
 
   const statoColor: Record<string,string> = { bozza:"#64748B", inviato:"#0C447C", accettato:"#27500A", rifiutato:"#A32D2D" };
   const statoLabel: Record<string,string> = { bozza:"Bozza", inviato:"Inviato", accettato:"Accettato", rifiutato:"Rifiutato" };
+
+  // I pulsanti di stato aggiornano subito il preventivo condiviso: elenco,
+  // schede CRM e conteggi non devono aspettare il salvataggio completo.
+  const cambiaStato = async (next: "bozza"|"inviato"|"accettato"|"rifiutato") => {
+    if (statusSaving || saving || next === stato) return;
+    if (editId && !preventivoId) {
+      toast.info("Attendi il caricamento del preventivo.");
+      return;
+    }
+    const previous = stato;
+    setStato(next);
+    if (!preventivoId) {
+      toast.info("Stato impostato: salva il preventivo per sincronizzarlo.");
+      return;
+    }
+    setStatusSaving(true);
+    try {
+      const { data: current, error: readError } = await supabase
+        .from("quotes")
+        .select("status,quote_data")
+        .eq("id", preventivoId)
+        .maybeSingle();
+      if (readError) throw readError;
+      if (!current) throw new Error("Preventivo non trovato");
+      const statusUpdate = buildQuoteStatusUpdate(next, current.status);
+      const currentQuoteData = current.quote_data && typeof current.quote_data === "object" ? current.quote_data : {};
+      const { data: updated, error } = await supabase
+        .from("quotes")
+        .update({
+          ...statusUpdate,
+          quote_data: { ...currentQuoteData, stato: next },
+        })
+        .eq("id", preventivoId)
+        .select("id,status")
+        .maybeSingle();
+      if (error) throw error;
+      if (!updated) throw new Error("Permessi insufficienti per aggiornare questo preventivo");
+      toast.success(`Preventivo segnato come ${statoLabel[next]}`);
+    } catch (e: any) {
+      setStato(previous);
+      toast.error("Stato non aggiornato: " + (e?.message || "errore sconosciuto"));
+    } finally {
+      setStatusSaving(false);
+    }
+  };
 
   const card: any = { background:"#fff", border:"1px solid #E6E9F0", borderRadius:12, padding:"18px 22px", marginBottom:16 };
   const sectionTitle: any = { fontSize:11, fontWeight:500, color:"#64748B", textTransform:"uppercase", letterSpacing:".07em", marginBottom:14, paddingBottom:8, borderBottom:"1px solid #E6E9F0" };
@@ -2140,7 +2187,7 @@ export default function CreaPreventivo() {
         </div>
         <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
           {(["bozza","inviato","accettato","rifiutato"] as const).map(s=>(
-            <Btn key={s} active={stato===s} onClick={()=>setStato(s)} color={statoColor[s]}>{statoLabel[s]}</Btn>
+            <Btn key={s} active={stato===s} onClick={()=>cambiaStato(s)} disabled={statusSaving || saving || !!(editId && !preventivoId)} color={statoColor[s]}>{statoLabel[s]}</Btn>
           ))}
         </div>
       </div>
@@ -2155,12 +2202,12 @@ export default function CreaPreventivo() {
               boxShadow:step===Number(n)?"0 1px 3px rgba(0,0,0,.1)":"none"}}>{n}. {l}</button>
         ))}
         {stato === "accettato" ? (
-          <button onClick={()=>{ setStato("bozza"); setStep(1); toast.info("Preventivo sbloccato per modifica"); }}
+          <button onClick={()=>{ cambiaStato("bozza"); setStep(1); }} disabled={statusSaving || saving}
             style={{marginLeft:8,padding:"8px 14px",borderRadius:8,border:"1px solid #E6E9F0",background:"#fff",cursor:"pointer",fontSize:12,color:"#475569"}}>
             🔓 Sblocca per modifica
           </button>
         ) : preventivoId && (
-          <button onClick={()=>{ setStato("accettato"); setStep(3); toast.success("Preventivo bloccato"); }}
+          <button onClick={()=>{ cambiaStato("accettato"); setStep(3); }} disabled={statusSaving || saving}
             style={{marginLeft:8,padding:"8px 14px",borderRadius:8,border:"1px solid #E6E9F0",background:"#fff",cursor:"pointer",fontSize:12,color:"#475569"}}>
             🔒 Blocca preventivo
           </button>
@@ -3007,7 +3054,7 @@ export default function CreaPreventivo() {
             </div>
 
             <div style={{display:"flex",gap:8}}>
-              <button onClick={salvaPreventivo} disabled={saving} style={{flex:1,padding:"11px",borderRadius:9,border:"1px solid #1A1A2E",cursor:"pointer",fontSize:14,fontWeight:500,background:"#fff",color:"#1A1A2E"}}>
+              <button onClick={salvaPreventivo} disabled={saving || statusSaving} style={{flex:1,padding:"11px",borderRadius:9,border:"1px solid #1A1A2E",cursor:"pointer",fontSize:14,fontWeight:500,background:"#fff",color:"#1A1A2E"}}>
                 {saving ? "Salvataggio…" : preventivoId ? "💾 Aggiorna preventivo" : "💾 Salva preventivo"}
               </button>
               <button onClick={()=>setStep(2)} style={{flex:1,padding:"11px",borderRadius:9,border:"none",cursor:"pointer",fontSize:14,fontWeight:500,background:"#1A1A2E",color:"#fff"}}>
@@ -3025,7 +3072,7 @@ export default function CreaPreventivo() {
             <button data-quote-export onClick={generaPDF} disabled={exportingPdf} style={{padding:"10px 24px",borderRadius:9,border:"none",cursor:"pointer",fontSize:14,fontWeight:500,background:calc.marginePct>MARGINE_BLOCCO?"#1A1A2E":"#64748B",color:"#fff"}}>
               {exportingPdf ? 'Generazione PDF…' : '🖨 Stampa / Salva PDF'}
             </button>
-            <button onClick={salvaPreventivo} disabled={saving} style={{padding:"10px 24px",borderRadius:9,border:"1px solid #1A1A2E",cursor:"pointer",fontSize:14,fontWeight:500,background:"#fff",color:"#1A1A2E"}}>
+            <button onClick={salvaPreventivo} disabled={saving || statusSaving} style={{padding:"10px 24px",borderRadius:9,border:"1px solid #1A1A2E",cursor:"pointer",fontSize:14,fontWeight:500,background:"#fff",color:"#1A1A2E"}}>
               {saving ? "Salvataggio…" : preventivoId ? "💾 Aggiorna" : "💾 Salva preventivo"}
             </button>
           </div>

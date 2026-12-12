@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { normalizeVatRate } from '@/lib/finance';
+import { quoteStatusLabel } from '@/lib/quoteStatus';
 import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -798,7 +799,7 @@ const CustomerDetailSheet = ({ customerId, open, onClose, onUpdate }: CustomerDe
                         <div className="flex justify-between items-start">
                           <div>
                             <span className="font-medium">{quote.quote_number || `#${quote.id.slice(0,6)}`}</span>
-                            <Badge variant="outline" className="ml-2 text-xs">{quote.status}</Badge>
+                            <Badge variant="outline" className="ml-2 text-xs">{quoteStatusLabel(quote.status)}</Badge>
                           </div>
                           <span className="font-bold">€{(quote.total_amount || 0).toLocaleString()}</span>
                         </div>

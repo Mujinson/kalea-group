@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { FileText, Loader2 } from 'lucide-react';
+import { quoteStatusLabel } from '@/lib/quoteStatus';
 
 const eur = (n: number) =>
   new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
@@ -70,7 +71,7 @@ const CommercialeQuotes = () => {
               className="text-[10px] uppercase tracking-wider px-2 py-1 rounded-full text-white shrink-0"
               style={{ background: statusColor(q.status) }}
             >
-              {q.status || 'bozza'}
+              {quoteStatusLabel(q.status)}
             </span>
           </div>
 

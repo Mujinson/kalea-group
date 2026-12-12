@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
+import { quoteStatusLabel } from "@/lib/quoteStatus";
 
 interface Props { leadId: string }
 
@@ -54,7 +55,7 @@ export default function LeadPreventivi({ leadId }: Props) {
             </div>
             <div className="text-right">
               <div className="font-semibold">€ {Number(p.total_amount || 0).toLocaleString("it-IT", { minimumFractionDigits: 2 })}</div>
-              <Badge className={statoColor[p.status] || "bg-gray-100"} variant="secondary">{p.status}</Badge>
+              <Badge className={statoColor[p.status] || "bg-gray-100"} variant="secondary">{quoteStatusLabel(p.status)}</Badge>
             </div>
           </div>
         ))}
