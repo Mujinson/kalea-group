@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Navigation, Loader2, MapPin, Users, UserPlus, HardHat, RefreshCw } from 'lucide-react';
 import { CrmPageHeader } from '@/components/admin/CrmShell';
 import { fetchAllRows } from '@/lib/fetchAllRows';
+import { siteMapItems, municipalityName, type SiteMapRecord } from '@/lib/territorialMap';
 
 // Fix Leaflet default icon issue
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -67,11 +68,20 @@ const setGeoCache = (cache: Record<string, { lat: number; lng: number }>) => {
   localStorage.setItem(NOMINATIM_CACHE_KEY, JSON.stringify(cache));
 };
 
+let lastGeocodeRequest = 0;
+const waitForGeocode = async (signal: AbortSignal) => {
+  const delay = Math.max(0, 1100 - (Date.now() - lastGeocodeRequest));
+  if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+  signal.throwIfAborted();
+  lastGeocodeRequest = Date.now();
+};
+
 const geocodeAddress = async (
   address: string,
   city: string | null,
   province: string | null,
-  region: string | null
+  region: string | null,
+  signal: AbortSignal
 ): Promise<{ lat: number; lng: number } | null> => {
   const parts = [address, city, province, region, 'Italia'].filter(Boolean);
   const query = parts.join(', ');
@@ -81,10 +91,12 @@ const geocodeAddress = async (
   if (cache[query]) return cache[query];
 
   try {
+    await waitForGeocode(signal);
     const res = await fetch(
       `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1&countrycodes=it`,
-      { headers: { 'User-Agent': 'KaleaCRM/1.0' } }
+      { signal }
     );
+    if (!res.ok) throw new Error(`Geocodifica: ${res.status}`);
     const data = await res.json();
     if (data.length > 0) {
       const result = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
@@ -95,12 +107,14 @@ const geocodeAddress = async (
 
     // Fallback: try city + province only
     if (city) {
-      const fallbackQuery = [city, province, 'Italia'].filter(Boolean).join(', ');
+      const fallbackQuery = [municipalityName(city), 'Italia'].filter(Boolean).join(', ');
       if (cache[fallbackQuery]) return cache[fallbackQuery];
+      await waitForGeocode(signal);
       const res2 = await fetch(
         `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(fallbackQuery)}&limit=1&countrycodes=it`,
-        { headers: { 'User-Agent': 'KaleaCRM/1.0' } }
+        { signal }
       );
+      if (!res2.ok) throw new Error(`Geocodifica: ${res2.status}`);
       const data2 = await res2.json();
       if (data2.length > 0) {
         const result = { lat: parseFloat(data2[0].lat), lng: parseFloat(data2[0].lon) };
@@ -110,7 +124,7 @@ const geocodeAddress = async (
       }
     }
   } catch (err) {
-    console.error('Geocoding error:', err);
+    if (!signal.aborted) console.error('Geocoding error:', err);
   }
   return null;
 };
@@ -136,34 +150,38 @@ const AdminMap = () => {
   const [filter, setFilter] = useState<'all' | 'lead' | 'customer' | 'cantiere'>('all');
   const [geocodeProgress, setGeocodeProgress] = useState({ done: 0, total: 0 });
 
-  const { data: leads } = useQuery({
+  const [unlocated, setUnlocated] = useState<{ id: string; type: MapPoint['type']; name: string }[]>([]);
+  const [retry, setRetry] = useState(0);
+
+  const { data: leads, isPending: leadsPending, error: leadsError, refetch: refetchLeads } = useQuery({
     queryKey: ['map-leads'],
     queryFn: async () => {
       return fetchAllRows(supabase.from('leads').select('id, name, company_name, address, city, province, region, pipeline_stage'));
     },
   });
 
-  const { data: customers } = useQuery({
+  const { data: customers, isPending: customersPending, error: customersError, refetch: refetchCustomers } = useQuery({
     queryKey: ['map-customers'],
     queryFn: async () => {
       return fetchAllRows(supabase.from('customers').select('id, first_name, last_name, company_name, address, city, province, region, customer_type'));
     },
   });
 
-  const { data: cantieri } = useQuery({
+  const { data: cantieri, isPending: sitesPending, error: sitesError, refetch: refetchSites } = useQuery({
     queryKey: ['map-cantieri'],
     queryFn: async () => {
-      const { data } = await supabase.from('construction_sites').select('id, title, address, city, province, region, tipologia');
-      return data || [];
+      return fetchAllRows<SiteMapRecord>(supabase.from('construction_sites')
+        .select('id, title, status, address, city, province, region, latitude, longitude').order('id'));
     },
   });
 
   useEffect(() => {
+    const controller = new AbortController();
     const geocodeAll = async () => {
-      if (!leads && !customers && !cantieri) return;
+      if (leadsPending || customersPending || sitesPending) return;
       setLoading(true);
 
-      const items: { id: string; type: MapPoint['type']; name: string; address: string | null; city: string | null; province: string | null; region: string | null; extra?: string }[] = [];
+      const items: { id: string; type: MapPoint['type']; name: string; address: string | null; city: string | null; province: string | null; region: string | null; coords?: { lat: number; lng: number } | null; extra?: string }[] = [...siteMapItems(cantieri || [])];
 
       (leads || []).forEach((l) => {
         items.push({
@@ -183,21 +201,18 @@ const AdminMap = () => {
         });
       });
 
-      (cantieri || []).forEach((s) => {
-        items.push({
-          id: s.id, type: 'cantiere',
-          name: s.title,
-          address: s.address, city: s.city, province: s.province, region: s.region,
-          extra: s.tipologia,
-        });
-      });
-
-      setGeocodeProgress({ done: 0, total: items.length });
+      const selectedItems = filter === 'all' ? items : items.filter(item => item.type === filter);
+      setMapPoints([]);
+      setUnlocated([]);
+      setGeocodeProgress({ done: 0, total: selectedItems.length });
       const points: MapPoint[] = [];
+      const missing: typeof unlocated = [];
 
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        const coords = await geocodeAddress(item.address || '', item.city, item.province, item.region);
+      for (let i = 0; i < selectedItems.length; i++) {
+        if (controller.signal.aborted) return;
+        const item = selectedItems[i];
+        const coords = item.coords || await geocodeAddress(item.address || '', item.city, item.province, item.region, controller.signal);
+        if (controller.signal.aborted) return;
         if (coords) {
           points.push({
             id: item.id,
@@ -212,13 +227,11 @@ const AdminMap = () => {
             extra: item.extra,
           });
         }
-        setGeocodeProgress({ done: i + 1, total: items.length });
-        // Rate limit Nominatim (1 req/sec) - skip delay if cached
-        const cache = getGeoCache();
-        const parts = [item.address, item.city, item.province, item.region, 'Italia'].filter(Boolean).join(', ');
-        if (!cache[parts]) {
-          await new Promise((r) => setTimeout(r, 1100));
-        }
+        if (!coords) missing.push({ id: item.id, type: item.type, name: item.name });
+        setMapPoints([...points]);
+        setUnlocated([...missing]);
+        setGeocodeProgress({ done: i + 1, total: selectedItems.length });
+
       }
 
       setMapPoints(points);
@@ -226,7 +239,8 @@ const AdminMap = () => {
     };
 
     geocodeAll();
-  }, [leads, customers, cantieri]);
+    return () => controller.abort();
+  }, [leads, customers, cantieri, leadsPending, customersPending, sitesPending, retry, filter]);
 
   const filteredPoints = useMemo(() => {
     if (filter === 'all') return mapPoints;
@@ -234,11 +248,11 @@ const AdminMap = () => {
   }, [mapPoints, filter]);
 
   const counts = useMemo(() => ({
-    all: mapPoints.length,
-    lead: mapPoints.filter((p) => p.type === 'lead').length,
-    customer: mapPoints.filter((p) => p.type === 'customer').length,
-    cantiere: mapPoints.filter((p) => p.type === 'cantiere').length,
-  }), [mapPoints]);
+    all: (leads?.length || 0) + (customers?.length || 0) + (cantieri?.length || 0),
+    lead: leads?.length || 0,
+    customer: customers?.length || 0,
+    cantiere: cantieri?.length || 0,
+  }), [leads, customers, cantieri]);
 
   return (
     <div className="space-y-4">
@@ -281,6 +295,15 @@ const AdminMap = () => {
         </Button>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+        <span>{filteredPoints.length} sulla mappa / {counts[filter]} totali</span>
+        <Button variant="outline" size="sm" disabled={loading} onClick={() => {
+          void refetchLeads(); void refetchCustomers(); void refetchSites(); setRetry(n => n + 1);
+        }}><RefreshCw className="mr-2 h-4 w-4" /> Aggiorna mappa</Button>
+      </div>
+      {(leadsError || customersError || sitesError) && (
+        <p role="alert" className="text-sm text-destructive">Non è stato possibile caricare tutti i dati. Riprova con Aggiorna mappa.</p>
+      )}
       {/* Loading state */}
       {loading && (
         <div className="flex items-center gap-3 p-4 bg-muted/50 rounded-xl">
@@ -353,6 +376,16 @@ const AdminMap = () => {
         </MapContainer>
       </div>
 
+      {!loading && unlocated.filter(p => filter === 'all' || p.type === filter).length > 0 && (
+        <div className="space-y-2 text-sm">
+          <p className="font-medium">Senza posizione sulla mappa</p>
+          <ul className="space-y-1 text-muted-foreground">
+            {unlocated.filter(p => filter === 'all' || p.type === filter).map(p => (
+              <li key={`${p.type}-${p.id}`}>{p.name} — indirizzo mancante o non localizzato</li>
+            ))}
+          </ul>
+        </div>
+      )}
       {/* Legend */}
       <div className="flex items-center gap-6 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-orange-500" /> Lead</span>
