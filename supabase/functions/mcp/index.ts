@@ -183,7 +183,7 @@ var create_lead_default = defineTool5({
 });
 
 // src/lib/mcp/index.ts
-var projectRef = "";
+var projectRef = "ulvnhevuqhcmgxuexdil";
 var mcp_default = defineMcp({
   name: "kalea-crm-mcp",
   title: "Kal\u0113a CRM",
