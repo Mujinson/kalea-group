@@ -61,6 +61,8 @@
 - [x] Lista Kanban per fase + Elenco + Mappa; card telefono con Chiama/WhatsApp/Naviga
 - [x] Automazioni: verbale+foto DOPO per Finito, attività "emetti fattura", chiusura a incasso completo
 - [x] Fase 1: vista site_financials, venduto netto, tariffe in Impostazioni (partenza Alzano), card a 6 schede, Economia cantieri unica
+- [x] Coerenza numeri in tutto il CRM (clienti, vendite, dashboard, Previsto preventivo, assistente) + test
+- [ ] Commissioni: decidere se restano su imponibile/margine salvato (chiesto a Gabriel)
 - [ ] Fase 2+: km e responsabile in Generale, documenti per categoria (in attesa di approvazione)
 - [ ] Schedulatore squadre con eventi Pioggia/Ferie/Malattia/Subappalto
 - [ ] Telefono: barra in basso e pulsante + fotocamera

@@ -1,5 +1,5 @@
-import { loadSiteRates } from '@/lib/siteFinancials';
-import type { SiteRates } from '@/lib/siteEconomics';
+import { useSitesFinancials } from '@/hooks/useSitesFinancials';
+import { groupFinancials } from '@/lib/siteFinancials';
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { isQuoteWon, isQuoteLost, isQuotePending, dedupeWonQuotes } from '@/lib/quoteStatus';
 import { useNavigate } from 'react-router-dom';
@@ -9,7 +9,7 @@ import { useRealtimeSubscription } from '@/hooks/useRealtimeSubscription';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { computeRevenueSummary } from '@/lib/revenueSources';
-import { computeAllSitesEconomics, OUTCOME_META, type AttendanceOverrideRow, type SiteTravelSettings } from '@/lib/siteEconomics';
+import { OUTCOME_META, type AttendanceOverrideRow, type SiteTravelSettings } from '@/lib/siteEconomics';
 import FinanceOverviewBlock from '@/components/admin/FinanceOverviewBlock';
 import RevenueFunnelBlock from '@/components/admin/RevenueFunnelBlock';
 import CrewCostDashboardBlock from '@/components/admin/CrewCostDashboardBlock';
@@ -267,8 +267,6 @@ const AdminOverview = () => {
   const [siteOverrides, setSiteOverrides] = useState<AttendanceOverrideRow[]>([]);
   const [trasfertaKm, setTrasfertaKm] = useState<number>(150);
   const [travelSettings, setTravelSettings] = useState<SiteTravelSettings | null>(null);
-  const [siteRates, setSiteRates] = useState<SiteRates | null>(null);
-  useEffect(() => { loadSiteRates().then(setSiteRates).catch(() => setSiteRates(null)); }, []);
   const [goal, setGoal] = useState<number>(400000);
 
   const fetchAll = useCallback(async () => {
@@ -431,23 +429,14 @@ const AdminOverview = () => {
     };
   }, [sites]);
 
-  const sitesEconomicsMap = useMemo(
-    () =>
-      computeAllSitesEconomics({
-        sites,
-        quotes,
-        sales,
-        materials: siteMaterials,
-        expenses: siteExpenses,
-        timeEntries: workerTimeEntries,
-        workers,
-        overrides: siteOverrides,
-        trasfertaKm,
-        travelSettings,
-        rates: siteRates,
-      }),
-    [sites, quotes, sales, siteMaterials, siteExpenses, workerTimeEntries, workers, siteOverrides, trasfertaKm, travelSettings, siteRates]
-  );
+  // UN NUMERO, UN POSTO: numeri cantiere dalla fonte unica (venduto netto, utile sul netto).
+  const { data: siteFin } = useSitesFinancials();
+  const bySale = useMemo(() => groupFinancials(siteFin, 'saleId'), [siteFin]);
+  const sitesEconomicsMap = useMemo(() => {
+    const m = new Map<string, any>();
+    for (const [id, f] of siteFin || []) m.set(id, { ...f.eco, netRevenue: f.sold, netProfit: f.margin, netOutcome: f.outcome, marginWithPlanned: f.marginWithPlanned, outcomeWithPlanned: f.outcomeWithPlanned });
+    return m;
+  }, [siteFin]);
 
   const siteEconomicsRows = useMemo(
     () =>
@@ -530,12 +519,18 @@ const AdminOverview = () => {
     for (let i = 11; i >= 0; i--) {
       const ms = startOfMonth(subMonths(now, i)), me = endOfMonth(ms);
       const rev = computeRevenueSummary(paymentSchedules as any[], customerInvoices as any[], (d) => !!d && inRange(d, ms, me)).fatturato;
-      const mSales = sales.filter(s => inRange(s.sale_date, ms, me) && Number(s.margin_percentage) > 0);
-      const mgn = mSales.length ? mSales.reduce((s, x) => s + Number(x.margin_percentage || 0), 0) / mSales.length : 0;
+      // Margine del mese: cantieri collegati (fonte unica); vendite senza cantiere col valore salvato.
+      let mSold = 0, mMargin = 0;
+      for (const x of sales.filter(s => inRange(s.sale_date, ms, me))) {
+        const t = bySale.get(x.id);
+        if (t) { mSold += t.sold; mMargin += t.margin; }
+        else if (Number(x.subtotal_amount) > 0) { mSold += Number(x.subtotal_amount); mMargin += Number(x.margin_amount || 0); }
+      }
+      const mgn = mSold > 0 ? (mMargin / mSold) * 100 : 0;
       arr.push({ month: format(ms, 'MMM', { locale: it }), fatturato: rev, margine: Number(mgn.toFixed(1)) });
     }
     return arr;
-  }, [paymentSchedules, customerInvoices, sales]);
+  }, [paymentSchedules, customerInvoices, sales, bySale]);
 
   const stato6 = useMemo(() => {
     const arr: { month: string; accettati: number; attesa: number; rifiutati: number }[] = [];

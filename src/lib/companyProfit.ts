@@ -1,4 +1,5 @@
 import { isQuoteWon } from './quoteStatus';
+import { quotePlannedNet } from './quotePlanned';
 import { computeAccounting, DEFAULT_EXTRAS, type AccRow } from './quoteAccounting';
 import { computeCrew, DEFAULT_CREW_SETTINGS } from './crewCosts';
 
@@ -40,7 +41,7 @@ export function buildJobs(quotes:any[],sales:any[],products:any[],settings:any,c
  for(const q of quotes.filter(q=>isQuoteWon(q.status))){
  const sale=sales.find(s=>s.quote_id===q.id||s.id===q.converted_sale_id); if(sale)usedSales.add(sale.id);
  const net=q.quote_data?.calc?.prezzoNetto;
- const revenue=net!=null?money(net):q.total_amount!=null&&q.vat_amount!=null?money(q.total_amount-q.vat_amount):0;
+ const revenue=quotePlannedNet(q);
  out.push({key:`quote:${q.id}`,quoteId:q.id,saleId:sale?.id,label:[q.quote_number,q.quote_data?.cliente?.nome||q.customer_name||q.title].filter(Boolean).join(' · '),date:(q.accepted_date||q.created_at||'').slice(0,10),revenue,estimate:legacyEstimate(q,products,settings),complete:closures.some(c=>c.quote_id===q.id&&c.costs_complete),actual:0,replacement:0,forecastCost:0,profit:0,warnings:net==null?['Netto da verificare']:[]});
  }
  for(const s of sales){if(usedSales.has(s.id))continue;out.push({key:`sale:${s.id}`,saleId:s.id,label:s.customer_name||'Vendita',date:(s.sale_date||s.created_at||'').slice(0,10),revenue:money(s.subtotal_amount),estimate:{total:0,labor:0,known:false},complete:false,actual:0,replacement:0,forecastCost:0,profit:0,warnings:['Vendita senza collegamento: verificare eventuale doppione']});}

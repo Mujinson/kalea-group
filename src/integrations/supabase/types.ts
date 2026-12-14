@@ -6276,6 +6276,34 @@ export type Database = {
       }
     }
     Views: {
+      customer_financials: {
+        Row: {
+          collected_total: number | null
+          customer_id: string | null
+          invoiced_total: number | null
+          site_count: number | null
+          sold_gross: number | null
+          sold_net: number | null
+          sold_vat: number | null
+          to_collect: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "construction_sites_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "construction_sites_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "v_customer_receivables"
+            referencedColumns: ["customer_id"]
+          },
+        ]
+      }
       site_financials: {
         Row: {
           collected_total: number | null

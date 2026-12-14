@@ -1,3 +1,6 @@
+import { useSitesFinancials } from '@/hooks/useSitesFinancials';
+import { groupFinancials, sumFinancials } from '@/lib/siteFinancials';
+import { fmtEur } from '@/lib/finance';
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -225,8 +228,12 @@ const AdminCustomers = () => {
   });
 
   const regions = [...new Set(customers.map(c => c.region).filter(Boolean))];
-  const totalValue = customers.reduce((sum, c) => sum + (c.total_value || 0), 0);
-  const totalMargin = customers.reduce((sum, c) => sum + (c.total_margin || 0), 0);
+  // Valori dalla fonte unica (somma dei cantieri del cliente, venduto netto); total_value/total_margin salvati non si usano più.
+  const { data: siteFin } = useSitesFinancials();
+  const byCustomer = groupFinancials(siteFin, 'customerId');
+  const custTotals = sumFinancials(customers.flatMap((c) => siteFin ? [...siteFin.values()].filter((f) => f.customerId === c.id) : []));
+  const totalValue = custTotals.sold;
+  const totalMargin = custTotals.margin;
 
   return (
     <div className="space-y-4">
@@ -366,8 +373,8 @@ const AdminCustomers = () => {
       <CrmKpiRow>
         <CrmKpiTile label="Totale Clienti" value={customers.length} color="blue" icon={<Users className="w-4 h-4" />} />
         <CrmKpiTile label="Opportunity" value={customers.filter(c => c.status === 'opportunity').length + leadsCount} color="orange" />
-        <CrmKpiTile label="Valore Totale" value={`€${totalValue.toLocaleString()}`} color="green" icon={<TrendingUp className="w-4 h-4" />} />
-        <CrmKpiTile label="Margine Totale" value={`€${totalMargin.toLocaleString()}`} color="emerald" icon={<TrendingUp className="w-4 h-4" />} />
+        <CrmKpiTile label="Venduto netto (cantieri)" value={fmtEur(totalValue)} color="green" icon={<TrendingUp className="w-4 h-4" />} />
+        <CrmKpiTile label="Utile (cantieri)" value={fmtEur(totalMargin)} color="emerald" icon={<TrendingUp className="w-4 h-4" />} />
       </CrmKpiRow>
 
       <CrmFilterBar>
@@ -448,11 +455,19 @@ const AdminCustomers = () => {
             { key: 'city', header: 'Città', sortable: true, cell: (c) => c.city || '—' },
             {
               key: 'total_value',
-              header: 'Valore',
+              header: 'Venduto netto',
               sortable: true,
               className: 'text-right',
-              accessor: (c) => Number(c.total_value) || 0,
-              cell: (c) => (c.total_value || 0) > 0 ? <span className="font-semibold">€{c.total_value?.toLocaleString()}</span> : '—',
+              accessor: (c) => byCustomer.get(c.id)?.sold || 0,
+              cell: (c) => { const t = byCustomer.get(c.id); return t && t.sold > 0 ? <span className="font-semibold">{fmtEur(t.sold)}</span> : '—'; },
+            },
+            {
+              key: 'margin',
+              header: 'Utile',
+              sortable: true,
+              className: 'text-right',
+              accessor: (c) => byCustomer.get(c.id)?.margin || 0,
+              cell: (c) => { const t = byCustomer.get(c.id); return t ? <span className={t.margin >= 0 ? 'text-emerald-700' : 'text-red-600'}>{fmtEur(t.margin)}</span> : '—'; },
             },
             {
               key: 'created_at',

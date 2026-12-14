@@ -302,6 +302,13 @@
       "when": 1797278649627,
       "tag": "0042_site_financials_view_origine_alzano",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797279160339,
+      "tag": "0043_customer_financials_view",
+      "breakpoints": true
     }
   ]
 }

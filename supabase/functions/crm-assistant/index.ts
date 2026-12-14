@@ -167,7 +167,7 @@ async function toolGetQuoteDetail(
 ) {
   const { data: quote, error } = await admin
     .from('quotes')
-    .select('id, quote_number, status, total_amount, vat_amount, vat_rate, project_name, customer_id, lead_id, items, additional_costs, created_at, created_by, assigned_to')
+    .select('id, quote_number, status, total_amount, vat_amount, vat_rate, project_name, customer_id, lead_id, items, additional_costs, quote_data, created_at, created_by, assigned_to')
     .eq('id', args.quote_id)
     .maybeSingle();
   if (error) return { error: error.message };
@@ -211,7 +211,14 @@ async function toolGetQuoteDetail(
     costSum += cost * qty;
   }
   const discountPct = listSum > 0 ? Math.max(0, Math.round((1 - netSum / listSum) * 10000) / 100) : null;
-  const marginPct = netSum > 0 && costSum > 0 ? Math.round(((netSum - costSum) / netSum) * 10000) / 100 : null;
+  // Same formula as the CRM quote "Previsto": net price minus the saved accounting snapshot.
+  const snap = (quote as any).quote_data?.contabilita?.snapshot;
+  const netPlanned = (quote as any).quote_data?.calc?.prezzoNetto != null
+    ? Number((quote as any).quote_data.calc.prezzoNetto)
+    : (quote.total_amount != null && quote.vat_amount != null ? Number(quote.total_amount) - Number(quote.vat_amount) : 0);
+  const marginPct = snap && netPlanned > 0
+    ? Math.round(((netPlanned - Number(snap.total || 0)) / netPlanned) * 10000) / 100
+    : (netSum > 0 && costSum > 0 ? Math.round(((netSum - costSum) / netSum) * 10000) / 100 : null);
 
   return {
     id: quote.id,

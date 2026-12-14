@@ -8,7 +8,6 @@ import { Label } from '@/components/ui/label';
 import { Loader2, TrendingUp, TrendingDown, Percent, AlertTriangle } from 'lucide-react';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import {
-  computeAllSitesEconomics,
   computeSiteEconomics,
   OUTCOME_META,
   type AttendanceOverrideRow,
@@ -95,25 +94,6 @@ export default function AdminMargini() {
       const prodByCode = new Map(products.map((p: any) => [String(p.product_code || '').toUpperCase(), p]));
       const spName = new Map(sps.map((s: any) => [s.id, `${s.first_name || ''} ${s.last_name || ''}`.trim()]));
 
-      const ecoBySite = computeAllSitesEconomics({
-        sites,
-        quotes,
-        sales,
-        materials,
-        expenses,
-        timeEntries: entries,
-        workers,
-        overrides,
-        trasfertaKm,
-        travelSettings: settingsR.data
-          ? {
-              fuel_l_100km: settingsR.data.fuel_l_100km,
-              fuel_price: settingsR.data.fuel_price,
-              toll_eur_km: settingsR.data.toll_eur_km,
-            }
-          : null,
-      });
-
       // --- materiali da sale_items (per vendite senza cantiere) ---
       const matBySale = new Map<string, number>();
       for (const it of saleItems) {
@@ -134,7 +114,8 @@ export default function AdminMargini() {
         const sale: any = s.sale_id ? saleById.get(s.sale_id) : null;
         if (sale) usedSales.add(sale.id);
         const f = fin.get(s.id);
-        const eco = f?.eco ?? ecoBySite.get(s.id)!;
+        if (!f) continue;
+        const eco = f.eco;
         const sold = Number(sale?.total_amount ?? sale?.sale_price ?? 0);
         out.push({
           key: `site-${s.id}`,
@@ -143,18 +124,18 @@ export default function AdminMargini() {
           date: sale?.sale_date || s.start_date || s.planned_start_date || s.created_at?.slice(0, 10) || null,
           salespersonId: s.salesperson_id || null,
           salespersonName: String((s.salesperson_id && spName.get(s.salesperson_id)) || '—'),
-          revenue: f?.sold ?? eco.netRevenue,
+          revenue: f.sold,
           contractAmount: eco.contractAmount,
           materials: eco.materialsCost,
           labor: eco.laborCost,
           travelAndNights: eco.travelCost + eco.overnightCost,
           expenses: eco.sustainedExpenses,
           plannedExpenses: eco.plannedExpenses,
-          margin: f?.margin ?? eco.netProfit,
-          marginPct: f?.marginPct ?? eco.netProfitPct,
-          outcome: f?.outcome ?? eco.netOutcome,
-          marginWithPlanned: f?.marginWithPlanned ?? eco.marginWithPlanned,
-          outcomeWithPlanned: f?.outcomeWithPlanned ?? eco.outcomeWithPlanned,
+          margin: f.margin,
+          marginPct: f.marginPct,
+          outcome: f.outcome,
+          marginWithPlanned: f.marginWithPlanned,
+          outcomeWithPlanned: f.outcomeWithPlanned,
           siteId: s.id,
           saleId: sale?.id || null,
         });

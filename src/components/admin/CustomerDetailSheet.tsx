@@ -1,3 +1,6 @@
+import { useSitesFinancials } from '@/hooks/useSitesFinancials';
+import { groupFinancials } from '@/lib/siteFinancials';
+import { fmtEur } from '@/lib/finance';
 import { useState, useEffect, useRef } from 'react';
 import { normalizeVatRate } from '@/lib/finance';
 import { quoteStatusLabel } from '@/lib/quoteStatus';
@@ -48,6 +51,8 @@ const CUSTOMER_STATUSES = [
 ];
 
 const CustomerDetailSheet = ({ customerId, open, onClose, onUpdate }: CustomerDetailSheetProps) => {
+  const { data: siteFin } = useSitesFinancials();
+  const custFin = customerId ? groupFinancials(siteFin, "customerId").get(customerId) : undefined;
   const [customer, setCustomer] = useState<any>(null);
   const [sales, setSales] = useState<any[]>([]);
   const [visits, setVisits] = useState<any[]>([]);
@@ -576,18 +581,18 @@ const CustomerDetailSheet = ({ customerId, open, onClose, onUpdate }: CustomerDe
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
                     <Euro className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-xs text-muted-foreground">Valore Totale</span>
+                    <span className="text-xs text-muted-foreground">Venduto netto (cantieri)</span>
                   </div>
-                  <div className="text-lg font-bold">€{(customer.total_value || 0).toLocaleString()}</div>
+                  <div className="text-lg font-bold">{fmtEur(custFin?.sold || 0)}</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-3">
                   <div className="flex items-center gap-2">
                     <TrendingUp className="w-4 h-4 text-muted-foreground" />
-                    <span className="text-xs text-muted-foreground">Margine Generato</span>
+                    <span className="text-xs text-muted-foreground">Utile (cantieri)</span>
                   </div>
-                  <div className="text-lg font-bold">€{(customer.total_margin || 0).toLocaleString()}</div>
+                  <div className="text-lg font-bold">{fmtEur(custFin?.margin || 0)}</div>
                 </CardContent>
               </Card>
             </div>

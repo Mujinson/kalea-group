@@ -91,16 +91,20 @@ var list_customers_default = defineTool3({
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ status, search, limit }, ctx) => {
     if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
-    let q = sb(ctx).from("customers").select("id, company_name, first_name, last_name, email, phone, city, province, status, total_value, total_margin, created_at").order("created_at", { ascending: false }).limit(limit ?? 25);
+    let q = sb(ctx).from("customers").select("id, company_name, first_name, last_name, email, phone, city, province, status, created_at").order("created_at", { ascending: false }).limit(limit ?? 25);
     if (status) q = q.eq("status", status);
     if (search) q = q.or(`company_name.ilike.%${search}%,first_name.ilike.%${search}%,last_name.ilike.%${search}%,email.ilike.%${search}%`);
     const { data, error } = await q;
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const ids = (data ?? []).map((c) => c.id);
+    const { data: fin } = ids.length ? await sb(ctx).from("customer_financials").select("customer_id, sold_net, sold_vat, invoiced_total, collected_total, to_collect").in("customer_id", ids) : { data: [] };
+    const byId = new Map((fin ?? []).map((r) => [r.customer_id, r]));
+    const enriched = (data ?? []).map((c) => ({ ...c, financials: byId.get(c.id) ?? null }));
     return {
       content: [{ type: "text", text: `${data?.length ?? 0} customers
 
-${JSON.stringify(data, null, 2)}` }],
-      structuredContent: { customers: data ?? [] }
+${JSON.stringify(enriched, null, 2)}` }],
+      structuredContent: { customers: enriched }
     };
   }
 });
@@ -179,7 +183,7 @@ var create_lead_default = defineTool5({
 });
 
 // src/lib/mcp/index.ts
-var projectRef = "ulvnhevuqhcmgxuexdil";
+var projectRef = "";
 var mcp_default = defineMcp({
   name: "kalea-crm-mcp",
   title: "Kal\u0113a CRM",

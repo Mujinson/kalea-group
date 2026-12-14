@@ -1,3 +1,5 @@
+import { useSitesFinancials } from '@/hooks/useSitesFinancials';
+import { groupFinancials } from '@/lib/siteFinancials';
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -215,6 +217,7 @@ function SaleLinkedRecords({ saleId }: { saleId: string }) {
 }
 
 const AdminSales = () => {
+  const { data: siteFin } = useSitesFinancials();
   const [sales, setSales] = useState<Sale[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [salespeople, setSalespeople] = useState<Salesperson[]>([]);
@@ -926,7 +929,10 @@ const AdminSales = () => {
   const totalMq = sales.reduce((sum, s) => sum + Number(s.quantity_sqm), 0);
   const totalInvoiced = saleInvoiceSummaries.reduce((sum, summary) => sum + summary.invoiced, 0);
   const totalCollected = saleInvoiceSummaries.reduce((sum, summary) => sum + summary.collected, 0);
-  const totalMargin = sales.reduce((sum, s) => sum + (Number(s.margin_amount) || 0), 0);
+  // Margine dalla fonte unica: cantiere collegato (netto). Solo le vendite senza cantiere usano il valore salvato alla vendita.
+  const bySale = groupFinancials(siteFin, 'saleId');
+  const saleMargin = (s: Sale) => { const t = bySale.get(s.id); return t ? { amount: t.margin, pct: t.marginPct, live: true } : { amount: Number(s.margin_amount) || 0, pct: Number(s.margin_percentage) || 0, live: false }; };
+  const totalMargin = sales.reduce((sum, s) => sum + saleMargin(s).amount, 0);
   const accountingBySale = new Map(saleInvoiceSummaries.map(summary => [summary.saleId, summary]));
 
   return (
@@ -1305,8 +1311,8 @@ const AdminSales = () => {
             header: 'Margine',
             sortable: true,
             className: 'text-right text-green-600',
-            accessor: (s) => Number(s.margin_amount) || 0,
-            cell: (s) => formatCurrency(Number(s.margin_amount) || 0),
+            accessor: (s) => saleMargin(s).amount,
+            cell: (s) => { const m = saleMargin(s); return <span title={m.live ? 'Dal cantiere collegato' : 'Valore salvato alla vendita (nessun cantiere)'}>{formatCurrency(m.amount)}{!m.live && <span className="text-[10px] text-muted-foreground"> *</span>}</span>; },
           },
           {
             key: 'payment_status',
@@ -1413,8 +1419,8 @@ const AdminSales = () => {
                   )}</span>
                 </div>
                 <div className="flex justify-between text-green-600">
-                  <span>Margine ({Number(viewingSale.margin_percentage || 0).toFixed(1)}%)</span>
-                  <span>{formatCurrency(Number(viewingSale.margin_amount) || 0)}</span>
+                  <span>Margine ({saleMargin(viewingSale).pct.toFixed(1)}%){saleMargin(viewingSale).live ? ' · dal cantiere' : ' · salvato alla vendita'}</span>
+                  <span>{formatCurrency(saleMargin(viewingSale).amount)}</span>
                 </div>
               </div>
 

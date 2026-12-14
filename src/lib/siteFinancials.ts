@@ -10,6 +10,9 @@ import { classifyOutcome, computeAllSitesEconomics, type EconomicsOutcome, type 
  */
 export interface SiteFinancials {
   siteId: string;
+  customerId?: string | null;
+  saleId?: string | null;
+  quoteId?: string | null;
   /** Venduto NETTO (imponibile): numero principale. */
   sold: number;
   soldVat: number;
@@ -77,7 +80,7 @@ export async function loadSiteRates(): Promise<SiteRates | null> {
 
 export async function loadSitesFinancials(): Promise<Map<string, SiteFinancials>> {
   const [sites, quotesRes, salesRes, mats, exp, workers, overrides, settings, invoicing, timeEntries, rates] = await Promise.all([
-    supabase.from('construction_sites').select('id, budget_amount, contract_amount, sale_id, quote_id, latitude, longitude, travel_mode, materials_vat_rate, route_km_one_way, route_toll_one_way'),
+    supabase.from('construction_sites').select('id, customer_id, budget_amount, contract_amount, sale_id, quote_id, latitude, longitude, travel_mode, materials_vat_rate, route_km_one_way, route_toll_one_way'),
     supabase.from('quotes').select('id, total_amount, vat_rate'),
     supabase.from('sales').select('id, total_amount, sale_price'),
     fetchAllRows(supabase.from('site_materials').select('id, site_id, total_cost, quantity, unit_cost').order('id')),
@@ -113,6 +116,36 @@ export async function loadSitesFinancials(): Promise<Map<string, SiteFinancials>
   });
   const invBySite = new Map(((invoicing.data || []) as any[]).map((r) => [r.site_id, r]));
   const out = new Map<string, SiteFinancials>();
-  for (const [siteId, eco] of ecoMap) out.set(siteId, { siteId, ...buildSiteFinancials(eco, invBySite.get(siteId)) });
+  const siteById = new Map(((sites.data || []) as any[]).map((x) => [x.id, x]));
+  for (const [siteId, eco] of ecoMap) {
+    const st = siteById.get(siteId);
+    out.set(siteId, { siteId, customerId: st?.customer_id ?? null, saleId: st?.sale_id ?? null, quoteId: st?.quote_id ?? null, ...buildSiteFinancials(eco, invBySite.get(siteId)) });
+  }
   return out;
+}
+
+export interface FinancialsTotal {
+  count: number; sold: number; soldVat: number; soldGross: number; totalCost: number;
+  margin: number; marginPct: number; invoiced: number; collected: number; toCollect: number;
+}
+
+/** Somma righe della fonte unica: cliente, vendite, dashboard non ricalcolano mai. */
+export function sumFinancials(rows: Iterable<SiteFinancials>): FinancialsTotal {
+  const t = { count: 0, sold: 0, soldVat: 0, soldGross: 0, totalCost: 0, margin: 0, invoiced: 0, collected: 0, toCollect: 0 };
+  for (const f of rows) {
+    t.count++; t.sold += f.sold; t.soldVat += f.soldVat; t.soldGross += f.soldGross; t.totalCost += f.totalCost;
+    t.margin += f.margin; t.invoiced += f.invoiced; t.collected += f.collected; t.toCollect += f.toCollect;
+  }
+  const r = (v: number) => Math.round(v * 100) / 100;
+  return { count: t.count, sold: r(t.sold), soldVat: r(t.soldVat), soldGross: r(t.soldGross), totalCost: r(t.totalCost), margin: r(t.margin),
+    marginPct: t.sold > 0 ? (t.margin / t.sold) * 100 : 0, invoiced: r(t.invoiced), collected: r(t.collected), toCollect: r(t.toCollect) };
+}
+
+export function groupFinancials(fin: Map<string, SiteFinancials> | undefined, key: 'customerId' | 'saleId' | 'quoteId'): Map<string, FinancialsTotal> {
+  const groups = new Map<string, SiteFinancials[]>();
+  for (const f of fin?.values() || []) {
+    const k = f[key]; if (!k) continue;
+    const a = groups.get(k); if (a) a.push(f); else groups.set(k, [f]);
+  }
+  return new Map([...groups].map(([k, v]) => [k, sumFinancials(v)]));
 }
