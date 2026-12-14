@@ -1,3 +1,4 @@
+import { loadSitesFinancials } from '@/lib/siteFinancials';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -9,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { fmtEur } from '@/lib/finance';
 import { marginColor } from '@/components/admin/cantieri/SiteEconomics';
 import { fetchAllRows } from '@/lib/fetchAllRows';
-import { computeAllSitesEconomics, OUTCOME_META, type AttendanceOverrideRow } from '@/lib/siteEconomics';
+import { OUTCOME_META } from '@/lib/siteEconomics';
 import { Percent, TrendingDown, TrendingUp } from 'lucide-react';
 import { fixedMonthlyTotal } from '@/lib/fixedCosts';
 
@@ -19,61 +20,31 @@ const CantieriMarginalita = () => {
   const { data, isLoading } = useQuery({
     queryKey: ['cantieri-marginalita'],
     queryFn: async () => {
-      const [sites, quotesRes, salesRes, mats, exp, workers, overrides, settings, fixed, timeEntries] = await Promise.all([
-        supabase.from('construction_sites').select('id, title, city, status, budget_amount, contract_amount, sale_id, quote_id, latitude, longitude, travel_mode, materials_vat_rate, route_km_one_way, route_toll_one_way'),
-        supabase.from('quotes').select('id, total_amount, vat_rate'),
-        supabase.from('sales').select('id, total_amount, sale_price'),
-        supabase.from('site_materials').select('site_id, total_cost, quantity, unit_cost'),
-        supabase.from('site_expenses').select('site_id, amount, notes, expense_type'),
-        supabase.from('workers').select('id, user_id, first_name, last_name, hourly_cost'),
-        supabase.from('site_attendance_overrides').select('site_id, worker_id, work_date, decision, note, overnight_stay'),
-        supabase.from('crew_cost_settings').select('trasferta_km, fuel_l_100km, fuel_price, toll_eur_km').limit(1).maybeSingle(),
+      const [sites, fin, fixed] = await Promise.all([
+        fetchAllRows(supabase.from('construction_sites').select('id, title, city, status').order('id')),
+        loadSitesFinancials(),
         supabase.from('fixed_costs').select('amount, frequency'),
-        fetchAllRows(
-          supabase
-            .from('worker_time_entries')
-            .select('id, user_id, worker_id, event_type, event_at, event_date, latitude, longitude, accuracy_m, site_id, distance_from_site_m, is_at_site, notes')
-            .order('event_at', { ascending: true })
-        ),
       ]);
-      if (sites.error) throw sites.error;
-
-      const ecoMap = computeAllSitesEconomics({
-        sites: (sites.data || []) as any[],
-        quotes: (quotesRes.data || []) as any[],
-        sales: (salesRes.data || []) as any[],
-        materials: (mats.data || []) as any[],
-        expenses: (exp.data || []) as any[],
-        timeEntries: (timeEntries || []) as any[],
-        workers: (workers.data || []) as any[],
-        overrides: (overrides.data || []) as AttendanceOverrideRow[],
-        trasfertaKm: Number(settings.data?.trasferta_km || 150),
-        travelSettings: settings.data
-          ? {
-              fuel_l_100km: settings.data.fuel_l_100km,
-              fuel_price: settings.data.fuel_price,
-              toll_eur_km: settings.data.toll_eur_km,
-            }
-          : null,
-      });
-
-      const rows = (sites.data || []).map((s: any) => {
-        const eco = ecoMap.get(s.id)!;
+      // UN NUMERO, UN POSTO: tutti i valori dalla fonte unica (venduto NETTO, utile sul netto).
+      const rows = ((sites || []) as any[]).filter((s) => fin.has(s.id)).map((s: any) => {
+        const f = fin.get(s.id)!;
+        const eco = f.eco;
         return {
           ...s,
-          revenue: eco.revenue,
+          revenue: f.sold,
+          revenueGross: f.soldGross,
           contractAmount: eco.contractAmount,
-          materialsCost: eco.materialsCost,
-          laborCost: eco.laborCost,
+          materialsCost: f.materials,
+          laborCost: f.labor,
           travelAndNights: eco.travelCost + eco.overnightCost,
           sustainedExpenses: eco.sustainedExpenses,
-          plannedExpenses: eco.plannedExpenses,
-          costs: eco.totalCost,
-          margin: eco.margin,
-          marginPct: eco.marginPct,
-          outcome: eco.outcome,
-          marginWithPlanned: eco.marginWithPlanned,
-          outcomeWithPlanned: eco.outcomeWithPlanned,
+          plannedExpenses: f.plannedExpenses,
+          costs: f.totalCost,
+          margin: f.margin,
+          marginPct: f.marginPct,
+          outcome: f.outcome,
+          marginWithPlanned: f.marginWithPlanned,
+          outcomeWithPlanned: f.outcomeWithPlanned,
         };
       });
       const generalMonthly = fixedMonthlyTotal((fixed.data || []) as any[]);
@@ -95,11 +66,11 @@ const CantieriMarginalita = () => {
       <CrmPageHeader
         breadcrumb={['CRM', 'Cantieri', 'Marginalità']}
         title="Marginalità cantieri"
-        subtitle="Economia completa per commessa: totale (netto + IVA), materiali, manodopera, viaggio/notti e spese"
+        subtitle="Economia completa per commessa: venduto netto (IVA esclusa), materiali, manodopera, viaggio/notti e spese"
       />
 
       <CrmKpiRow>
-        <CrmKpiTile label="Totale cantieri (IVA incl.)" value={fmtEur(totRev)} color="green" icon={<TrendingUp className="w-4 h-4" />} />
+        <CrmKpiTile label="Venduto netto cantieri" value={fmtEur(totRev)} color="green" icon={<TrendingUp className="w-4 h-4" />} />
         <CrmKpiTile label="Costi sostenuti (netto)" value={fmtEur(totCost)} color="orange" icon={<TrendingDown className="w-4 h-4" />} />
         <CrmKpiTile label="Margine attuale" value={fmtEur(totMargin)} color={totMargin >= 0 ? 'green' : 'red'} icon={<Percent className="w-4 h-4" />} />
         <CrmKpiTile label="Costi generali / mese" value={fmtEur(data?.generalMonthly || 0)} color="slate" hint="Non imputati alle commesse" />
@@ -117,7 +88,7 @@ const CantieriMarginalita = () => {
           { key: 'title', header: 'Cantiere', sortable: true, cell: (r) => <span className="font-medium">{r.title}</span> },
           { key: 'city', header: 'Città' },
           {
-            key: 'revenue', header: 'Totale (IVA incl.)', sortable: true, className: 'text-right', accessor: (r) => r.revenue,
+            key: 'revenue', header: 'Venduto netto', sortable: true, className: 'text-right', accessor: (r) => r.revenue,
             cell: (r) => fmtEur(r.revenue),
           },
           { key: 'materialsCost', header: 'Materiali', sortable: true, className: 'text-right', accessor: (r) => r.materialsCost, cell: (r) => fmtEur(r.materialsCost) },
@@ -147,7 +118,7 @@ const CantieriMarginalita = () => {
 
       <Card className="bg-white">
         <CardContent className="p-4 text-xs text-muted-foreground">
-          Tutti i valori usano il motore economico unico di commessa (totale netto + IVA indipendente da fatture/incassi, materiali + spese materiali, manodopera entro 3 km, viaggio e notti fuori, spese sostenute; le spese <strong>PREVISTO</strong> incidono solo sul margine previsto). I costi generali restano fuori e valgono
+          Tutti i valori usano il motore economico unico di commessa (venduto netto IVA esclusa, indipendente da fatture/incassi; utile sul netto; materiali + spese materiali, manodopera entro 3 km, viaggio e notti fuori, spese sostenute; le spese <strong>PREVISTO</strong> incidono solo sul margine previsto). I costi generali restano fuori e valgono
           <span className="font-semibold text-foreground"> {fmtEur(data?.generalMonthly || 0)}/mese</span>.
         </CardContent>
       </Card>

@@ -6,7 +6,7 @@ const SiteMoneyStrip = ({ siteId }: { siteId: string }) => {
   const { data, isLoading } = useSitesFinancials();
   const f = data?.get(siteId);
   const items = [
-    { label: 'Venduto', value: f?.sold },
+    { label: 'Venduto netto', value: f?.sold, sub: f ? `IVA ${fmtEur(f.soldVat)} · ivato ${fmtEur(f.soldGross)}` : '' },
     { label: 'Costi', value: f?.totalCost },
     { label: 'Utile', value: f?.margin, tone: f ? (f.margin >= 0 ? 'text-emerald-700' : 'text-red-600') : '' , sub: f ? `${f.marginPct.toFixed(1)}%` : '' },
     { label: 'Da incassare', value: f?.toCollect, sub: f ? `incassato ${fmtEur(f.collected)}` : '' },

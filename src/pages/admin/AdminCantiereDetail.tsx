@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import SitePhaseSelect from "@/components/admin/cantieri/SitePhaseSelect";
 import SiteMoneyStrip from "@/components/admin/cantieri/SiteMoneyStrip";
+import SiteInvoicesPanel from "@/components/admin/cantieri/SiteInvoicesPanel";
 import SiteNumbersPanel from "@/components/admin/cantieri/SiteNumbersPanel";
 import SitePhotoGalleries from "@/components/admin/cantieri/SitePhotoGalleries";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -473,7 +474,7 @@ const AdminCantiereDetail = () => {
             <CardContent>
               {materials && materials.length > 0 ? (
                 <div className="overflow-x-auto">
-                  <table className="w-full">
+                  <table className="w-full stack-table">
                     <thead>
                       <tr className="border-b text-left">
                         <th className="pb-2 text-xs font-medium text-muted-foreground">Materiale</th>
@@ -487,11 +488,11 @@ const AdminCantiereDetail = () => {
                     <tbody>
                       {materials.map((m: any) => (
                         <tr key={m.id} className="border-b last:border-0">
-                          <td className="py-2 text-sm font-medium">{m.material_name}</td>
-                          <td className="py-2 text-sm">{m.quantity} {m.unit}</td>
-                          <td className="py-2 text-sm">€{(m.unit_cost || 0).toFixed(2)}</td>
-                          <td className="py-2 text-sm font-medium">€{(m.total_cost || 0).toFixed(2)}</td>
-                          <td className="py-2 text-xs text-muted-foreground">{m.usage_date ? format(new Date(m.usage_date), "dd/MM/yy") : "—"}</td>
+                          <td data-label="Materiale" className="py-2 text-sm font-medium">{m.material_name}</td>
+                          <td data-label="Quantità" className="py-2 text-sm">{m.quantity} {m.unit}</td>
+                          <td data-label="Costo unit." className="py-2 text-sm">€{(m.unit_cost || 0).toFixed(2)}</td>
+                          <td data-label="Totale" className="py-2 text-sm font-medium">€{(m.total_cost || 0).toFixed(2)}</td>
+                          <td data-label="Data" className="py-2 text-xs text-muted-foreground">{m.usage_date ? format(new Date(m.usage_date), "dd/MM/yy") : "—"}</td>
                           <td className="py-2 text-right">
                             <Button size="icon" variant="ghost" aria-label={`Modifica materiale ${m.material_name}`} title="Modifica materiale" onClick={() => openMaterialForm(m)}><Pencil className="w-3.5 h-3.5" /></Button>
                             <Button size="icon" variant="ghost" onClick={() => handleDeleteMaterial(m.id)}>
@@ -533,6 +534,26 @@ const AdminCantiereDetail = () => {
       <SitePhaseSelect site={site as any} />
       <SiteMoneyStrip siteId={site.id} />
 
+      {/* Tabs */}
+      <Tabs defaultValue="generale" className="space-y-4">
+        <div className="-mx-1 overflow-x-auto pb-1">
+        <TabsList className="bg-white border h-auto inline-flex w-max min-w-full justify-start">
+          <TabsTrigger value="generale" className="gap-2 min-h-11 px-4"><Settings className="w-4 h-4" /> Generale</TabsTrigger>
+          <TabsTrigger value="numeri" className="gap-2 min-h-11 px-4"><Receipt className="w-4 h-4" /> Numeri</TabsTrigger>
+          <TabsTrigger value="costi" className="gap-2 min-h-11 px-4"><Clock className="w-4 h-4" /> Costi e giornate</TabsTrigger>
+          <TabsTrigger value="materials" className="gap-2 min-h-11 px-4"><Package className="w-4 h-4" /> Materiali ({materials?.length || 0})</TabsTrigger>
+          <TabsTrigger value="foto" className="gap-2 min-h-11 px-4"><Image className="w-4 h-4" /> Foto</TabsTrigger>
+          <TabsTrigger value="documenti" className="gap-2 min-h-11 px-4"><Receipt className="w-4 h-4" /> Documenti e fatture</TabsTrigger>
+        </TabsList>
+        </div>
+
+        <TabsContent value="generale" className="space-y-4">
+          <Card className="bg-white"><CardContent className="p-4 flex flex-wrap gap-2">
+            {site.customer_id && <Button asChild variant="outline" className="h-11"><Link to={`/admin/clienti?id=${site.customer_id}`}>Cliente</Link></Button>}
+            {site.quote_id && <Button asChild variant="outline" className="h-11"><Link to={`/admin/preventivi?id=${site.quote_id}`}>Preventivo</Link></Button>}
+            {(site as any).lead_id && <Button asChild variant="outline" className="h-11"><Link to={`/admin/leads?id=${(site as any).lead_id}`}>Lead d'origine</Link></Button>}
+            {!site.customer_id && !site.quote_id && !(site as any).lead_id && <p className="text-sm text-muted-foreground">Nessun cliente, preventivo o lead collegato.</p>}
+          </CardContent></Card>
       {/* Origin links + budget vs actual */}
       {(originQuote || originSale) && (
         <Card className="bg-white">
@@ -624,22 +645,19 @@ const AdminCantiereDetail = () => {
         </div>
       )}
 
-      <SiteEconomics siteId={site.id} budget={(site as any)?.budget_amount} materialsDetails={<div className="space-y-4">{materialPanel}{renderExpensePanel(true)}</div>} expensesDetails={renderExpensePanel()} />
 
-      {/* Tabs */}
-      <Tabs defaultValue="numeri" className="space-y-4">
-        <TabsList className="bg-white border flex-wrap h-auto">
-          <TabsTrigger value="numeri" className="gap-2"><Receipt className="w-4 h-4" /> Numeri</TabsTrigger>
-          <TabsTrigger value="foto" className="gap-2"><Image className="w-4 h-4" /> Foto</TabsTrigger>
-          <TabsTrigger value="config" className="gap-2"><Settings className="w-4 h-4" /> Configurazione e documenti</TabsTrigger>
-          <TabsTrigger value="workers" className="gap-2"><Users className="w-4 h-4" /> Operai ({workers?.length || 0})</TabsTrigger>
-          <TabsTrigger value="materials" className="gap-2"><Package className="w-4 h-4" /> Materiali ({materials?.length || 0})</TabsTrigger>
-          <TabsTrigger value="expenses" className="gap-2"><Receipt className="w-4 h-4" /> Spese ({expenses?.length || 0})</TabsTrigger>
-          <TabsTrigger value="worklogs" className="gap-2"><Clock className="w-4 h-4" /> Registro ({workLogs?.length || 0})</TabsTrigger>
-          <TabsTrigger value="media" className="gap-2"><Image className="w-4 h-4" /> Media ({media?.length || 0})</TabsTrigger>
-          <TabsTrigger value="issues" className="gap-2"><AlertTriangle className="w-4 h-4" /> Segnalazioni</TabsTrigger>
-          <TabsTrigger value="crewcosts" className="gap-2"><Receipt className="w-4 h-4" /> Costi squadra</TabsTrigger>
-        </TabsList>
+          <SiteCrewPanel site={site} />
+          <SiteIssuesPanel siteId={id!} />
+        </TabsContent>
+
+        <TabsContent value="costi">
+      <SiteEconomics siteId={site.id} budget={(site as any)?.budget_amount} materialsDetails={<div className="space-y-4">{materialPanel}{renderExpensePanel(true)}</div>} expensesDetails={renderExpensePanel()} />
+        </TabsContent>
+
+        <TabsContent value="documenti" className="space-y-4">
+          <SiteInvoicesPanel siteId={site.id} />
+          <SiteConfigPanel siteId={id!} site={site} />
+        </TabsContent>
 
         <TabsContent value="numeri">
           <SiteNumbersPanel siteId={site.id} quoteId={(site as any).quote_id} />
@@ -649,17 +667,9 @@ const AdminCantiereDetail = () => {
           <SitePhotoGalleries siteId={site.id} />
         </TabsContent>
 
-        <TabsContent value="config">
-          <div className="mb-4"><SiteCrewPanel site={site} /></div>
-          <SiteConfigPanel siteId={id!} site={site} />
-        </TabsContent>
-
-        <TabsContent value="issues">
-          <SiteIssuesPanel siteId={id!} />
-        </TabsContent>
 
         {/* WORKERS TAB */}
-        <TabsContent value="workers">
+        <TabsContent value="costi" data-section="workers">
           <Card className="bg-white">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
@@ -705,12 +715,12 @@ const AdminCantiereDetail = () => {
         </TabsContent>
 
         {/* EXPENSES TAB */}
-        <TabsContent value="expenses">
+        <TabsContent value="costi" data-section="expenses">
           {renderExpensePanel()}
         </TabsContent>
 
         {/* WORK LOGS TAB */}
-        <TabsContent value="worklogs">
+        <TabsContent value="costi" data-section="worklogs">
           <Card className="bg-white">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg">Registro attività ({totalHours}h totali)</CardTitle>
@@ -761,11 +771,11 @@ const AdminCantiereDetail = () => {
         </TabsContent>
 
         {/* MEDIA TAB */}
-        <TabsContent value="crewcosts">
+        <TabsContent value="costi" data-section="crewcosts">
           <SiteDailyCostsPanel siteId={site.id} quoteId={site.quote_id} startDate={site.start_date || site.planned_start_date} />
         </TabsContent>
 
-        <TabsContent value="media">
+        <TabsContent value="foto" data-section="media">
           <Card className="bg-white">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">

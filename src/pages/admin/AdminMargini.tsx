@@ -1,3 +1,4 @@
+import { loadSitesFinancials } from '@/lib/siteFinancials';
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { PageHeader, KpiCard, CrmEmptyState } from '@/components/admin/crm-ui';
@@ -55,7 +56,8 @@ export default function AdminMargini() {
   useEffect(() => {
     (async () => {
       setLoading(true);
-      const [sitesR, quotesR, salesR, saleItemsR, matsR, expR, entriesR, workersR, ovR, settingsR, spR, prodR] = await Promise.all([
+      const [fin, sitesR, quotesR, salesR, saleItemsR, matsR, expR, entriesR, workersR, ovR, settingsR, spR, prodR] = await Promise.all([
+        loadSitesFinancials(),
         db.from('construction_sites').select('id,title,project_name,city,budget_amount,contract_amount,sale_id,quote_id,salesperson_id,start_date,planned_start_date,created_at,latitude,longitude,travel_mode,materials_vat_rate,route_km_one_way,route_toll_one_way'),
         db.from('quotes').select('id,total_amount,vat_rate'),
         db.from('sales').select('id,sale_date,total_amount,sale_price,customer_name,created_at'),
@@ -131,7 +133,8 @@ export default function AdminMargini() {
       for (const s of sites) {
         const sale: any = s.sale_id ? saleById.get(s.sale_id) : null;
         if (sale) usedSales.add(sale.id);
-        const eco = ecoBySite.get(s.id)!;
+        const f = fin.get(s.id);
+        const eco = f?.eco ?? ecoBySite.get(s.id)!;
         const sold = Number(sale?.total_amount ?? sale?.sale_price ?? 0);
         out.push({
           key: `site-${s.id}`,
@@ -140,18 +143,18 @@ export default function AdminMargini() {
           date: sale?.sale_date || s.start_date || s.planned_start_date || s.created_at?.slice(0, 10) || null,
           salespersonId: s.salesperson_id || null,
           salespersonName: String((s.salesperson_id && spName.get(s.salesperson_id)) || '—'),
-          revenue: eco.revenue,
+          revenue: f?.sold ?? eco.netRevenue,
           contractAmount: eco.contractAmount,
           materials: eco.materialsCost,
           labor: eco.laborCost,
           travelAndNights: eco.travelCost + eco.overnightCost,
           expenses: eco.sustainedExpenses,
           plannedExpenses: eco.plannedExpenses,
-          margin: eco.margin,
-          marginPct: eco.marginPct,
-          outcome: eco.outcome,
-          marginWithPlanned: eco.marginWithPlanned,
-          outcomeWithPlanned: eco.outcomeWithPlanned,
+          margin: f?.margin ?? eco.netProfit,
+          marginPct: f?.marginPct ?? eco.netProfitPct,
+          outcome: f?.outcome ?? eco.netOutcome,
+          marginWithPlanned: f?.marginWithPlanned ?? eco.marginWithPlanned,
+          outcomeWithPlanned: f?.outcomeWithPlanned ?? eco.outcomeWithPlanned,
           siteId: s.id,
           saleId: sale?.id || null,
         });
@@ -164,6 +167,7 @@ export default function AdminMargini() {
         const eco = computeSiteEconomics({
           siteId: `sale-${sale.id}`,
           revenue,
+          revenueVatRate: 22,
           materials: matCost > 0 ? [{ total_cost: matCost }] : [],
           expenses: [],
           timeEntries: [],
@@ -178,18 +182,18 @@ export default function AdminMargini() {
           date: sale.sale_date || sale.created_at?.slice(0, 10) || null,
           salespersonId: null,
           salespersonName: '—',
-          revenue: eco.revenue,
+          revenue: eco.netRevenue,
           contractAmount: 0,
           materials: eco.materialsCost,
           labor: eco.laborCost,
           travelAndNights: 0,
           expenses: eco.sustainedExpenses,
           plannedExpenses: eco.plannedExpenses,
-          margin: eco.margin,
-          marginPct: eco.marginPct,
-          outcome: eco.outcome,
-          marginWithPlanned: eco.marginWithPlanned,
-          outcomeWithPlanned: eco.outcomeWithPlanned,
+          margin: eco.netProfit,
+          marginPct: eco.netProfitPct,
+          outcome: eco.netOutcome,
+          marginWithPlanned: Math.round((eco.netProfit - eco.plannedExpenses) * 100) / 100,
+          outcomeWithPlanned: eco.netOutcome,
           siteId: null,
           saleId: sale.id,
         });
@@ -232,7 +236,7 @@ export default function AdminMargini() {
       <PageHeader
         breadcrumb={['Statistiche', 'Margini']}
         title="Margini per cantiere e vendita"
-        subtitle="Totale lavoro (netto + IVA), costi reali (materiali, manodopera, viaggio/notti, spese) e margine"
+        subtitle="Venduto netto (IVA esclusa), costi reali (materiali, manodopera, viaggio/notti, spese) e margine"
       />
 
       <div className="crm-card p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -282,7 +286,7 @@ export default function AdminMargini() {
                 <th className="p-3">Cantiere / Vendita</th>
                 <th className="p-3">Data</th>
                 <th className="p-3">Venditore</th>
-                <th className="p-3 text-right">Totale (IVA incl.)</th>
+                <th className="p-3 text-right">Venduto netto</th>
                 <th className="p-3 text-right">Materiali</th>
                 <th className="p-3 text-right">Manodopera</th>
                 <th className="p-3 text-right">Viaggio / Notti</th>

@@ -1,3 +1,5 @@
+import { loadSiteRates } from '@/lib/siteFinancials';
+import type { SiteRates } from '@/lib/siteEconomics';
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { isQuoteWon, isQuoteLost, isQuotePending, dedupeWonQuotes } from '@/lib/quoteStatus';
 import { useNavigate } from 'react-router-dom';
@@ -265,6 +267,8 @@ const AdminOverview = () => {
   const [siteOverrides, setSiteOverrides] = useState<AttendanceOverrideRow[]>([]);
   const [trasfertaKm, setTrasfertaKm] = useState<number>(150);
   const [travelSettings, setTravelSettings] = useState<SiteTravelSettings | null>(null);
+  const [siteRates, setSiteRates] = useState<SiteRates | null>(null);
+  useEffect(() => { loadSiteRates().then(setSiteRates).catch(() => setSiteRates(null)); }, []);
   const [goal, setGoal] = useState<number>(400000);
 
   const fetchAll = useCallback(async () => {
@@ -440,8 +444,9 @@ const AdminOverview = () => {
         overrides: siteOverrides,
         trasfertaKm,
         travelSettings,
+        rates: siteRates,
       }),
-    [sites, quotes, sales, siteMaterials, siteExpenses, workerTimeEntries, workers, siteOverrides, trasfertaKm, travelSettings]
+    [sites, quotes, sales, siteMaterials, siteExpenses, workerTimeEntries, workers, siteOverrides, trasfertaKm, travelSettings, siteRates]
   );
 
   const siteEconomicsRows = useMemo(
@@ -458,10 +463,10 @@ const AdminOverview = () => {
   );
 
   const margine = useMemo(() => {
-    const withRev = siteEconomicsRows.filter((r) => r.eco.revenue > 0);
-    const net = withRev.reduce((a, r) => a + r.eco.revenue, 0);
+    const withRev = siteEconomicsRows.filter((r) => r.eco.netRevenue > 0);
+    const net = withRev.reduce((a, r) => a + r.eco.netRevenue, 0);
     if (!withRev.length || net <= 0) return { avg: 0, count: 0 };
-    const totMargin = withRev.reduce((a, r) => a + r.eco.margin, 0);
+    const totMargin = withRev.reduce((a, r) => a + r.eco.netProfit, 0);
     return { avg: (totMargin / net) * 100, count: withRev.length };
   }, [siteEconomicsRows]);
   const margineSem: 'green' | 'amber' | 'red' = margine.avg >= 30 ? 'green' : margine.avg >= 15 ? 'amber' : 'red';
@@ -748,7 +753,7 @@ const AdminOverview = () => {
           <BigKPI
             label="Margine Medio" value={margine.avg} format="pct" variant="semaphore" semaphore={margineSem}
             sub={`Motore unico · ${margine.count} cantieri`} icon={Target}
-            onClick={() => navigate('/admin/cantieri/marginalita')}
+            onClick={() => navigate('/admin/economia-cantieri?tab=marginalita')}
           />
         )}
       </div>
@@ -759,7 +764,7 @@ const AdminOverview = () => {
           title="Economia cantieri"
           right={
             <button
-              onClick={() => navigate('/admin/cantieri/marginalita')}
+              onClick={() => navigate('/admin/economia-cantieri?tab=marginalita')}
               className="text-[10px] uppercase font-bold tracking-wider"
               style={{ color: '#4F46E5' }}
             >
@@ -773,7 +778,7 @@ const AdminOverview = () => {
                 <thead>
                   <tr className="text-left text-[10px] uppercase tracking-wider border-b" style={{ color: 'var(--crm-ink-muted)', borderColor: 'var(--crm-bg-soft)' }}>
                     <th className="py-2 pr-3">Cantiere</th>
-                    <th className="py-2 px-2 text-right">Totale (IVA incl.)</th>
+                    <th className="py-2 px-2 text-right">Venduto netto</th>
                     <th className="py-2 px-2 text-right">Costi</th>
                     <th className="py-2 px-2 text-right">Margine attuale</th>
                     <th className="py-2 px-2 text-right">Margine previsto</th>
@@ -795,10 +800,10 @@ const AdminOverview = () => {
                           {[info.luogo, info.rif && `Rif. ${info.rif}`].filter(Boolean).join(' · ')}
                         </div>
                       </td>
-                      <td className="py-2 px-2 text-right tabular-nums font-medium">{eur(eco.revenue)}</td>
+                      <td className="py-2 px-2 text-right tabular-nums font-medium">{eur(eco.netRevenue)}</td>
                       <td className="py-2 px-2 text-right tabular-nums text-orange-600">{eur(eco.totalCost)}</td>
-                      <td className={`py-2 px-2 text-right tabular-nums font-semibold ${OUTCOME_META[eco.outcome].textClass}`}>
-                        {eur(eco.margin)}
+                      <td className={`py-2 px-2 text-right tabular-nums font-semibold ${OUTCOME_META[eco.netOutcome].textClass}`}>
+                        {eur(eco.netProfit)}
                       </td>
                       <td className={`py-2 px-2 text-right tabular-nums font-semibold ${OUTCOME_META[eco.outcomeWithPlanned].textClass}`}>
                         {eur(eco.marginWithPlanned)}

@@ -245,7 +245,11 @@ export interface ComputeSiteEconomicsInput {
   /** Impostare false per disattivare il calcolo automatico di viaggio e notti */
   includeTravelCosts?: boolean;
   originCoords?: { lat: number; lng: number };
+  /** Tariffe da site_rate_settings (default 260/350 €, 8 h). */
+  rates?: SiteRates | null;
 }
+
+export interface SiteRates { normalDailyRate?: number | null; travelDailyRate?: number | null; standardDayHours?: number | null }
 
 export function computeSiteEconomics(input: ComputeSiteEconomicsInput) {
   const proximityM = input.proximityMeters ?? SITE_PROXIMITY_METERS;
@@ -288,9 +292,12 @@ export function computeSiteEconomics(input: ComputeSiteEconomicsInput) {
     else byDay.set(key, [e]);
   }
 
+  const normalRate = num(input.rates?.normalDailyRate) > 0 ? num(input.rates!.normalDailyRate) : NORMAL_DAILY_RATE;
+  const travelRate = num(input.rates?.travelDailyRate) > 0 ? num(input.rates!.travelDailyRate) : TRAVEL_DAILY_RATE;
+  const dayHours = num(input.rates?.standardDayHours) > 0 ? num(input.rates!.standardDayHours) : STANDARD_DAY_HOURS;
   const configuredDaily = input.dailyRateOverride !== undefined
     ? (input.dailyRateOverride && input.dailyRateOverride > 0 ? input.dailyRateOverride : null)
-    : (input.isTravel ? TRAVEL_DAILY_RATE : NORMAL_DAILY_RATE);
+    : (input.isTravel ? travelRate : normalRate);
 
   const allWorkerDays: SiteAttendanceDay[] = [];
   const entriesByDayKey = new Map<string, (TimeEntry & { worker_id?: string | null })[]>();
@@ -336,12 +343,12 @@ export function computeSiteEconomics(input: ComputeSiteEconomicsInput) {
 
     const summary = summarizeDay(entries);
     const hours = r2(summary.siteMinutes / 60);
-    const regularHours = r2(Math.min(hours, STANDARD_DAY_HOURS));
-    const overtimeHours = r2(Math.max(0, hours - STANDARD_DAY_HOURS));
+    const regularHours = r2(Math.min(hours, dayHours));
+    const overtimeHours = r2(Math.max(0, hours - dayHours));
 
     const fallbackHourly = num(w?.hourly_cost);
-    const dailyRate = configuredDaily !== null ? configuredDaily : r2(fallbackHourly * STANDARD_DAY_HOURS);
-    const hourlyRate = dailyRate > 0 ? dailyRate / STANDARD_DAY_HOURS : 0;
+    const dailyRate = configuredDaily !== null ? configuredDaily : r2(fallbackHourly * dayHours);
+    const hourlyRate = dailyRate > 0 ? dailyRate / dayHours : 0;
     const cost = hours > 0 ? r2(hours * hourlyRate) : 0;
 
     allWorkerDays.push({
@@ -602,6 +609,7 @@ export interface ComputeAllSitesEconomicsInput {
   overrides?: AttendanceOverrideRow[];
   trasfertaKm?: number;
   travelSettings?: SiteTravelSettings | null;
+  rates?: SiteRates | null;
 }
 
 export function computeAllSitesEconomics(
@@ -663,6 +671,7 @@ export function computeAllSitesEconomics(
         tollOneWay: site.route_toll_one_way,
       },
       travelSettings: input.travelSettings,
+      rates: input.rates,
     });
     result.set(site.id, { ...eco, isTravel, distanceFromOriginKm, contractAmount });
   }

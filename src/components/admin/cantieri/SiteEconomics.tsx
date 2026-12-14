@@ -19,6 +19,7 @@ import {
 import { DEFAULT_CREW_SETTINGS } from '@/lib/crewCosts';
 import { SiteAttendancePanel } from './SiteAttendancePanel';
 import { toast } from 'sonner';
+import { loadSiteRates } from '@/lib/siteFinancials';
 import { useState, type ReactNode } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -99,8 +100,10 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
         .filter((v) => v && String(v).trim().length > 0)
         .join(', ');
 
+      const rates = await loadSiteRates();
       const economics = computeSiteEconomics({
         siteId,
+        rates,
         revenue,
         revenueVatRate: (() => { const r = Number(quoteRes.data?.vat_rate ?? 0.22); return r > 0 && r <= 1 ? r * 100 : r; })(),
         materialsVatRate: Number(site?.materials_vat_rate ?? 0),
@@ -149,7 +152,7 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
       if (error) throw error;
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['site-economics', siteId] }); qc.invalidateQueries({ queryKey: ['cantieri-marginalita'] }); qc.invalidateQueries({ queryKey: ['admin-margini'] });
+      qc.invalidateQueries({ queryKey: ['site-economics', siteId] }); qc.invalidateQueries({ queryKey: ['cantieri-marginalita'] }); qc.invalidateQueries({ queryKey: ['admin-margini'] }); qc.invalidateQueries({ queryKey: ['sites-financials'] });
     },
     onError: (err: any) => {
       toast.error(err?.message || 'Errore aggiornamento trasferta');
@@ -165,7 +168,7 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
     },
     onSuccess: () => {
       setEditingTotal(false);
-      qc.invalidateQueries({ queryKey: ['site-economics', siteId] }); qc.invalidateQueries({ queryKey: ['cantieri-marginalita'] }); qc.invalidateQueries({ queryKey: ['admin-margini'] });
+      qc.invalidateQueries({ queryKey: ['site-economics', siteId] }); qc.invalidateQueries({ queryKey: ['cantieri-marginalita'] }); qc.invalidateQueries({ queryKey: ['admin-margini'] }); qc.invalidateQueries({ queryKey: ['sites-financials'] });
       toast.success('Prezzo finale aggiornato');
     },
     onError: (err: any) => toast.error(err?.message || 'Errore salvataggio prezzo'),
@@ -203,7 +206,7 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
     },
     onSuccess: ({ kmOneWay, tollOneWay }) => {
       toast.success(`Percorso salvato: ${kmOneWay} km · Telepass ${fmtEur(tollOneWay)} (sola andata)`);
-      qc.invalidateQueries({ queryKey: ['site-economics', siteId] }); qc.invalidateQueries({ queryKey: ['cantieri-marginalita'] }); qc.invalidateQueries({ queryKey: ['admin-margini'] });
+      qc.invalidateQueries({ queryKey: ['site-economics', siteId] }); qc.invalidateQueries({ queryKey: ['cantieri-marginalita'] }); qc.invalidateQueries({ queryKey: ['admin-margini'] }); qc.invalidateQueries({ queryKey: ['sites-financials'] });
     },
     onError: (err: any) => {
       toast.error(err?.message || 'Errore calcolo percorso');

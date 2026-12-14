@@ -105,9 +105,7 @@ import AdminTimbrature from "./pages/admin/AdminTimbrature";
 import CantieriDashboard from "./pages/admin/cantieri/CantieriDashboard";
 import CantieriOperaiOre from "./pages/admin/cantieri/CantieriOperaiOre";
 import CantieriMateriali from "./pages/admin/cantieri/CantieriMateriali";
-import CantieriBudget from "./pages/admin/cantieri/CantieriBudget";
-import CantieriReport from "./pages/admin/cantieri/CantieriReport";
-import CantieriMarginalita from "./pages/admin/cantieri/CantieriMarginalita";
+import EconomiaCantieri from "./pages/admin/cantieri/EconomiaCantieri";
 import AdminFornitori from "./pages/admin/AdminFornitori";
 import AdminCatalog from "./pages/admin/AdminCatalog";
 import CatalogPlaceholder from "./pages/admin/catalog/CatalogPlaceholder";
@@ -297,16 +295,17 @@ const App = () => (
                 <Route path="cantieri-operai" element={<CantieriOperaiOre />} />
                 <Route path="cantieri-operai/:id" element={<WorkerDetail />} />
                 <Route path="cantieri-materiali" element={<CantieriMateriali />} />
-                <Route path="cantieri-budget" element={<CantieriBudget />} />
-                <Route path="cantieri-report" element={<CantieriReport />} />
+                <Route path="economia-cantieri" element={<EconomiaCantieri />} />
+                <Route path="cantieri-budget" element={<Navigate to="/admin/economia-cantieri?tab=budget" replace />} />
+                <Route path="cantieri-report" element={<Navigate to="/admin/economia-cantieri?tab=report" replace />} />
                 <Route path="media" element={<AdminMedia />} />
                 <Route path="registro-lavori" element={<AdminWorkLogs />} />
                 <Route path="timbrature" element={<AdminTimbrature />} />
                 <Route path="costi" element={<AdminCosts />} />
                 <Route path="fornitori" element={<AdminFornitori />} />
                 <Route path="ordini-fornitori" element={<Suspense fallback={null}><AdminOrdiniFornitori /></Suspense>} />
-                <Route path="cantieri-marginalita" element={<CantieriMarginalita />} />
-                <Route path="cantieri/marginalita" element={<CantieriMarginalita />} />
+                <Route path="cantieri-marginalita" element={<Navigate to="/admin/economia-cantieri?tab=marginalita" replace />} />
+                <Route path="cantieri/marginalita" element={<Navigate to="/admin/economia-cantieri?tab=marginalita" replace />} />
                 <Route path="pagamenti" element={<AdminPayments />} />
                 <Route path="contabilita" element={<AdminContabilita />} />
                 <Route path="fatturazione" element={<AdminFatturazione />} />

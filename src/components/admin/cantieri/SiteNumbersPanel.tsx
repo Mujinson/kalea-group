@@ -12,24 +12,29 @@ const SiteNumbersPanel = ({ siteId, quoteId }: { siteId: string; quoteId?: strin
     queryKey: ['site-numbers-quote', quoteId],
     enabled: !!quoteId,
     queryFn: async () => {
-      const { data } = await supabase.from('quotes').select('total_amount, quote_data').eq('id', quoteId!).maybeSingle();
+      const { data } = await supabase.from('quotes').select('total_amount, vat_rate, quote_data').eq('id', quoteId!).maybeSingle();
       return data as any;
     },
   });
   // Previsto = istantanea contabile salvata nel preventivo (non ricalcolata qui)
   const snap = quote?.quote_data?.contabilita?.snapshot || {};
   const n = (v: any) => (v == null || v === '' || isNaN(Number(v)) ? null : Number(v));
-  const plannedSold = n(quote?.total_amount);
+  const vr = n(quote?.vat_rate);
+  const vatPct = vr == null ? 22 : vr > 0 && vr <= 1 ? vr * 100 : vr;
+  const plannedGross = n(quote?.total_amount);
+  const plannedSold = plannedGross == null ? null : Math.round((plannedGross / (1 + vatPct / 100)) * 100) / 100;
   const plannedLabor = n(snap.labor);
   const plannedCost = n(snap.total);
   const plannedMat = plannedCost != null && plannedLabor != null ? plannedCost - plannedLabor : null;
   const plannedMargin = plannedSold != null && plannedCost != null ? plannedSold - plannedCost : null;
   const rows: [string, number | null | undefined, number | undefined][] = [
-    ['Venduto', plannedSold, f?.sold],
+    ['Venduto netto', plannedSold, f?.sold],
+    ['IVA', plannedGross != null && plannedSold != null ? plannedGross - plannedSold : null, f?.soldVat],
+    ['Totale ivato', plannedGross, f?.soldGross],
     ['Materiali e altri costi', plannedMat, f ? f.materials + f.otherExpenses : undefined],
     ['Manodopera', plannedLabor, f?.labor],
     ['Costi totali', plannedCost, f?.totalCost],
-    ['Utile €', plannedMargin, f?.margin],
+    ['Utile € (sul netto)', plannedMargin, f?.margin],
     ['Fatturato', null, f?.invoiced],
     ['Incassato', null, f?.collected],
     ['Da incassare', null, f?.toCollect],

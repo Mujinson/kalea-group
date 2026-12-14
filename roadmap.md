@@ -60,7 +60,7 @@
 - [x] Archiviazione al posto della cancellazione per cantieri, foto, allegati
 - [x] Lista Kanban per fase + Elenco + Mappa; card telefono con Chiama/WhatsApp/Naviga
 - [x] Automazioni: verbale+foto DOPO per Finito, attività "emetti fattura", chiusura a incasso completo
-- [ ] Unire Marginalità, Budget e Report in un'unica pagina con schede
-- [ ] Scheda Generale: km da Desenzano, responsabile; elenco fatture cliente/fornitore nella card
+- [x] Fase 1: vista site_financials, venduto netto, tariffe in Impostazioni (partenza Alzano), card a 6 schede, Economia cantieri unica
+- [ ] Fase 2+: km e responsabile in Generale, documenti per categoria (in attesa di approvazione)
 - [ ] Schedulatore squadre con eventi Pioggia/Ferie/Malattia/Subappalto
 - [ ] Telefono: barra in basso e pulsante + fotocamera

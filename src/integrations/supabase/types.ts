@@ -180,6 +180,13 @@ export type Database = {
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "admin_todos_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
+          },
         ]
       }
       app_settings: {
@@ -1369,6 +1376,13 @@ export type Database = {
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "crew_assignments_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
+          },
         ]
       }
       crew_cost_settings: {
@@ -1517,6 +1531,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_schedule_events_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
           },
         ]
       }
@@ -1912,6 +1933,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_invoices_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
           },
         ]
       }
@@ -2708,6 +2736,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_movements_reference_site_id_fkey"
+            columns: ["reference_site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
           },
         ]
       }
@@ -3854,6 +3889,13 @@ export type Database = {
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "quotes_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
+          },
         ]
       }
       sale_additional_costs: {
@@ -4214,6 +4256,13 @@ export type Database = {
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "site_accessories_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
+          },
         ]
       }
       site_attachments: {
@@ -4273,6 +4322,13 @@ export type Database = {
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "site_attachments_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
+          },
         ]
       }
       site_attendance_overrides: {
@@ -4321,6 +4377,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "site_attendance_overrides_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
+          },
+          {
             foreignKeyName: "site_attendance_overrides_worker_id_fkey"
             columns: ["worker_id"]
             isOneToOne: false
@@ -4358,6 +4421,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_automation_log_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
           },
         ]
       }
@@ -4421,6 +4491,13 @@ export type Database = {
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "site_chat_messages_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
+          },
         ]
       }
       site_checklist_items: {
@@ -4461,6 +4538,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_checklist_items_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
           },
         ]
       }
@@ -4521,6 +4605,13 @@ export type Database = {
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "site_daily_costs_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
+          },
         ]
       }
       site_equipment: {
@@ -4567,6 +4658,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_equipment_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
           },
         ]
       }
@@ -4624,6 +4722,13 @@ export type Database = {
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "site_expenses_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
+          },
         ]
       }
       site_issues: {
@@ -4676,6 +4781,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_issues_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
           },
         ]
       }
@@ -4743,6 +4855,13 @@ export type Database = {
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "site_materials_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
+          },
         ]
       }
       site_media: {
@@ -4793,6 +4912,13 @@ export type Database = {
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "site_media_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
+          },
         ]
       }
       site_phases: {
@@ -4840,6 +4966,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_phases_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
           },
         ]
       }
@@ -5027,6 +5160,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "site_work_logs_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
+          },
+          {
             foreignKeyName: "site_work_logs_worker_id_fkey"
             columns: ["worker_id"]
             isOneToOne: false
@@ -5120,6 +5260,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_workers_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
           },
           {
             foreignKeyName: "site_workers_source_crew_assignment_id_fkey"
@@ -5276,6 +5423,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "supplier_invoices_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
+          },
+          {
             foreignKeyName: "supplier_invoices_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
@@ -5361,6 +5515,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_orders_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
           },
           {
             foreignKeyName: "supplier_orders_supplier_id_fkey"
@@ -6041,6 +6202,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "worker_time_entries_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
+          },
+          {
             foreignKeyName: "worker_time_entries_worker_id_fkey"
             columns: ["worker_id"]
             isOneToOne: false
@@ -6108,6 +6276,21 @@ export type Database = {
       }
     }
     Views: {
+      site_financials: {
+        Row: {
+          collected_total: number | null
+          invoice_count: number | null
+          invoiced_total: number | null
+          outstanding_total: number | null
+          site_id: string | null
+          sold_gross: number | null
+          sold_net: number | null
+          sold_vat: number | null
+          to_collect: number | null
+          vat_rate: number | null
+        }
+        Relationships: []
+      }
       site_invoicing: {
         Row: {
           collected_total: number | null
@@ -6123,6 +6306,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "construction_sites"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_invoices_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site_financials"
+            referencedColumns: ["site_id"]
           },
         ]
       }

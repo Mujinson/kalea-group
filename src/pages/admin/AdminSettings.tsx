@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { AlertTriangle, Key } from 'lucide-react';
 import { CrmPageHeader } from '@/components/admin/CrmShell';
 import { validatePassword, checkPasswordCompromised } from '@/hooks/usePasswordCheck';
+import SiteRateSettingsSection from '@/components/admin/SiteRateSettingsSection';
 import CommercialiSection from '@/components/admin/CommercialiSection';
 import SocialFeedSection from '@/components/admin/SocialFeedSection';
 import TelegramSection from '@/components/admin/TelegramSection';
@@ -92,6 +93,8 @@ const AdminSettings = () => {
   return (
     <div className="space-y-4">
       <CrmPageHeader breadcrumb={["CRM", "Impostazioni"]} title="Impostazioni" subtitle="Utenti admin e configurazioni" />
+
+      <SiteRateSettingsSection />
 
       {/* Commerciali Section */}
       <CommercialiSection />

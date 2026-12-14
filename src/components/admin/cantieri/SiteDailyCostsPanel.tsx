@@ -104,15 +104,15 @@ export default function SiteDailyCostsPanel({ siteId, quoteId, startDate }: { si
           <Button onClick={add}>Aggiungi</Button>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm stack-table">
             <thead><tr className="text-left text-xs text-muted-foreground"><th className="p-2">Data</th><th>Operai</th>{FIELDS.map(([k, l]) => <th key={k}>{l}</th>)}<th>Totale</th><th></th></tr></thead>
             <tbody>
               {rows.map((r: any) => (
                 <tr key={r.id} className="border-t">
-                  <td className="p-2 whitespace-nowrap">{format(new Date(r.work_date), "dd/MM/yyyy")} {r.is_estimate && <Badge variant="outline" className="ml-1">stima</Badge>}</td>
-                  <td>{r.workers_count}</td>
-                  {FIELDS.map(([k]) => <td key={k}>{eur(Number(r[k]))}</td>)}
-                  <td className="font-semibold">{eur(rowTotal(r))}</td>
+                  <td data-label="Data" className="p-2 whitespace-nowrap">{format(new Date(r.work_date), "dd/MM/yyyy")} {r.is_estimate && <Badge variant="outline" className="ml-1">stima</Badge>}</td>
+                  <td data-label="Operai">{r.workers_count}</td>
+                  {FIELDS.map(([k, l]) => <td key={k} data-label={l}>{eur(Number(r[k]))}</td>)}
+                  <td data-label="Totale" className="font-semibold">{eur(rowTotal(r))}</td>
                   <td><Button size="icon" variant="ghost" onClick={() => del(r.id)}><Trash2 className="w-4 h-4" /></Button></td>
                 </tr>
               ))}

@@ -60,8 +60,8 @@ const entries: Entry[] = [
   { label: 'Lista cantieri', group: 'Cantieri', url: '/admin/cantieri', icon: HardHat },
   { label: 'Operai & Ore', group: 'Cantieri', url: '/admin/cantieri-operai', icon: Users, adminOnly: true, keywords: 'workers ore lavorate' },
   { label: 'Materiali cantieri', group: 'Cantieri', url: '/admin/cantieri-materiali', icon: ListOrdered, adminOnly: true },
-  { label: 'Budget vs Consuntivo', group: 'Cantieri', url: '/admin/cantieri-budget', icon: DollarSign, adminOnly: true },
-  { label: 'Report cantieri', group: 'Cantieri', url: '/admin/cantieri-report', icon: BarChart3, adminOnly: true },
+  { label: 'Budget vs Consuntivo', group: 'Cantieri', url: '/admin/economia-cantieri?tab=budget', icon: DollarSign, adminOnly: true },
+  { label: 'Report cantieri', group: 'Cantieri', url: '/admin/economia-cantieri?tab=report', icon: BarChart3, adminOnly: true },
   // Magazzino
   { label: 'Catalogo prodotti', group: 'Magazzino', url: '/admin/catalogo', icon: Package, adminOnly: true },
   { label: 'Lista articoli', group: 'Magazzino', url: '/admin/magazzino', icon: ListOrdered, adminOnly: true },
