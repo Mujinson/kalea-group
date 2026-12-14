@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { BarChart3, Euro, HardHat, Package, Users, TrendingUp } from "lucide-react";
 import { buildWorkedHours, groupHoursBySite, sumLaborCost, sumWorkedHours } from "@/lib/workedHours";
 import { fetchAllRows } from "@/lib/fetchAllRows";
+import { useSitesFinancials } from "@/hooks/useSitesFinancials";
 
 const CantieriReport = () => {
   const { data: sites } = useQuery({
@@ -63,10 +64,13 @@ const CantieriReport = () => {
   const unifiedLogs = buildWorkedHours({ manualLogs: (workLogs || []) as any[], timeEntries: timeEntries || [], workers: workers || [] });
   const hoursBySite = groupHoursBySite(unifiedLogs);
 
-  const totalMatCost = materials?.reduce((s, m) => s + (m.total_cost || 0), 0) || 0;
-  const totalExpCost = expenses?.filter(e => !['manodopera','trasporto','alloggio','vitto'].includes(e.expense_type)).reduce((s, e) => s + (e.amount || 0), 0) || 0;
+  // Costi dalla fonte unica (stessi numeri della scheda cantiere e di Margini)
+  const { data: fin } = useSitesFinancials();
+  const finRows = [...(fin?.values() || [])];
+  const totalMatCost = finRows.reduce((s, f) => s + f.materials, 0);
+  const totalExpCost = finRows.reduce((s, f) => s + f.otherExpenses, 0);
   const totalHours = sumWorkedHours(unifiedLogs);
-  const totalLaborCost = sumLaborCost(unifiedLogs);
+  const totalLaborCost = finRows.reduce((s, f) => s + f.labor, 0);
   const grandTotal = totalMatCost + totalExpCost + totalLaborCost;
 
   // Material % vs Labor %

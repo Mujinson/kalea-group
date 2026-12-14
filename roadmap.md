@@ -53,3 +53,14 @@
 - [x] Riepiloghi cantiere cliccabili: giornate, spese e materiali con aggiunta/modifica e totali aggiornati
 
 - [x] Aosta: notti fuori informative, materiali IVA inclusa al 22%, due risultati economici coerenti
+
+## Cantieri stile Bitrix (piano 14/12)
+- [x] Fonte unica numeri cantiere (src/lib/siteFinancials.ts) usata da Budget, Report, Dashboard cantieri e card
+- [x] Card: barra fasi, striscia Venduto/Costi/Utile/Da incassare, scheda Numeri Previsto/Reale, gallerie Prima/Durante/Dopo
+- [x] Archiviazione al posto della cancellazione per cantieri, foto, allegati
+- [x] Lista Kanban per fase + Elenco + Mappa; card telefono con Chiama/WhatsApp/Naviga
+- [x] Automazioni: verbale+foto DOPO per Finito, attività "emetti fattura", chiusura a incasso completo
+- [ ] Unire Marginalità, Budget e Report in un'unica pagina con schede
+- [ ] Scheda Generale: km da Desenzano, responsabile; elenco fatture cliente/fornitore nella card
+- [ ] Schedulatore squadre con eventi Pioggia/Ferie/Malattia/Subappalto
+- [ ] Telefono: barra in basso e pulsante + fotocamera

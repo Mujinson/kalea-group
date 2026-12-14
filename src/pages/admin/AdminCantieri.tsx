@@ -11,7 +11,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { HardHat, Plus, Search, MapPin, Eye, Trash2, Edit, Upload, X, Image, Film, FileText, CalendarClock, Activity, CheckCircle2, PauseCircle } from "lucide-react";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import SiteAutomationRules from "@/components/admin/cantieri/SiteAutomationRules";
+import SitesBoard from "@/components/admin/cantieri/SitesBoard";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { CrmPageHeader, CrmKpiTile, CrmKpiRow, CrmFilterBar, CrmTableCard } from "@/components/admin/CrmShell";
 import SiteStatusSelect from "@/components/admin/cantieri/SiteStatusSelect";
 import { resolveSiteDates } from "@/lib/planner";
@@ -26,6 +29,10 @@ const AdminCantieri = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
+  const [params, setParams] = useSearchParams();
+  const isMobile = useIsMobile();
+  const view = params.get("vista") || (isMobile ? "kanban" : "kanban");
+  const showArchived = params.get("archiviati") === "1";
   const [statusFilter, setStatusFilter] = useState<"all" | "attivo" | "completato" | "pausa" | "pianificato">("all");
   const [createOpen, setCreateOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
@@ -52,6 +59,7 @@ const AdminCantieri = () => {
   });
 
   const filtered = sites?.filter((s) => {
+    if (!!(s as any).archived_at !== showArchived) return false;
     if (statusFilter === "attivo" && !isSiteActive(s.status)) return false;
     if (statusFilter === "completato" && !isSiteDone(s.status)) return false;
     if (statusFilter === "pianificato" && !isSitePlanned(s.status)) return false;
@@ -155,10 +163,12 @@ const AdminCantieri = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Eliminare questo cantiere e tutti i file associati?")) return;
-    await supabase.from("construction_sites").delete().eq("id", id);
+    // Un cantiere non si cancella: si archivia (resta visibile con "Archiviati")
+    if (!confirm("Archiviare questo cantiere? Dati e file restano conservati.")) return;
+    const { error } = await (supabase as any).from("construction_sites").update({ archived_at: new Date().toISOString() }).eq("id", id);
+    if (error) { toast.error(error.message); return; }
     queryClient.invalidateQueries({ queryKey: ["construction-sites"] });
-    toast.success("Cantiere eliminato");
+    toast.success("Cantiere archiviato");
   };
 
   return (
@@ -208,6 +218,21 @@ const AdminCantieri = () => {
         </div>
       </CrmFilterBar>
 
+      <div className="flex flex-wrap items-center gap-2">
+        {[["kanban", "Kanban"], ["elenco", "Elenco"]].map(([v, l]) => (
+          <Button key={v} size="sm" variant={view === v ? "default" : "outline"} className="min-h-[40px]"
+            onClick={() => setParams((prev) => { const n = new URLSearchParams(prev); n.set("vista", v); return n; })}>{l}</Button>
+        ))}
+        <Button asChild size="sm" variant="outline" className="min-h-[40px]"><Link to="/admin/mappa">Mappa</Link></Button>
+        <Button size="sm" variant={showArchived ? "default" : "ghost"} className="min-h-[40px] ml-auto"
+          onClick={() => setParams((prev) => { const n = new URLSearchParams(prev); showArchived ? n.delete("archiviati") : n.set("archiviati", "1"); return n; })}>
+          {showArchived ? "Mostra attivi" : "Archiviati"}
+        </Button>
+      </div>
+
+      <SiteAutomationRules />
+
+      {view === "kanban" ? <SitesBoard sites={filtered || []} /> : (
       <CrmTableCard>
         <div className="overflow-x-auto">
           <table className="w-full">
@@ -247,7 +272,7 @@ const AdminCantieri = () => {
                         <Edit className="w-4 h-4" />
                       </Button>
                       <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleDelete(site.id)}>
-                        <Trash2 className="w-4 h-4 text-destructive" />
+                        <Trash2 className="w-4 h-4 text-destructive" aria-label="Archivia" />
                       </Button>
                     </div>
                   </td>
@@ -269,6 +294,7 @@ const AdminCantieri = () => {
           </p>
         )}
       </CrmTableCard>
+      )}
 
 
       {/* Create/Edit Dialog */}

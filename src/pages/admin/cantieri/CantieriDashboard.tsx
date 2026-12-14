@@ -1,3 +1,4 @@
+import { useSitesFinancials } from "@/hooks/useSitesFinancials";
 import { useQuery } from "@tanstack/react-query";
 import { isSiteActive } from "@/lib/siteStatus";
 import { supabase } from "@/integrations/supabase/client";
@@ -86,7 +87,9 @@ const CantieriDashboard = () => {
   const totalExpenses = expenses?.reduce((s, e) => s + (e.amount || 0), 0) || 0;
   const unpaidExpenses = expenses?.filter(e => !e.is_paid).reduce((s, e) => s + (e.amount || 0), 0) || 0;
   const totalWorkers = new Set(workers?.map(w => w.site_id)).size;
-  const totalBudget = totalMaterialCost + totalExpenses;
+  const { data: fin } = useSitesFinancials();
+  // Costo totale dalla fonte unica: materiali + manodopera + altre spese
+  const totalBudget = [...(fin?.values() || [])].reduce((s, f) => s + f.totalCost, 0);
 
   // Per-site stats
   const siteStats = activeSites.map(site => {
@@ -94,7 +97,8 @@ const CantieriDashboard = () => {
     const siteMat = materials?.filter(m => m.site_id === site.id).reduce((s, m) => s + (m.total_cost || 0), 0) || 0;
     const siteExp = expenses?.filter(e => e.site_id === site.id).reduce((s, e) => s + (e.amount || 0), 0) || 0;
     const siteWorkers = workers?.filter(w => w.site_id === site.id && w.is_active).length || 0;
-    return { ...site, hours: siteHours, materialCost: siteMat, expenseCost: siteExp, totalCost: siteMat + siteExp, workerCount: siteWorkers };
+    const f = fin?.get(site.id);
+    return { ...site, hours: siteHours, materialCost: f?.materials ?? siteMat, expenseCost: f ? f.otherExpenses + f.labor : siteExp, totalCost: f?.totalCost ?? siteMat + siteExp, workerCount: siteWorkers };
   });
 
   // Today's activity
@@ -118,7 +122,7 @@ const CantieriDashboard = () => {
         {[
           { label: "Cantieri attivi", value: activeSites.length, sub: `${totalSites} totali`, icon: HardHat, bg: "bg-blue-50", ic: "text-blue-600" },
           { label: "Ore totali", value: `${totalHours.toFixed(0)}h`, sub: `${todayHours.toFixed(1)}h oggi`, icon: Clock, bg: "bg-green-50", ic: "text-green-600" },
-          { label: "Costi totali", value: `€${totalBudget.toLocaleString("it-IT")}`, sub: `Mat. €${totalMaterialCost.toLocaleString("it-IT")}`, icon: Euro, bg: "bg-orange-50", ic: "text-orange-600" },
+          { label: "Costi totali", value: `€${totalBudget.toLocaleString("it-IT")}`, sub: `Mat. €${[...(fin?.values() || [])].reduce((s, f) => s + f.materials, 0).toLocaleString("it-IT")}`, icon: Euro, bg: "bg-orange-50", ic: "text-orange-600" },
           { label: "Spese non pagate", value: `€${unpaidExpenses.toLocaleString("it-IT")}`, sub: `${expenses?.filter(e => !e.is_paid).length || 0} voci`, icon: AlertTriangle, bg: unpaidExpenses > 0 ? "bg-red-50" : "bg-green-50", ic: unpaidExpenses > 0 ? "text-red-600" : "text-green-600" },
         ].map((kpi) => (
           <Card key={kpi.label} className="bg-white">

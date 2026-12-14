@@ -11,6 +11,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import SitePhaseSelect from "@/components/admin/cantieri/SitePhaseSelect";
+import SiteMoneyStrip from "@/components/admin/cantieri/SiteMoneyStrip";
+import SiteNumbersPanel from "@/components/admin/cantieri/SiteNumbersPanel";
+import SitePhotoGalleries from "@/components/admin/cantieri/SitePhotoGalleries";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -74,7 +78,7 @@ const AdminCantiereDetail = () => {
   const { data: media, isLoading: mediaLoading } = useQuery({
     queryKey: ["site-media", id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("site_media").select("*").eq("site_id", id!).order("created_at", { ascending: false });
+      const { data, error } = await (supabase as any).from("site_media").select("*").eq("site_id", id!).is("archived_at", null).order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
@@ -222,11 +226,12 @@ const AdminCantiereDetail = () => {
   };
 
   const handleDeleteMedia = async (mediaId: string, fileUrl: string) => {
-    const urlParts = fileUrl.split("/site-media/");
-    if (urlParts[1]) await supabase.storage.from("site-media").remove([urlParts[1]]);
-    await supabase.from("site_media").delete().eq("id", mediaId);
+    // I file non si cancellano: si archiviano
+    void fileUrl;
+    await (supabase as any).from("site_media").update({ archived_at: new Date().toISOString(), is_cover: false }).eq("id", mediaId);
     queryClient.invalidateQueries({ queryKey: ["site-media", id] });
-    toast.success("File eliminato");
+    queryClient.invalidateQueries({ queryKey: ["site-photos", id] });
+    toast.success("File archiviato");
   };
 
   const handleAddWorker = async () => {
@@ -522,9 +527,11 @@ const AdminCantiereDetail = () => {
         <div className="flex items-center gap-2">
           {site.priority && priorityBadge(site.priority)}
           {site.tipologia && <Badge variant="outline">{site.tipologia}</Badge>}
-          <SiteStatusSelect siteId={site.id} status={site.status} />
         </div>
       </div>
+
+      <SitePhaseSelect site={site as any} />
+      <SiteMoneyStrip siteId={site.id} />
 
       {/* Origin links + budget vs actual */}
       {(originQuote || originSale) && (
@@ -620,9 +627,11 @@ const AdminCantiereDetail = () => {
       <SiteEconomics siteId={site.id} budget={(site as any)?.budget_amount} materialsDetails={<div className="space-y-4">{materialPanel}{renderExpensePanel(true)}</div>} expensesDetails={renderExpensePanel()} />
 
       {/* Tabs */}
-      <Tabs defaultValue="config" className="space-y-4">
+      <Tabs defaultValue="numeri" className="space-y-4">
         <TabsList className="bg-white border flex-wrap h-auto">
-          <TabsTrigger value="config" className="gap-2"><Settings className="w-4 h-4" /> Configurazione</TabsTrigger>
+          <TabsTrigger value="numeri" className="gap-2"><Receipt className="w-4 h-4" /> Numeri</TabsTrigger>
+          <TabsTrigger value="foto" className="gap-2"><Image className="w-4 h-4" /> Foto</TabsTrigger>
+          <TabsTrigger value="config" className="gap-2"><Settings className="w-4 h-4" /> Configurazione e documenti</TabsTrigger>
           <TabsTrigger value="workers" className="gap-2"><Users className="w-4 h-4" /> Operai ({workers?.length || 0})</TabsTrigger>
           <TabsTrigger value="materials" className="gap-2"><Package className="w-4 h-4" /> Materiali ({materials?.length || 0})</TabsTrigger>
           <TabsTrigger value="expenses" className="gap-2"><Receipt className="w-4 h-4" /> Spese ({expenses?.length || 0})</TabsTrigger>
@@ -631,6 +640,14 @@ const AdminCantiereDetail = () => {
           <TabsTrigger value="issues" className="gap-2"><AlertTriangle className="w-4 h-4" /> Segnalazioni</TabsTrigger>
           <TabsTrigger value="crewcosts" className="gap-2"><Receipt className="w-4 h-4" /> Costi squadra</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="numeri">
+          <SiteNumbersPanel siteId={site.id} quoteId={(site as any).quote_id} />
+        </TabsContent>
+
+        <TabsContent value="foto">
+          <SitePhotoGalleries siteId={site.id} />
+        </TabsContent>
 
         <TabsContent value="config">
           <div className="mb-4"><SiteCrewPanel site={site} /></div>

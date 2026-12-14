@@ -198,7 +198,7 @@ const SiteConfigPanel = ({ siteId, site }: Props) => {
   const { data: attachments } = useQuery({
     queryKey: ["site-attachments", siteId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("site_attachments" as any).select("*").eq("site_id", siteId).order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("site_attachments" as any).select("*").eq("site_id", siteId).is("archived_at", null).order("created_at", { ascending: false });
       if (error) throw error; return data as any[];
     },
   });
@@ -224,9 +224,8 @@ const SiteConfigPanel = ({ siteId, site }: Props) => {
     finally { setUploadingAtt(false); }
   };
   const delAtt = async (id: string, url: string) => {
-    const parts = url.split("/site-media/");
-    if (parts[1] && !url.startsWith("quote-attachments/")) await supabase.storage.from("site-media").remove([parts[1]]);
-    await supabase.from("site_attachments" as any).delete().eq("id", id);
+    // I file non si cancellano: si archiviano
+    await supabase.from("site_attachments" as any).update({ archived_at: new Date().toISOString() }).eq("id", id);
     qc.invalidateQueries({ queryKey: ["site-attachments", siteId] });
   };
 
@@ -556,7 +555,7 @@ const SiteConfigPanel = ({ siteId, site }: Props) => {
               <Select value={attCategory} onValueChange={setAttCategory}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {["Planimetria", "Disegno tecnico", "PDF", "Foto iniziale", "Documentazione", "Altro"].map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  {["Preventivo firmato", "SAL", "Verbale fine lavori", "DDT", "Schede tecniche", "Contratti", "Planimetria", "Disegno tecnico", "PDF", "Foto iniziale", "Documentazione", "Altro"].map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

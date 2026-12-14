@@ -267,6 +267,34 @@
       "when": 1796656708988,
       "tag": "0037_admin_todos",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797278190295,
+      "tag": "0038_cantieri_fasi_foto_automazioni",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797278205697,
+      "tag": "0039_cantieri_fase_allinea_stato",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797278265290,
+      "tag": "0040_cantieri_fase_stati_sospeso",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797278448687,
+      "tag": "0041_cantieri_chiusura_automatica_incassi",
+      "breakpoints": true
     }
   ]
 }
