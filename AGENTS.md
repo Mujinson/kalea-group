@@ -25,5 +25,5 @@
 - Brand macron glyphs (Ē U+0112, ē U+0113) come from local @font-face rules in src/index.css loading public/fonts/new-order-macron-{300..700}.woff2 with unicode-range U+0112,U+0113; they are generated from the licensed new-order font's own hyphen stroke. Why: the Typekit new-order subsets have no macron, so without these files the browser draws the brand name's macron with a system font that looks bold.
 
 - Territorial map projects every site status, prefers stored coordinates, cancels obsolete geocoding runs and separates total records from located points. Why: failed lookups must not hide jobs or overwrite newer results.
-- Site numbers shown to users come from src/lib/siteFinancials.ts (useSitesFinancials): siteEconomics engine for costs/profit + view site_invoicing for invoiced/collected. Why: one number, one place; the GPS/attendance logic cannot be replicated safely in SQL.
-- Site phase (construction_sites.phase, src/lib/sitePhases.ts) is synced with legacy status by trigger sync_site_phase_status; sites, site_media and site_attachments are archived (archived_at), never deleted. Why: keeps old screens working and data permanent.
+- Site numbers come from src/lib/siteFinancials.ts (siteEconomics + view site_invoicing). Why: one number, one place.
+- Site phase (src/lib/sitePhases.ts) syncs with status via trigger; sites/media/attachments use archived_at, never delete. Why: old screens keep working, data stays.
