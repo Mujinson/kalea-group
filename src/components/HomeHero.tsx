@@ -1,110 +1,100 @@
 import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n/useTranslation";
 import heroImage from "@/assets/hero-home-new.jpg";
-import logoImage from "@/assets/logo-kalea-cream.png";
+import heroFilm from "@/assets/kalea-home-film.mp4.asset.json";
+import heroPoster from "@/assets/kalea-home-poster.webp.asset.json";
 import cardIndoor from "@/assets/card-indoor-new.jpg";
 import cardOutdoor from "@/assets/card-outdoor.jpg";
 
-const words = ["Innovate", "Living", "Nature"];
-
 const HomeHero = () => {
   const { t, language } = useTranslation();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const labels = {
+    it: { unmute: "Attiva audio", mute: "Disattiva audio", play: "Riproduci video", pause: "Pausa video" },
+    en: { unmute: "Enable sound", mute: "Mute sound", play: "Play video", pause: "Pause video" },
+    de: { unmute: "Ton einschalten", mute: "Ton ausschalten", play: "Video abspielen", pause: "Video pausieren" },
+    fr: { unmute: "Activer le son", mute: "Couper le son", play: "Lire la vidéo", pause: "Mettre en pause" },
+  }[language];
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    void video.play().catch(() => setPlaying(false));
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) video.pause();
+    });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
+  const toggleSound = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = !video.muted;
+    setMuted(video.muted);
+    if (!video.muted) {
+      document.querySelectorAll("audio").forEach(audio => audio.pause());
+      void video.play().catch(() => setPlaying(false));
+    }
+  };
+
+  const togglePlayback = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) void video.play().catch(() => setPlaying(false));
+    else video.pause();
+  };
 
   return (
-    <>
-      <section className="relative h-screen w-full overflow-hidden">
-        {/* Background image */}
-        <div className="absolute inset-0">
-          <img 
-            src={heroImage} 
-            alt="Kalēa® Surface Systems®" 
-            width={1920}
-            height={1080}
-            fetchPriority="high"
-            decoding="async"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40" />
+    <section aria-label="Kalēa® — Surface Systems®" className="w-full overflow-hidden bg-foreground pt-24 md:pt-0">
+      <h1 className="sr-only">Kalēa® — Surface Systems® | Fornitura e posa pavimenti a Desenzano del Garda, Lago di Garda e Brescia</h1>
+      {failed ? (
+        <img src={heroImage} alt="Kalēa® — Surface Systems®" className="aspect-video max-h-[85svh] w-full object-cover" />
+      ) : (
+        <video
+          ref={videoRef}
+          src={heroFilm.url}
+          poster={heroPoster.url}
+          autoPlay
+          muted={muted}
+          loop
+          playsInline
+          preload="auto"
+          aria-label="Film Kalēa® — Surface Systems®"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onVolumeChange={event => setMuted(event.currentTarget.muted)}
+          onError={() => setFailed(true)}
+          className="aspect-video max-h-[85svh] w-full object-contain"
+        />
+      )}
+      <div className="flex flex-wrap items-center justify-center gap-3 px-4 py-5 md:justify-between md:px-10">
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button asChild variant="secondary" className="rounded-lg">
+            <Link to={`/${language}/diventa-partner`}>{t('hero.home.ctaInfo')}</Link>
+          </Button>
+          <Button asChild variant="outline" className="rounded-lg border-kalea-cream/40 text-kalea-cream hover:bg-kalea-cream/10 hover:text-kalea-cream">
+            <Link to={`/${language}#kalea-surface-systems`}>{t('hero.home.ctaProducts')} <ArrowRight /></Link>
+          </Button>
         </div>
-
-        {/* Content */}
-        <div className="relative z-10 h-full flex flex-col items-center justify-center">
-          {/* H1 for SEO - visually hidden but accessible */}
-          <h1 className="sr-only">
-            Kalēa® — Surface Systems® | Fornitura e posa pavimenti a Desenzano del Garda, Lago di Garda e Brescia
-          </h1>
-          
-          {/* Centered Logo */}
-          <motion.img
-            src={logoImage}
-            alt="Kalēa® Surface Systems®"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, ease: "easeOut" }}
-            className="w-48 sm:w-64 md:w-80 lg:w-96 xl:w-[28rem] h-auto brightness-0 invert drop-shadow-2xl"
-          />
-
-
-          {/* Payoff - aligned to logo width */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
-            className="mt-3 sm:mt-4 w-48 sm:w-64 md:w-80 lg:w-96 xl:w-[28rem] text-white font-medium tracking-[0.1em] drop-shadow-lg flex items-center justify-center gap-1 text-[0.55rem] sm:text-[0.65rem] md:text-xs lg:text-sm xl:text-base whitespace-nowrap"
-          >
-            {words.map((word, index) => (
-              <span key={word} className="flex items-center">
-                <motion.span
-                  animate={{
-                    scale: [1, 1.08, 1.08, 1],
-                    color: ["#FFFFFF", "#1a1a1a", "#1a1a1a", "#FFFFFF"],
-                  }}
-                  transition={{
-                    duration: 1.2,
-                    times: [0, 0.2, 0.8, 1],
-                    delay: index * 1.5,
-                    repeat: Infinity,
-                    repeatDelay: (words.length - 1) * 1.5,
-                    ease: "easeInOut",
-                  }}
-                  className="inline-block origin-center"
-                >
-                  {word}
-                </motion.span>
-                {index < words.length - 1 && (
-                  <span className="mx-1 sm:mx-1.5">|</span>
-                )}
-              </span>
-            ))}
-          </motion.div>
-        </div>
-
-        {/* CTA Buttons - positioned at bottom */}
-        <div className="absolute bottom-16 md:bottom-24 left-0 right-0 z-10">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center items-center"
-          >
-            <Link 
-              to={`/${language}/diventa-partner`}
-              className="group inline-flex items-center justify-center gap-2 bg-white text-[#111] text-sm font-medium rounded-xl px-8 py-3.5 hover:bg-[#F3F3F3] hover:shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-all duration-150"
-            >
-              {t('hero.home.ctaInfo')}
-            </Link>
-            <Link 
-              to={`/${language}#kalea-surface-systems`}
-              className="inline-flex items-center justify-center gap-2 border border-white/30 text-white text-sm font-medium rounded-xl px-8 py-3.5 hover:bg-white/10 transition-all duration-150 backdrop-blur-sm"
-            >
-              {t('hero.home.ctaProducts')}
-            </Link>
-          </motion.div>
-        </div>
-      </section>
-    </>
+        {!failed && <div className="flex items-center gap-2 text-kalea-cream">
+          <Button variant="ghost" size="icon" onClick={togglePlayback} aria-label={playing ? labels.pause : labels.play} title={playing ? labels.pause : labels.play} className="rounded-lg hover:bg-kalea-cream/10 hover:text-kalea-cream">
+            {playing ? <Pause /> : <Play />}
+          </Button>
+          <Button variant="ghost" onClick={toggleSound} aria-pressed={!muted} className="rounded-lg px-3 hover:bg-kalea-cream/10 hover:text-kalea-cream">
+            {muted ? <VolumeX /> : <Volume2 />} {muted ? labels.unmute : labels.mute}
+          </Button>
+        </div>}
+      </div>
+    </section>
   );
 };
 
