@@ -225,7 +225,7 @@ const Realizzazioni = () => {
         eyebrow={c.eyebrow} title={c.title} titleSize="long" subtitle={t('realizzazioni.heroSubtitle') as string}
         image={villaNordica} imageAlt={c.heroAlt} nextId="progetti"
         primary={{ text: c.primary, link: "#progetti" }}
-        secondary={{ text: c.secondary, link: `/${language}/contatti` }}
+        secondary={{ text: c.secondary, link: `/${language}/sopralluogo` }}
       />
 
       <ManifestoText eyebrow={c.manifestoLabel} text={t('realizzazioni.sectionSubtitle') as string} />

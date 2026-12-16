@@ -50,7 +50,7 @@ const Externo = () => {
         eyebrow={c.hero.eyebrow} title="Outdoor Selection" titleSize="long" subtitle={t("externo.heroSubtitle")}
         image={heroOutdoorAsset.url} imageAlt={c.hero.alt} nextId="collezioni"
         primary={{ text: c.hero.primary, link: "#collezioni" }}
-        secondary={{ text: c.hero.secondary, link: `/${language}/contatti` }}
+        secondary={{ text: c.hero.secondary, link: `/${language}/sopralluogo` }}
       >
         <UsageBadges outdoor tone="dark" />
       </PageHero>

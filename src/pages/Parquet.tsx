@@ -26,7 +26,7 @@ const Parquet = () => {
         eyebrow={c.hero.eyebrow} title={c.hero.title} subtitle={c.hero.subtitle}
         image={bySlug("palladio")} imageAlt={c.hero.alt} nextId="manifesto"
         primary={{ text: c.hero.primary, link: "#collezioni" }}
-        secondary={{ text: c.hero.secondary, link: `/${language}/contatti` }}
+        secondary={{ text: c.hero.secondary, link: `/${language}/sopralluogo` }}
       >
         <UsageBadges indoor tone="dark" />
       </PageHero>
@@ -124,7 +124,7 @@ const Parquet = () => {
 
       <FinalCTA
         eyebrow={c.cta.eyebrow} title={c.cta.title} text={c.cta.text}
-        primary={{ text: c.cta.primary, link: `/${language}/contatti` }}
+        primary={{ text: c.cta.primary, link: `/${language}/sopralluogo` }}
         secondary={{ text: c.cta.secondary, link: `/${language}/visualizzatore` }}
       />
     </div>

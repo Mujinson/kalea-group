@@ -40,3 +40,5 @@
 - Copy of a restyled public page lives in src/i18n/pages/<page>.ts typed as Record<lang, typeof it>. Why: a key missing in any of the four languages fails the typecheck.
 - StatsCounter figures come from site data or are `value: null` placeholders. Why: no invented numbers.
 - HeroSection wraps the kit PageHero. Why: one hero.
+
+- Site-survey requests: public page RichiediSopralluogo + SopralluogoForm (copy in src/i18n/pages/sopralluogo.ts) post to edge function landing-lead, whose validation and Telegram text live in landing-lead/request.ts (bun test); rows go to landing_requests (admin-only RLS) and are managed in /admin/sopralluoghi. Why: survey requests stay separate from the Contatti info form and reach Telegram and the CRM from one place.

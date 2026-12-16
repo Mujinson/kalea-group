@@ -65,7 +65,7 @@ export const blogPosts: BlogPost[] = [
         "Niente demolizione, niente macerie, niente settimane di cantiere: il pavimento nuovo si posa sopra il vecchio, resiste all'acqua e la casa torna abitabile in pochi giorni.",
       ] },
     ],
-    cta: { text: "Richiedi un sopralluogo gratuito", link: "/it/sopralluogo-gratuito" },
+    cta: { text: "Richiedi un sopralluogo gratuito", link: "/it/sopralluogo" },
     related: [
       { text: "Collezioni SPC Kalēa®", link: "/it/indoor/spc" },
       { text: "Pavimenti SPC a Desenzano del Garda", link: "/it/zone/pavimenti-spc-desenzano-del-garda" },
@@ -105,7 +105,7 @@ export const blogPosts: BlogPost[] = [
         "Scegli rovere per resistenza, chiedi lo spessore dello strato nobile, decidi tra vernice e olio in base a come vivi la casa e affida la posa a chi fa un sopralluogo sul fondo. Così il parquet dura decenni e si può rigenerare.",
       ] },
     ],
-    cta: { text: "Richiedi campioni e sopralluogo", link: "/it/contatti" },
+    cta: { text: "Richiedi campioni e sopralluogo", link: "/it/sopralluogo" },
     related: [
       { text: "Collezioni parquet Kalēa®", link: "/it/parquet" },
       { text: "Parquet a Verona", link: "/it/zone/parquet-verona" },
@@ -225,7 +225,7 @@ export const blogPosts: BlogPost[] = [
         "Prima di buttare il parquet, fallo valutare: spesso levigatura e nuova finitura bastano, in pochi giorni e senza demolire nulla.",
       ] },
     ],
-    cta: { text: "Prenota un sopralluogo per il tuo parquet", link: "/it/contatti" },
+    cta: { text: "Prenota un sopralluogo per il tuo parquet", link: "/it/sopralluogo" },
     related: [
       { text: "Levigatura, verniciatura e oliatura", link: "/it/servizi/levigatura-verniciatura-oliatura" },
       { text: "Rigenerazione parquet", link: "/it/servizi/rigenerazione-parquet" },

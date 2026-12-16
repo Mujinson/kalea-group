@@ -30,7 +30,7 @@ const Sopraelevati = () => {
         eyebrow={c.hero.eyebrow} title={c.hero.title} subtitle={c.hero.subtitle} titleSize="long"
         image={hero} imageAlt={c.hero.alt} nextId="manifesto"
         primary={{ text: c.hero.primary, link: "#sistemi" }}
-        secondary={{ text: c.hero.secondary, link: `/${language}/contatti` }}
+        secondary={{ text: c.hero.secondary, link: `/${language}/sopralluogo` }}
       >
         <UsageBadges indoor outdoor tone="dark" />
       </PageHero>
@@ -108,7 +108,7 @@ const Sopraelevati = () => {
 
       <FinalCTA
         eyebrow={c.cta.eyebrow} title={c.cta.title} text={c.cta.text} image={hero} imageAlt={c.cta.alt}
-        primary={{ text: c.cta.primary, link: `/${language}/contatti` }}
+        primary={{ text: c.cta.primary, link: `/${language}/sopralluogo` }}
         secondary={{ text: c.cta.secondary, link: `/${language}/externo` }}
       />
     </div>

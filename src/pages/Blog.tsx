@@ -62,7 +62,7 @@ const Blog = () => {
       </section>
 
       <FinalCTA title="Hai un dubbio sul tuo pavimento?" text="Raccontaci il problema: ti risponde chi posa davvero."
-        primary={{ text: "Scrivici", link: "/it/contatti" }} secondary={{ text: "Sopralluogo gratuito", link: "/it/sopralluogo-gratuito" }} />
+        primary={{ text: "Scrivici", link: "/it/contatti" }} secondary={{ text: "Sopralluogo gratuito", link: "/it/sopralluogo" }} />
     </div>
   );
 };

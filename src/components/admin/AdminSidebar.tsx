@@ -49,7 +49,7 @@ import {
   Globe2,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { Brain, Send } from 'lucide-react';
+import { Brain, Send, Ruler } from 'lucide-react';
 
 interface MenuItem {
   title: string;
@@ -87,6 +87,7 @@ const menuStructure: MenuEntry[] = [
       label: 'Clienti e preventivi', icon: Users, color: '#EF4444', adminOnly: false,
       items: [
         { title: 'Lead', url: '/admin/leads', icon: UserPlus, adminOnly: false },
+        { title: 'Sopralluoghi', url: '/admin/sopralluoghi', icon: Ruler, adminOnly: true },
         { title: 'Pipeline', url: '/admin/pipeline', icon: Kanban, adminOnly: false },
         { title: 'Clienti', url: '/admin/clienti', icon: Users, adminOnly: false },
         { title: 'Preventivi', url: '/admin/preventivi', icon: FileText, adminOnly: false },

@@ -1,10 +1,6 @@
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Paperclip, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { ArrowUpRight, Paperclip, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import {
   Select,
   SelectContent,
@@ -18,6 +14,8 @@ import { useTranslation } from "@/i18n/useTranslation";
 import { supabase } from "@/integrations/supabase/client";
 import SEOHead from "@/components/SEOHead";
 import { trackGenerateLead } from "@/lib/analytics";
+import { sopralluogoCopy } from "@/i18n/pages/sopralluogo";
+import { fieldInput, fieldLabel } from "@/components/site/formStyles";
 
 // Warm tan ridged background — same identity as ChiSiamoManifesto
 const tanBgStyle: React.CSSProperties = {
@@ -25,6 +23,8 @@ const tanBgStyle: React.CSSProperties = {
   backgroundImage:
     "repeating-linear-gradient(0deg, rgba(74,42,19,0.10) 0px, rgba(74,42,19,0.10) 1px, transparent 1px, transparent 6px), radial-gradient(circle at 15% 8%, rgba(74,42,19,0.10), transparent 55%), radial-gradient(circle at 85% 92%, rgba(74,42,19,0.08), transparent 55%)",
 };
+
+const eyebrow = "mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-foreground/60 md:text-xs";
 
 const interestKeys = [
   "parquet",
@@ -50,6 +50,7 @@ const Contatti = () => {
   });
   const [attachments, setAttachments] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const band = sopralluogoCopy[language].band;
 
   const handleFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const picked = Array.from(e.target.files || []);
@@ -134,7 +135,7 @@ const Contatti = () => {
   };
 
   return (
-    <div className="min-h-screen font-heading font-light text-white" style={tanBgStyle}>
+    <div className="min-h-screen bg-background text-foreground">
       <SEOHead
         title="Contatti — Kalēa® | Architetti, Designer, Imprese"
         description="Architetti, interior designer, geometri, imprese edili, rivenditori e privati: contatta Kalēa® per informazioni, campioni, preventivi e collaborazioni."
@@ -181,7 +182,7 @@ const Contatti = () => {
       />
 
       {/* HERO */}
-      <section className="relative min-h-[60vh] flex items-center justify-center px-6 md:px-12">
+      <section className="relative min-h-[60vh] flex items-center justify-center px-6 md:px-12 font-heading font-light text-white" style={tanBgStyle}>
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
@@ -210,80 +211,95 @@ const Contatti = () => {
         </div>
       </section>
 
+      {/* Site survey has its own request */}
+      <section className="px-6 md:px-12">
+        <Link
+          to={`/${language}/sopralluogo`}
+          className="group mx-auto flex max-w-7xl flex-col gap-4 border-b border-foreground/15 py-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground md:flex-row md:items-end md:justify-between md:py-14"
+        >
+          <div>
+            <p className={eyebrow}><span aria-hidden className="h-px w-8 bg-kalea-tan" />{band.eyebrow}</p>
+            <p className="font-heading text-[clamp(1.75rem,4vw,3.25rem)] font-light leading-[1.08]">{band.title}</p>
+            <p className="mt-3 max-w-xl text-base font-light leading-relaxed text-foreground/70">{band.text}</p>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-2 text-sm font-medium uppercase tracking-[0.16em]">
+            {band.cta} <ArrowUpRight aria-hidden className="h-5 w-5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </span>
+        </Link>
+      </section>
+
       {/* MAIN */}
-      <section className="pb-24 md:pb-32 px-6 md:px-12">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
+      <section className="px-6 py-20 md:px-12 md:py-28">
+        <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-[5fr_7fr] lg:gap-24">
+          {/* INFO */}
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <p className={eyebrow}><span aria-hidden className="h-px w-8 bg-kalea-tan" />{t("contacts.infoTitle")}</p>
+            <p className="max-w-md text-lg font-light leading-relaxed text-foreground/75">{t("contacts.infoText")}</p>
+
+            <dl className="mt-10">
+              <div className="border-t border-foreground/15 py-6">
+                <dt className={fieldLabel}>{t("contacts.phoneLabel")}</dt>
+                <dd className="mt-3">
+                  <a href="tel:+393520351738" className="block font-heading text-[clamp(1.75rem,3vw,2.5rem)] font-light leading-tight hover:text-foreground/70">+39 352 035 1738</a>
+                  <a href="tel:+393394730218" className="block font-heading text-[clamp(1.75rem,3vw,2.5rem)] font-light leading-tight hover:text-foreground/70">+39 339 473 0218</a>
+                  <p className="mt-2 text-sm font-light text-foreground/60">{t("contacts.phoneHours")}</p>
+                </dd>
+              </div>
+              <div className="border-t border-foreground/15 py-6">
+                <dt className={fieldLabel}>{t("contacts.emailLabel")}</dt>
+                <dd className="mt-3">
+                  <a href="mailto:info@kalea.space" className="font-heading text-[clamp(1.5rem,2.6vw,2.25rem)] font-light leading-tight hover:text-foreground/70">info@kalea.space</a>
+                </dd>
+              </div>
+              <div className="border-t border-foreground/15 py-6">
+                <dt className={fieldLabel}>{t("contacts.locationLabel")}</dt>
+                <dd className="mt-3 text-base font-light leading-relaxed text-foreground/80">
+                  <p className="font-normal text-foreground">{t("footer.headquarters")}</p>
+                  <p>Via Generale Bernasconi, 8A</p>
+                  <p>25015 Desenzano del Garda (BS), Italy</p>
+                  <p className="mt-3 text-sm text-foreground/60">P.IVA: 04797310986 · REA: BS - 642362</p>
+                </dd>
+              </div>
+              <div className="border-y border-foreground/15 py-6">
+                <dt className={fieldLabel}>{t("contacts.hoursTitle")}</dt>
+                <dd className="mt-3 space-y-2 text-base font-light text-foreground/80">
+                  <div className="flex justify-between gap-4"><span>{t("contacts.hoursWeekdays")}</span><span className="text-right text-foreground">8:00 - 12:00<br />13:30 - 18:00</span></div>
+                  <div className="flex justify-between gap-4"><span>{t("contacts.hoursSaturday")}</span><span className="text-foreground">8:00 - 12:00</span></div>
+                  <div className="flex justify-between gap-4"><span>{t("contacts.hoursSunday")}</span><span className="text-foreground">{t("contacts.hoursClosed")}</span></div>
+                </dd>
+              </div>
+            </dl>
+          </div>
+
           {/* FORM */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="bg-white/95 backdrop-blur-sm rounded-3xl p-8 md:p-10 text-[#3a2a1a] font-sans"
-          >
-            <h2 className="text-2xl md:text-3xl font-heading font-light mb-2 italic">
-              {t("contacts.formTitle")}
-            </h2>
-            <div className="h-px w-16 bg-[#3a2a1a]/30 mb-6" />
+          <div>
+            <p className={eyebrow}><span aria-hidden className="h-px w-8 bg-kalea-tan" />{t("contacts.title")}</p>
+            <h2 className="mb-12 font-heading text-[clamp(2rem,4.2vw,3.5rem)] font-light leading-[1.05]">{t("contacts.formTitle")}</h2>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <form onSubmit={handleSubmit} className="space-y-9">
+              <div className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="nome">{t("contacts.firstName")} *</Label>
-                  <Input
-                    id="nome"
-                    required
-                    value={formData.nome}
-                    onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
-                    placeholder="Mario"
-                    className="rounded-xl border-[#3a2a1a]/20 focus:border-[#3a2a1a] mt-1.5"
-                  />
+                  <label htmlFor="nome" className={fieldLabel}>{t("contacts.firstName")} *</label>
+                  <input id="nome" required maxLength={100} autoComplete="given-name" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} className={fieldInput} />
                 </div>
                 <div>
-                  <Label htmlFor="cognome">{t("contacts.lastName")} *</Label>
-                  <Input
-                    id="cognome"
-                    required
-                    value={formData.cognome}
-                    onChange={(e) => setFormData({ ...formData, cognome: e.target.value })}
-                    placeholder="Rossi"
-                    className="rounded-xl border-[#3a2a1a]/20 focus:border-[#3a2a1a] mt-1.5"
-                  />
+                  <label htmlFor="cognome" className={fieldLabel}>{t("contacts.lastName")} *</label>
+                  <input id="cognome" required maxLength={100} autoComplete="family-name" value={formData.cognome} onChange={(e) => setFormData({ ...formData, cognome: e.target.value })} className={fieldInput} />
+                </div>
+                <div>
+                  <label htmlFor="email" className={fieldLabel}>{t("contacts.email")} *</label>
+                  <input id="email" type="email" required maxLength={255} autoComplete="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className={fieldInput} />
+                </div>
+                <div>
+                  <label htmlFor="telefono" className={fieldLabel}>{t("contacts.phone")}</label>
+                  <input id="telefono" type="tel" maxLength={50} autoComplete="tel" value={formData.telefono} onChange={(e) => setFormData({ ...formData, telefono: e.target.value })} className={fieldInput} />
                 </div>
               </div>
 
               <div>
-                <Label htmlFor="email">{t("contacts.email")} *</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="mario.rossi@example.com"
-                  className="rounded-xl border-[#3a2a1a]/20 focus:border-[#3a2a1a] mt-1.5"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="telefono">{t("contacts.phone")}</Label>
-                <Input
-                  id="telefono"
-                  type="tel"
-                  value={formData.telefono}
-                  onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
-                  placeholder="+39 123 456 7890"
-                  className="rounded-xl border-[#3a2a1a]/20 focus:border-[#3a2a1a] mt-1.5"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="tipoUtente">{t("contacts.userType")} *</Label>
-                <Select
-                  value={formData.tipoUtente}
-                  onValueChange={(value) => setFormData({ ...formData, tipoUtente: value })}
-                >
-                  <SelectTrigger className="rounded-xl border-[#3a2a1a]/20 focus:border-[#3a2a1a] mt-1.5">
+                <label htmlFor="tipoUtente" className={fieldLabel}>{t("contacts.userType")} *</label>
+                <Select value={formData.tipoUtente} onValueChange={(value) => setFormData({ ...formData, tipoUtente: value })}>
+                  <SelectTrigger id="tipoUtente" className="mt-2 h-auto rounded-none border-0 border-b border-foreground/25 bg-transparent px-0 py-3 text-base shadow-none focus:border-foreground focus:ring-0 focus:ring-offset-0">
                     <SelectValue placeholder={t("contacts.userTypePlaceholder")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -298,80 +314,46 @@ const Contatti = () => {
                 </Select>
               </div>
 
-              <div>
-                <Label className="mb-3 block">{t("contacts.interests")}</Label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <fieldset>
+                <legend className={fieldLabel}>{t("contacts.interests")}</legend>
+                <div className="mt-4 flex flex-wrap gap-2.5">
                   {interestKeys.map((key) => {
                     const label = t(`contacts.interestsList.${key}`);
                     const checked = formData.interessi.includes(label);
-                    const id = `interest-${key}`;
                     return (
-                      <label
-                        key={key}
-                        htmlFor={id}
-                        className={`flex items-center gap-3 px-4 py-3 rounded-xl border cursor-pointer transition-colors ${
-                          checked
-                            ? "bg-[#3a2a1a]/5 border-[#3a2a1a]/40"
-                            : "border-[#3a2a1a]/15 hover:border-[#3a2a1a]/30"
-                        }`}
+                      <button
+                        key={key} type="button" aria-pressed={checked} onClick={() => handleInterestToggle(label)}
+                        className={`min-h-[44px] rounded-full border px-5 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${checked ? "border-foreground bg-foreground text-background" : "border-foreground/25 text-foreground hover:border-foreground"}`}
                       >
-                        <Checkbox
-                          id={id}
-                          checked={checked}
-                          onCheckedChange={() => handleInterestToggle(label)}
-                        />
-                        <span className="text-sm">{label}</span>
-                      </label>
+                        {label}
+                      </button>
                     );
                   })}
                 </div>
+              </fieldset>
+
+              <div>
+                <label htmlFor="messaggio" className={fieldLabel}>{t("contacts.message")} *</label>
+                <textarea id="messaggio" required rows={5} maxLength={5000} value={formData.messaggio} onChange={(e) => setFormData({ ...formData, messaggio: e.target.value })} placeholder={t("contacts.messagePlaceholder")} className={`${fieldInput} resize-y`} />
               </div>
 
               <div>
-                <Label htmlFor="messaggio">{t("contacts.message")} *</Label>
-                <Textarea
-                  id="messaggio"
-                  required
-                  value={formData.messaggio}
-                  onChange={(e) => setFormData({ ...formData, messaggio: e.target.value })}
-                  placeholder={t("contacts.messagePlaceholder")}
-                  rows={5}
-                  className="rounded-xl border-[#3a2a1a]/20 focus:border-[#3a2a1a] mt-1.5"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="allegati">{t("contacts.attachments")}</Label>
-                <div className="mt-1.5 flex flex-wrap items-center gap-3">
-                  <label
-                    htmlFor="allegati"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#3a2a1a]/25 hover:border-[#3a2a1a]/50 cursor-pointer text-sm text-[#3a2a1a] transition-colors"
-                  >
-                    <Paperclip className="w-4 h-4" />
+                <p className={fieldLabel}>{t("contacts.attachments")}</p>
+                <div className="mt-4 flex flex-wrap items-center gap-4">
+                  <label htmlFor="allegati" className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-foreground/25 px-5 text-sm transition-colors hover:border-foreground">
+                    <Paperclip className="h-4 w-4" aria-hidden />
                     <span>{t("contacts.attachmentsAdd")}</span>
                   </label>
-                  <input
-                    id="allegati"
-                    type="file"
-                    multiple
-                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf"
-                    onChange={handleFilesChange}
-                    className="hidden"
-                  />
-                  <span className="text-xs text-[#3a2a1a]/60">{t("contacts.attachmentsHint")}</span>
+                  <input id="allegati" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf" onChange={handleFilesChange} className="sr-only" />
+                  <span className="text-xs text-foreground/55">{t("contacts.attachmentsHint")}</span>
                 </div>
                 {attachments.length > 0 && (
-                  <ul className="mt-2.5 space-y-1.5">
+                  <ul className="mt-4">
                     {attachments.map((file, idx) => (
-                      <li key={`${file.name}-${idx}`} className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[#3a2a1a]/5 text-xs text-[#3a2a1a]">
+                      <li key={`${file.name}-${idx}`} className="flex items-center justify-between gap-3 border-t border-foreground/15 py-2.5 text-sm last:border-b">
                         <span className="truncate">{file.name} ({(file.size / (1024 * 1024)).toFixed(1)} MB)</span>
-                        <button
-                          type="button"
-                          onClick={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))}
-                          className="p-0.5 hover:text-destructive"
-                          aria-label={`Rimuovi ${file.name}`}
-                        >
-                          <X className="w-3.5 h-3.5" />
+                        <button type="button" onClick={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))} className="p-2 hover:text-destructive" aria-label={`Rimuovi ${file.name}`}>
+                          <X className="h-4 w-4" />
                         </button>
                       </li>
                     ))}
@@ -379,129 +361,19 @@ const Contatti = () => {
                 )}
               </div>
 
-              <div className="flex items-start space-x-2">
-                <Checkbox
-                  id="privacy"
-                  checked={formData.privacy}
-                  onCheckedChange={(checked) =>
-                    setFormData({ ...formData, privacy: checked as boolean })
-                  }
-                />
-                <label
-                  htmlFor="privacy"
-                  className="text-sm text-[#3a2a1a]/70 cursor-pointer leading-relaxed"
-                >
-                  {t("contacts.privacy")} *
-                </label>
-              </div>
+              <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-foreground/75">
+                <input type="checkbox" checked={formData.privacy} onChange={(e) => setFormData({ ...formData, privacy: e.target.checked })} className="mt-1 h-4 w-4 shrink-0 accent-[hsl(var(--foreground))]" />
+                <span>{t("contacts.privacy")} *</span>
+              </label>
 
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full py-4 rounded-xl bg-[#3a2a1a] text-white hover:bg-[#3a2a1a]/90 text-base font-medium"
+              <button
+                type="submit" disabled={isSubmitting}
+                className="inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-foreground px-8 py-4 text-sm font-medium uppercase tracking-[0.16em] text-background transition-colors hover:bg-foreground/90 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground sm:w-auto"
               >
                 {isSubmitting ? "Invio in corso..." : t("contacts.submit")}
-              </Button>
+              </button>
             </form>
-          </motion.div>
-
-          {/* INFO */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="space-y-8"
-          >
-            <div>
-              <h2 className="text-2xl md:text-3xl font-light italic mb-2">
-                {t("contacts.infoTitle")}
-              </h2>
-              <div className="h-px w-16 bg-white/40 mb-6" />
-              <p className="text-white/85 leading-relaxed mb-8 font-light">
-                {t("contacts.infoText")}
-              </p>
-
-              <div className="space-y-6">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center flex-shrink-0">
-                    <Mail className="w-5 h-5 text-white" strokeWidth={1.4} />
-                  </div>
-                  <div>
-                    <h3 className="font-medium mb-1">{t("contacts.emailLabel")}</h3>
-                    <a
-                      href="mailto:info@kalea.space"
-                      className="text-white/85 hover:text-white transition-colors font-light"
-                    >
-                      info@kalea.space
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center flex-shrink-0">
-                    <Phone className="w-5 h-5 text-white" strokeWidth={1.4} />
-                  </div>
-                  <div>
-                    <h3 className="font-medium mb-1">{t("contacts.phoneLabel")}</h3>
-                    <a
-                      href="tel:+393520351738"
-                      className="text-white/85 hover:text-white transition-colors font-light"
-                    >
-                      +39 352 035 1738
-                    </a>
-                    <a
-                      href="tel:+393394730218"
-                      className="block text-white/85 hover:text-white transition-colors font-light"
-                    >
-                      +39 339 473 0218
-                    </a>
-                    <p className="text-sm text-white/70 mt-1 font-light">
-                      {t("contacts.phoneHours")}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center flex-shrink-0">
-                    <MapPin className="w-5 h-5 text-white" strokeWidth={1.4} />
-                  </div>
-                  <div>
-                    <h3 className="font-medium mb-3">{t("contacts.locationLabel")}</h3>
-                    <div className="space-y-3 text-white/85 font-light text-sm">
-                      <div>
-                        <p className="font-medium text-white">{t("footer.headquarters")}</p>
-                        <p>Via Generale Bernasconi, 8A</p>
-                        <p>25015 Desenzano del Garda (BS), Italy</p>
-                      </div>
-                      <div className="pt-2 border-t border-white/20">
-                        <p>P.IVA: 04797310986</p>
-                        <p>REA: BS - 642362</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white/10 border border-white/15 backdrop-blur-sm rounded-2xl p-8">
-              <h3 className="text-xl font-light italic mb-4">{t("contacts.hoursTitle")}</h3>
-              <div className="space-y-2 text-white/85 font-light">
-                <div className="flex justify-between gap-4">
-                  <span>{t("contacts.hoursWeekdays")}</span>
-                  <span className="font-medium text-white text-right">8:00 - 12:00<br />13:30 - 18:00</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("contacts.hoursSaturday")}</span>
-                  <span className="font-medium text-white">8:00 - 12:00</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>{t("contacts.hoursSunday")}</span>
-                  <span className="font-medium text-white">{t("contacts.hoursClosed")}</span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+          </div>
         </div>
       </section>
     </div>

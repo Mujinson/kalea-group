@@ -1,12 +1,14 @@
-import UsageBadges from "@/components/site/UsageBadges";
-import { motion } from "framer-motion";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import HeroSection from "@/components/HeroSection";
 import SEOHead from "@/components/SEOHead";
-import { Button } from "@/components/ui/button";
+import UsageBadges from "@/components/site/UsageBadges";
+import { FinalCTA, ImageReveal, MagneticButton, ManifestoText, StickyStory } from "@/components/kit";
 import { useTranslation } from "@/i18n/useTranslation";
+import { sopralluogoCopy } from "@/i18n/pages/sopralluogo";
 import { getServizioBySlug, serviziPages, type Lang } from "@/data/serviziPages";
+
+const eyebrowClass = "mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-foreground/60 md:text-xs";
 
 const ServizioDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -17,175 +19,79 @@ const ServizioDetail = () => {
   if (!servizio) return <Navigate to={`/${lang}/indoor`} replace />;
 
   const c = servizio.content[lang] ?? servizio.content.it;
+  const k = sopralluogoCopy[lang].service;
   const others = serviziPages.filter((s) => s.slug !== servizio.slug);
-
-  const ctaLabel =
-    lang === "it" ? "Richiedi un sopralluogo" :
-    lang === "en" ? "Request a site survey" :
-    lang === "de" ? "Aufmaß anfragen" :
-    "Demander une visite technique";
-
-  const otherLabel =
-    lang === "it" ? "Altri servizi" :
-    lang === "en" ? "Other services" :
-    lang === "de" ? "Weitere Leistungen" :
-    "Autres services";
+  const pictures = [...servizio.gallery, servizio.hero];
+  const survey = { text: k.survey, link: `/${lang}/sopralluogo` };
+  const info = { text: k.info, link: `/${lang}/contatti` };
 
   return (
     <div>
       <SEOHead title={c.seoTitle} description={c.seoDescription} />
 
-      <HeroSection
-        title={c.title}
-        subtitle={c.subtitle}
-        backgroundImage={servizio.hero}
-        ctaPrimary={{ text: ctaLabel, link: `/${lang}/contatti` }}
+      <HeroSection title={c.title} subtitle={c.subtitle} backgroundImage={servizio.hero} ctaPrimary={survey} ctaSecondary={info} />
+
+      <ManifestoText eyebrow={c.eyebrow} text={c.closing} />
+
+      <section className="bg-background px-6 pb-20 text-foreground md:px-12 md:pb-32">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-24">
+          <ImageReveal src={servizio.gallery[0]} alt={c.title} className="aspect-[4/5] rounded-[28px]" />
+          <div>
+            <p className="text-xl font-light leading-relaxed text-foreground/80 md:text-2xl md:leading-relaxed">{c.intro}</p>
+            <div className="mt-10"><UsageBadges indoor /></div>
+          </div>
+        </div>
+      </section>
+
+      <StickyStory
+        eyebrow={k.method} title={c.stepsTitle}
+        steps={c.steps.map((s, i) => ({ title: s.title, text: s.text, image: pictures[i % pictures.length], alt: `${c.title} — ${s.title}` }))}
       />
 
-      {/* Intro */}
-      <div className="relative z-10 bg-background flex justify-center pt-8 px-4"><UsageBadges indoor /></div>
-      <section className="relative z-10 bg-background py-16 md:py-24">
-        <div className="container-custom max-w-3xl text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <p className="text-xs md:text-sm tracking-[0.3em] uppercase text-foreground/50 font-medium mb-4">
-              {c.eyebrow}
-            </p>
-            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
-              {c.intro}
-            </p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Steps */}
-      <section className="relative z-10 bg-background pb-16 md:pb-24">
-        <div className="container-custom max-w-5xl">
-          <h2 className="font-heading text-2xl md:text-4xl font-semibold text-foreground text-center mb-10 md:mb-14">
-            {c.stepsTitle}
-          </h2>
-          <div className="space-y-4">
-            {c.steps.map((step, i) => (
-              <motion.div
-                key={step.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.05 }}
-                className="flex gap-5 md:gap-8 rounded-2xl border border-border bg-card p-6 md:p-8"
-              >
-                <span className="font-heading text-2xl md:text-3xl font-semibold text-foreground/25 leading-none w-10 shrink-0">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3 className="font-heading text-lg md:text-xl font-semibold text-foreground mb-2">
-                    {step.title}
-                  </h3>
-                  <p className="text-muted-foreground leading-relaxed">{step.text}</p>
-                </div>
-              </motion.div>
-            ))}
+      <section className="bg-background px-6 py-20 text-foreground md:px-12 md:py-32">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_2fr] lg:gap-20">
+          <div>
+            <p className={eyebrowClass}><span aria-hidden className="h-px w-8 bg-kalea-tan" />{c.eyebrow}</p>
+            <h2 className="font-heading text-[clamp(2rem,4.2vw,3.5rem)] font-light leading-[1.05]">{c.bulletsTitle}</h2>
+            <div className="mt-8"><MagneticButton to={survey.link} tone="dark">{survey.text}</MagneticButton></div>
           </div>
-        </div>
-      </section>
-
-      {/* Gallery */}
-      <section className="relative z-10 bg-background pb-16 md:pb-24">
-        <div className="container-custom">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-            {servizio.gallery.map((img, i) => (
-              <motion.div
-                key={img}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.08 }}
-                className="overflow-hidden rounded-lg aspect-[4/5]"
-              >
-                <img
-                  src={img}
-                  alt={`${c.title} — ${i + 1}`}
-                  className="w-full h-full object-cover transition-transform duration-[1200ms] ease-out hover:scale-105"
-                  loading="lazy"
-                />
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Bullets */}
-      <section className="relative z-10 bg-background pb-16 md:pb-24">
-        <div className="container-custom max-w-4xl">
-          <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground mb-8">
-            {c.bulletsTitle}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <ol className="list-none">
             {c.bullets.map((b, i) => (
-              <motion.div
-                key={b}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.04 }}
-                className="flex items-start gap-3 rounded-xl border border-border bg-card p-5"
-              >
-                <Check className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                <span className="text-foreground">{b}</span>
-              </motion.div>
+              <li key={b} className="grid grid-cols-[3rem_1fr] items-baseline gap-x-4 border-t border-foreground/15 py-6 last:border-b md:py-7">
+                <span aria-hidden className="font-heading text-sm tabular-nums text-foreground/45">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-heading text-xl font-light leading-snug md:text-2xl">{b}</span>
+              </li>
             ))}
-          </div>
-
-          <p className="mt-10 text-lg md:text-xl text-foreground italic leading-relaxed">
-            {c.closing}
-          </p>
-
-          <div className="mt-10">
-            <Link to={`/${lang}/contatti`}>
-              <Button size="lg" className="gap-2">
-                {ctaLabel}
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </Link>
-          </div>
+          </ol>
         </div>
       </section>
 
-      {/* Other services */}
-      <section className="relative z-10 bg-background pb-20 md:pb-28">
-        <div className="container-custom">
-          <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground text-center mb-8 md:mb-12">
-            {otherLabel}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 max-w-4xl mx-auto">
+      <section className="bg-background px-6 pb-20 text-foreground md:px-12 md:pb-32">
+        <div className="mx-auto max-w-7xl">
+          <p className={eyebrowClass}><span aria-hidden className="h-px w-8 bg-kalea-tan" />{k.others}</p>
+          <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-10">
             {others.map((s) => {
               const oc = s.content[lang] ?? s.content.it;
               return (
                 <Link
-                  key={s.slug}
-                  to={`/${lang}/servizi/${s.slug}`}
-                  className="group relative block overflow-hidden rounded-lg aspect-[16/10]"
+                  key={s.slug} to={`/${lang}/servizi/${s.slug}`}
+                  className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-foreground"
                 >
-                  <img
-                    src={s.hero}
-                    alt={oc.title}
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                  <span className="absolute bottom-5 left-6 right-6 font-heading text-lg md:text-xl font-semibold text-white">
-                    {oc.title}
-                  </span>
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-foreground/5">
+                    <img src={s.hero} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
+                  </div>
+                  <div className="mt-5 flex items-start justify-between gap-6">
+                    <h3 className="font-heading text-2xl font-light leading-tight md:text-3xl">{oc.title}</h3>
+                    <ArrowUpRight aria-hidden className="mt-1 h-6 w-6 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={1.2} />
+                  </div>
                 </Link>
               );
             })}
           </div>
         </div>
       </section>
+
+      <FinalCTA eyebrow={k.ctaEyebrow} title={k.ctaTitle} text={k.ctaText} image={servizio.gallery[1] ?? servizio.hero} primary={survey} secondary={info} />
     </div>
   );
 };

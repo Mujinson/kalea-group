@@ -309,6 +309,13 @@
       "when": 1797279160339,
       "tag": "0043_customer_financials_view",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797454785556,
+      "tag": "0044_sopralluoghi_richieste_crm",
+      "breakpoints": true
     }
   ]
 }

@@ -24,6 +24,8 @@ import ServizioDetail from "./pages/ServizioDetail";
 import LocalLanding from "./pages/LocalLanding";
 import LocalZones from "./pages/LocalZones";
 import LandingSopralluogo from "./pages/LandingSopralluogo";
+import RichiediSopralluogo from "./pages/RichiediSopralluogo";
+import AdminSopralluoghi from "./pages/admin/AdminSopralluoghi";
 import Blog from "./pages/Blog";
 import BlogPostPage from "./pages/BlogPost";
 import IndoorLaminati from "./pages/IndoorLaminati";
@@ -281,6 +283,7 @@ const App = () => (
                 <Route path="margini" element={<AdminMargini />} />
                 <Route path="assistente" element={<AssistenteGabriel />} />
                 <Route path="leads" element={<AdminLeads />} />
+                <Route path="sopralluoghi" element={<AdminSopralluoghi />} />
                 <Route path="campagne" element={<AdminCampagne />} />
                 <Route path="documenti" element={<AdminDocumenti />} />
                 <Route path="pipeline" element={<AdminPipeline />} />
@@ -501,6 +504,10 @@ const App = () => (
               <Route path="/disiscrizione" element={<Disiscrizione />} />
               <Route path="/it/sopralluogo-gratuito" element={<Layout><LandingSopralluogo /></Layout>} />
               <Route path="/it/zone/:slug" element={<Layout><LocalLanding /></Layout>} />
+              <Route path="/it/sopralluogo" element={<><SEOHandler /><Layout><RichiediSopralluogo /></Layout></>} />
+              <Route path="/en/sopralluogo" element={<><SEOHandler /><Layout><RichiediSopralluogo /></Layout></>} />
+              <Route path="/de/sopralluogo" element={<><SEOHandler /><Layout><RichiediSopralluogo /></Layout></>} />
+              <Route path="/fr/sopralluogo" element={<><SEOHandler /><Layout><RichiediSopralluogo /></Layout></>} />
               <Route path="/it/servizi/:slug" element={<><SEOHandler /><Layout><ServizioDetail /></Layout></>} />
               <Route path="/en/servizi/:slug" element={<><SEOHandler /><Layout><ServizioDetail /></Layout></>} />
               <Route path="/de/servizi/:slug" element={<><SEOHandler /><Layout><ServizioDetail /></Layout></>} />

@@ -85,3 +85,11 @@
 - [ ] Fase 2+: km e responsabile in Generale, documenti per categoria (in attesa di approvazione)
 - [ ] Schedulatore squadre con eventi Pioggia/Ferie/Malattia/Subappalto
 - [ ] Telefono: barra in basso e pulsante + fotocamera
+
+## Sopralluoghi e pagine (16/12)
+- [x] Pagina dedicata "Sopralluogo" in IT/EN/DE/FR con modulo proprio; tutti i pulsanti "Richiedi un sopralluogo" portano lì
+- [x] Richieste di sopralluogo su Telegram con tutti i dati e nella nuova sezione CRM "Sopralluoghi" (stato, data, note)
+- [x] Interno rifatto: Fornitura e posa (e gli altri due servizi) e Contatti
+- [ ] Conferma di Gabriel che il messaggio di prova è arrivato su Telegram
+- [ ] Decidere se la vecchia pagina /it/sopralluogo-gratuito va unita alla nuova
+

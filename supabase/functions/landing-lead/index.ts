@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import { esc, parseSurveyRequest, surveySummary, surveyTelegramText } from "./request.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -32,20 +33,6 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-function esc(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
-
-function clean(input: unknown, maxLength = 500): string {
-  if (typeof input !== "string") return "";
-  return input.trim().slice(0, maxLength);
-}
-
 const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -62,42 +49,26 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    const raw = await req.json();
+    const raw = await req.json().catch(() => null);
 
     // Honeypot: pretend success to bots
-    if (clean(raw.honeypot, 200) !== "") {
+    if (typeof raw?.honeypot === "string" && raw.honeypot.trim() !== "") {
       return new Response(JSON.stringify({ success: true }), {
         status: 200,
         headers: { "Content-Type": "application/json", ...corsHeaders },
       });
     }
 
-    const name = clean(raw.name, 120);
-    const phone = clean(raw.phone, 40);
-    const email = clean(raw.email, 255);
-    const city = clean(raw.city, 120);
-    const workType = clean(raw.workType, 120);
-    const message = clean(raw.message, 3000);
-
-    if (!name || !phone) {
-      return new Response(JSON.stringify({ error: "Nome e telefono sono obbligatori." }), {
+    const parsed = parseSurveyRequest(raw);
+    if (!parsed.ok) {
+      return new Response(JSON.stringify({ error: parsed.error }), {
         status: 400,
         headers: { "Content-Type": "application/json", ...corsHeaders },
       });
     }
-
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return new Response(JSON.stringify({ error: "Email non valida." }), {
-        status: 400,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
-    }
-
-    const summary =
-      `Richiesta sopralluogo/preventivo da landing page\n` +
-      `Lavoro: ${workType || "non specificato"}\n` +
-      `Città: ${city || "non specificata"}` +
-      (message ? `\n\nMessaggio: ${message}` : "");
+    const request = parsed.value;
+    const { name, phone, email, city, workType, message } = request;
+    const summary = surveySummary(request);
 
     // Lead in CRM (upsert by phone, fallback email)
     let leadId: string | null = null;
@@ -126,6 +97,7 @@ const handler = async (req: Request): Promise<Response> => {
           phone,
           city: city || null,
           source: "landing_sopralluogo",
+          project_sqm: request.surfaceSqm ? String(request.surfaceSqm) : null,
           status: "nuovo",
           pipeline_stage: "cold",
           notes: summary,
@@ -148,6 +120,11 @@ const handler = async (req: Request): Promise<Response> => {
         work_type: workType || null,
         message: message || null,
         privacy_consent: true,
+        address: request.address || null,
+        surface_sqm: request.surfaceSqm,
+        preferred_time: request.preferredTime || null,
+        language: request.language,
+        source_page: request.sourcePage || null,
         lead_id: leadId,
         source_ip: ip,
       })
@@ -191,6 +168,9 @@ const handler = async (req: Request): Promise<Response> => {
             <strong>Telefono:</strong> ${esc(phone)}<br>
             <strong>Email:</strong> ${esc(email) || "—"}<br>
             <strong>Città:</strong> ${esc(city) || "—"}<br>
+            <strong>Indirizzo:</strong> ${esc(request.address) || "—"}<br>
+            <strong>Superficie:</strong> ${request.surfaceSqm ? `circa ${request.surfaceSqm} m²` : "—"}<br>
+            <strong>Quando richiamare:</strong> ${esc(request.preferredTime) || "—"}<br>
             <strong>Tipo di lavoro:</strong> ${esc(workType) || "—"}</p>
             ${message ? `<p><strong>Messaggio:</strong><br>${esc(message).replace(/\n/g, "<br>")}</p>` : ""}
             <hr><p style="color:#666;font-size:12px;">IP: ${esc(ip)}</p>
@@ -226,14 +206,7 @@ const handler = async (req: Request): Promise<Response> => {
             chat_id: NOTIFY_CHAT_ID,
             parse_mode: "HTML",
             disable_web_page_preview: true,
-            text:
-              `📞 <b>Nuova richiesta sopralluogo</b>\n` +
-              `${esc(name)} — ${esc(phone)}\n` +
-              (email ? `${esc(email)}\n` : "") +
-              (city ? `${esc(city)}\n` : "") +
-              (workType ? `Lavoro: ${esc(workType)}\n` : "") +
-              (message ? `\n"${esc(message)}"\n` : "") +
-              `\n👉 Richiamare entro domani`,
+            text: surveyTelegramText(request),
           }),
         });
       } catch (e) {

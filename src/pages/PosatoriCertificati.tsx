@@ -339,7 +339,7 @@ const PosatoriCertificati = () => {
             </div>
             <div className="flex flex-wrap items-center gap-6">
               <Link
-                to={`/${language}/contatti`}
+                to={`/${language}/sopralluogo`}
                 className="group inline-flex items-center gap-3 whitespace-nowrap border border-foreground/25 px-7 py-4 text-xs font-medium uppercase tracking-[0.24em] text-foreground transition-colors duration-300 hover:border-foreground hover:bg-foreground hover:text-background"
               >
                 {t("installersPage.ctaPrimary")}
