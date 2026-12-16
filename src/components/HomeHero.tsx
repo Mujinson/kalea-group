@@ -58,7 +58,7 @@ const HomeHero = () => {
           aria-label="Film Kalēa® — Surface Systems®"
           onVolumeChange={event => setMuted(event.currentTarget.muted)}
           onError={() => setFailed(true)}
-          className="col-start-1 row-start-1 h-full min-h-0 w-full min-w-0 object-cover"
+          className="col-start-1 row-start-1 h-full min-h-0 w-full min-w-0 object-contain md:object-cover"
         />
       )}
       <div className="relative col-start-1 row-start-1 flex flex-wrap items-end justify-center gap-4 self-end px-4 pb-8 pt-4 sm:justify-between sm:pb-24 md:px-10">
