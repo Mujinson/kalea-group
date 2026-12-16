@@ -29,7 +29,6 @@ import BlogPostPage from "./pages/BlogPost";
 import IndoorLaminati from "./pages/IndoorLaminati";
 import LaminatoCollectionDetail from "./pages/LaminatoCollectionDetail";
 import BiowallCollectionDetail from "./pages/BiowallCollectionDetail";
-import OutdoorSelection from "./pages/OutdoorSelection";
 import Sopraelevati from "./pages/Sopraelevati";
 
 import SustainabilityImpact from "./pages/SustainabilityImpact";
@@ -533,11 +532,11 @@ const App = () => (
               <Route path="/de/biowall/:slug" element={<Navigate to="/de/cladding" replace />} />
               <Route path="/fr/biowall/:slug" element={<Navigate to="/fr/cladding" replace />} />
 
-              {/* Outdoor Selection (Skema alternative to Externo) */}
-              <Route path="/it/outdoor/selection" element={<><SEOHandler /><Layout><OutdoorSelection /></Layout></>} />
-              <Route path="/en/outdoor/selection" element={<><SEOHandler /><Layout><OutdoorSelection /></Layout></>} />
-              <Route path="/de/outdoor/selection" element={<><SEOHandler /><Layout><OutdoorSelection /></Layout></>} />
-              <Route path="/fr/outdoor/selection" element={<><SEOHandler /><Layout><OutdoorSelection /></Layout></>} />
+              {/* Existing Outdoor Selection addresses share the single outdoor page. */}
+              <Route path="/it/outdoor/selection" element={<><SEOHandler /><Layout><Externo /></Layout></>} />
+              <Route path="/en/outdoor/selection" element={<><SEOHandler /><Layout><Externo /></Layout></>} />
+              <Route path="/de/outdoor/selection" element={<><SEOHandler /><Layout><Externo /></Layout></>} />
+              <Route path="/fr/outdoor/selection" element={<><SEOHandler /><Layout><Externo /></Layout></>} />
 
               {/* Fonoassorbenti */}
               <Route path="/it/fonoassorbenti" element={<Navigate to="/it" replace />} />

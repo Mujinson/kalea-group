@@ -36,10 +36,10 @@ const Externo = () => {
     <>
       <div className="relative bg-background">
       <SEOHead
-        title={language === 'it' ? "EXTERNO® — Decking per Esterni in MgO | Kalēa®" :
-               language === 'en' ? "EXTERNO® — Outdoor MgO Decking | Kalēa®" :
-               language === 'de' ? "EXTERNO® — MgO-Terrassendielen für Außen | Kalēa®" :
-               "EXTERNO® — Terrasse Extérieure en MgO | Kalēa®"}
+        title={language === 'it' ? "Outdoor Selection — Decking per Esterni | Kalēa®" :
+               language === 'en' ? "Outdoor Selection — Outdoor Decking | Kalēa®" :
+               language === 'de' ? "Outdoor Selection — Terrassendielen für Außen | Kalēa®" :
+               "Outdoor Selection — Terrasse Extérieure | Kalēa®"}
         description={language === 'it' ? "EXTERNO® di Kalēa®: decking in MgO per esterni, impermeabile, resistente a UV e gelo. Zero manutenzione, aspetto legno naturale." :
                      language === 'en' ? "EXTERNO® by Kalēa®: outdoor MgO decking, waterproof, UV and frost resistant. Zero maintenance, natural wood look." :
                      language === 'de' ? "EXTERNO® von Kalēa®: MgO-Terrassendielen für Außen, wasserdicht, UV- und frostbeständig. Wartungsfrei." :
@@ -47,7 +47,7 @@ const Externo = () => {
         keywords="decking esterno, decking MgO, pavimento esterno impermeabile, decking senza manutenzione, terrazza pavimento, decking resistente gelo, pavimento esterno effetto legno"
       />
       <PageHero
-        eyebrow={c.hero.eyebrow} title="OUTDOOR" subtitle={t("externo.heroSubtitle")}
+        eyebrow={c.hero.eyebrow} title="Outdoor Selection" titleSize="long" subtitle={t("externo.heroSubtitle")}
         image={heroOutdoorAsset.url} imageAlt={c.hero.alt} nextId="collezioni"
         primary={{ text: c.hero.primary, link: "#collezioni" }}
         secondary={{ text: c.hero.secondary, link: `/${language}/contatti` }}
