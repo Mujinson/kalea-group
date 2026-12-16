@@ -5,7 +5,7 @@
 - [x] Cladding & Ceiling, Outdoor (Externo/Decking), Sopraelevati; verificati su computer e telefono, IT/EN/DE/FR
 - [x] Esterni unificati come Outdoor Selection: unica voce menu e stessa pagina ai due indirizzi esistenti; Externo resta nome prodotto
 - [x] Laminati tecnici: pagina principale con kit, foto mantenuta e testi IT/EN/DE/FR; verificati telefono, galleria, formati e apertura collezione
-- [ ] Dettagli delle sette collezioni laminati: restyling e traduzione dei testi esistenti
+- [x] Dettagli delle sette collezioni laminati: restyling con kit e testi in IT/EN/DE/FR
 - [ ] Foto reali mancanti: sistema Tech sopraelevato esterno (ora segnaposto), soffitto in legno, hero cladding ad alta risoluzione — attende Gabriel
 - [ ] Realizzazioni (galleria immersiva + prima/dopo) — servono foto reali prima/dopo
 - [ ] Chi siamo, Preventivo online, Contatti, Diventa partner, Posatori certificati
