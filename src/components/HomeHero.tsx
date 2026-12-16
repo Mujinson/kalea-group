@@ -7,6 +7,8 @@ import { useTranslation } from "@/i18n/useTranslation";
 import heroImage from "@/assets/hero-home-new.jpg";
 import heroFilm from "@/assets/kalea-home-film.mp4.asset.json";
 import heroPoster from "@/assets/kalea-home-poster.webp.asset.json";
+import heroVerticalFilm from "@/assets/kalea-home-vertical.mp4.asset.json";
+import heroVerticalPoster from "@/assets/kalea-home-vertical-poster.webp.asset.json";
 import cardIndoor from "@/assets/card-indoor-new.jpg";
 import cardOutdoor from "@/assets/card-outdoor.jpg";
 
@@ -15,6 +17,7 @@ const HomeHero = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [portraitPhone] = useState(() => window.matchMedia("(max-width: 767px) and (orientation: portrait)").matches);
   const labels = {
     it: { unmute: "Attiva audio", mute: "Disattiva audio" },
     en: { unmute: "Enable sound", mute: "Mute sound" },
@@ -48,8 +51,8 @@ const HomeHero = () => {
       ) : (
         <video
           ref={videoRef}
-          src={heroFilm.url}
-          poster={heroPoster.url}
+          src={portraitPhone ? heroVerticalFilm.url : heroFilm.url}
+          poster={portraitPhone ? heroVerticalPoster.url : heroPoster.url}
           autoPlay
           muted={muted}
           loop
@@ -58,7 +61,7 @@ const HomeHero = () => {
           aria-label="Film Kalēa® — Surface Systems®"
           onVolumeChange={event => setMuted(event.currentTarget.muted)}
           onError={() => setFailed(true)}
-          className="col-start-1 row-start-1 h-full min-h-0 w-full min-w-0 object-contain md:object-cover"
+          className="col-start-1 row-start-1 h-full min-h-0 w-full min-w-0 object-cover"
         />
       )}
       <div className="relative col-start-1 row-start-1 flex flex-wrap items-end justify-center gap-4 self-end px-4 pb-8 pt-4 sm:justify-between sm:pb-24 md:px-10">

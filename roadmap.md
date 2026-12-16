@@ -1,4 +1,5 @@
 # Roadmap CRM
+- [x] Film homepage: versione verticale senza fasce e chiusura leggibile su telefono; verificati schermo 393×706, audio, loop e film originale su computer.
 
 ## Sito: pagine pubbliche al livello della homepage (bozza, non pubblicare)
 - [x] Kit di blocchi (src/components/kit) + Parquet e dettaglio collezioni; verificati su computer e telefono, IT e DE
