@@ -1,63 +1,36 @@
-import OutdoorWoodCollections from "@/components/site/OutdoorWoodCollections";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, Search } from "lucide-react";
+import OutdoorWoodCollections, { outdoorWoodGroups } from "@/components/site/OutdoorWoodCollections";
 import { outdoorSelectionCollections } from "@/pages/OutdoorSelection";
 import UsageBadges from "@/components/site/UsageBadges";
-import { motion } from "framer-motion";
-import { useRef, useState } from "react";
-import { useScroll, useTransform } from "framer-motion";
-import FeatureCard from "@/components/FeatureCard";
-import AnimatedTitle from "@/components/AnimatedTitle";
 import ProductLightbox from "@/components/ProductLightbox";
-import { Droplets, Sun, Shield, Palette, Settings, CheckCircle, Clock, ChevronDown, Search } from "lucide-react";
-import type { ExternoProduct } from "@/data/externoProducts";
-import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
-import { useTranslation } from "@/i18n/useTranslation";
-import { useIsMobile } from "@/hooks/use-mobile";
+import CarouselWheel3D from "@/components/CarouselWheel3D";
 import SEOHead from "@/components/SEOHead";
+import { useTranslation } from "@/i18n/useTranslation";
+import { externoCopy } from "@/i18n/pages/externo";
+import { externoTraditional, externoSkudo, type ExternoProduct } from "@/data/externoProducts";
+import { PageHero, HorizontalGallery, StatsCounter, ManifestoText, ImageReveal, MarqueeStrip, FinalCTA } from "@/components/kit";
 import heroOutdoorAsset from "@/assets/outdoor-decking-cladding-hero.webp.asset.json";
-const heroOutdoor = heroOutdoorAsset.url;
-import bgCtaCollabora from "@/assets/bg-cta-collabora.png";
 import lifestylePool from "@/assets/externo/lifestyle-pool.webp";
 import lifestyleTraditional from "@/assets/externo/lifestyle-traditional.webp";
-import { externoTraditional, externoSkudo } from "@/data/externoProducts";
-import CarouselWheel3D from "@/components/CarouselWheel3D";
-import TechSpecBar from "@/components/TechSpecBar";
 
 const Externo = () => {
   const { language, t } = useTranslation();
-  const isMobile = useIsMobile();
+  const c = externoCopy(language);
   const [selectedProduct, setSelectedProduct] = useState<ExternoProduct | null>(null);
-  
-  const heroRef = useRef<HTMLDivElement>(null);
-  
-  const { scrollYProgress: heroProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  
-  const heroScale = useTransform(heroProgress, [0, 1], isMobile ? [1, 0.96] : [1, 0.88]);
-  const heroBorderRadius = useTransform(heroProgress, [0, 0.5], ["0px", isMobile ? "16px" : "28px"]);
-  const heroContentOpacity = useTransform(heroProgress, [0, 0.3], [1, 0]);
-  const heroContentY = useTransform(heroProgress, [0, 0.4], [0, isMobile ? -40 : -80]);
-  const heroImageY = useTransform(heroProgress, [0, 1], ["0%", isMobile ? "8%" : "15%"]);
 
-  const advantages = [
-    { icon: Droplets, title: t("externo.adv1Title"), description: t("externo.adv1Desc") },
-    { icon: Sun, title: t("externo.adv2Title"), description: t("externo.adv2Desc") },
-    { icon: Shield, title: t("externo.adv3Title"), description: t("externo.adv3Desc") },
-    { icon: Palette, title: t("externo.adv4Title"), description: t("externo.adv4Desc") },
-    { icon: Settings, title: t("externo.adv5Title"), description: t("externo.adv5Desc") },
-    { icon: CheckCircle, title: t("externo.adv6Title"), description: t("externo.adv6Desc") },
+  const collections = [
+    { title: "Externo Traditional", image: lifestyleTraditional, tagline: t("externo.traditionalSubtitle"), anchor: "#traditional" },
+    { title: "Externo Skudo", image: lifestylePool, tagline: t("externo.skudoSubtitle"), anchor: "#skudo" },
+    ...outdoorSelectionCollections.map((o) => ({ title: o.name, image: o.image, tagline: c.collections.taglines[o.slug] ?? o.tagline, anchor: null as string | null })),
   ];
-
-  const applications = [
-    t("externo.app1"),
-    t("externo.app2"),
-    t("externo.app3"),
-    t("externo.app4"),
-    t("externo.app5"),
-    t("externo.app6"),
+  const finishes = [
+    { id: "traditional", data: externoTraditional, title: t("externo.traditionalTitle"), subtitle: t("externo.traditionalSubtitle"), desc: t("externo.traditionalDesc") },
+    { id: "skudo", data: externoSkudo, title: t("externo.skudoTitle"), subtitle: t("externo.skudoSubtitle"), desc: t("externo.skudoDesc") },
   ];
+  const woods = outdoorWoodGroups.decking.flatMap((g) => g.items);
+  const cardClass = "group relative block aspect-[3/4] w-[78vw] shrink-0 snap-center overflow-hidden rounded-[24px] bg-kalea-cream/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-kalea-tan sm:w-[46vw] lg:w-[30vw] xl:w-[26vw]";
 
   return (
     <>
@@ -73,99 +46,69 @@ const Externo = () => {
                      "EXTERNO® par Kalēa® : terrasse en MgO pour extérieurs, imperméable, résistant UV et gel. Zéro entretien."}
         keywords="decking esterno, decking MgO, pavimento esterno impermeabile, decking senza manutenzione, terrazza pavimento, decking resistente gelo, pavimento esterno effetto legno"
       />
-      {/* Hero Section */}
-      <section ref={heroRef} className="relative h-screen sticky top-0 z-[0]">
-        <motion.div 
-          className="absolute inset-0 overflow-hidden origin-center will-change-transform"
-          style={{ 
-            scale: heroScale,
-            borderRadius: heroBorderRadius,
-          }}
-        >
-          <motion.img 
-            src={heroOutdoor} 
-            alt="Outdoor" 
-            className="absolute inset-0 w-full h-full object-cover will-change-transform"
-            style={{ 
-              y: heroImageY,
-              scale: 1.1,
-            }}
-            initial={{ filter: "blur(10px)", scale: 1.15 }}
-            animate={{ filter: "blur(0px)", scale: 1.1 }}
-            transition={{ duration: 1.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/70" />
-        </motion.div>
+      <PageHero
+        eyebrow={c.hero.eyebrow} title="OUTDOOR" subtitle={t("externo.heroSubtitle")}
+        image={heroOutdoorAsset.url} imageAlt={c.hero.alt} nextId="collezioni"
+        primary={{ text: c.hero.primary, link: "#collezioni" }}
+        secondary={{ text: c.hero.secondary, link: `/${language}/contatti` }}
+      >
+        <UsageBadges outdoor tone="dark" />
+      </PageHero>
 
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-end pb-24 md:pb-32">
-          <motion.div 
-            style={{ opacity: heroContentOpacity, y: heroContentY }} 
-            className="container-custom text-center will-change-transform"
-          >
-            <div className="max-w-4xl mx-auto">
-              <AnimatedTitle
-                text="OUTDOOR"
-                className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl text-white font-bold mb-4 tracking-tight"
-              />
-
-              <motion.p
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.4 }}
-                className="text-lg md:text-xl lg:text-2xl text-white/90 font-light mb-8 max-w-2xl mx-auto"
-              >
-                {t("externo.heroSubtitle")}
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1.2 }}
-                style={{ opacity: heroContentOpacity }}
-              >
-                <motion.div
-                  animate={{ y: [0, 8, 0] }}
-                  transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                  className="flex justify-center"
-                >
-                  <ChevronDown className="w-6 h-6 text-white/60" />
-                </motion.div>
-              </motion.div>
-            </div>
-          </motion.div>
+      {/* Every outdoor collection first, right under the hero. */}
+      <section id="collezioni" className="scroll-mt-20 bg-foreground py-20 text-kalea-cream md:py-32">
+        <div className="mx-auto mb-12 max-w-7xl px-6 md:mb-16 md:px-12">
+          <p className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-kalea-tan md:text-xs">
+            <span aria-hidden className="h-px w-8 bg-kalea-tan" />{c.collections.eyebrow}
+          </p>
+          <h2 className="max-w-3xl font-heading text-[clamp(2rem,5vw,4rem)] font-light leading-[1.05] text-kalea-tan">{c.collections.title}</h2>
+          <p className="mt-5 max-w-md text-base font-light text-kalea-cream/75 md:text-lg">{c.collections.text}</p>
         </div>
+        <HorizontalGallery label={c.collections.galleryLabel}>
+          {collections.map((col, i) => {
+            const inner = (
+              <>
+                <img src={col.image} alt={col.title} loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/10 to-transparent" />
+                <span className="absolute left-5 top-5 font-heading text-sm tabular-nums text-kalea-cream/80">{String(i + 1).padStart(2, "0")}</span>
+                <div className="absolute inset-x-0 bottom-0 p-5 md:p-7">
+                  <h3 className="whitespace-nowrap font-heading text-2xl font-light text-kalea-tan md:text-3xl">{col.title}</h3>
+                  <p className="mt-1 text-sm font-light text-kalea-cream/80">{col.tagline}</p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-kalea-cream">
+                    {col.anchor ? c.collections.finishes : c.collections.ask}<ArrowUpRight size={14} aria-hidden className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+              </>
+            );
+            return col.anchor
+              ? <a key={col.title} href={col.anchor} draggable={false} className={cardClass}>{inner}</a>
+              : <Link key={col.title} to={`/${language}/contatti`} draggable={false} className={cardClass}>{inner}</Link>;
+          })}
+        </HorizontalGallery>
       </section>
 
-      {/* Le Collezioni Externo - subito sotto hero */}
-      <div className="relative z-[1] bg-background flex justify-center pt-8 px-4"><UsageBadges outdoor /></div>
-      <section className="relative z-[1] bg-background py-20 md:py-28">
-        <div className="container-custom">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="text-center mb-12 md:mb-16">
-            <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-4">{({it:"Le Collezioni Outdoor",en:"Outdoor Collections",de:"Outdoor-Kollektionen",fr:"Collections Outdoor"} as Record<string,string>)[language] ?? "Le Collezioni Outdoor"}</h2>
-          </motion.div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto">
-            {[
-              { title: "Externo Traditional", image: lifestyleTraditional, anchor: "#traditional" },
-              { title: "Externo Skudo", image: lifestylePool, anchor: "#skudo" },
-              ...outdoorSelectionCollections.map((c) => ({ title: c.name, image: c.image, anchor: `/${language}/contatti` })),
-            ].map(({ title, image, anchor }, index) => (
-              <motion.div key={title} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: index * 0.1 }}>
-                <a href={anchor} className="group block rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300">
-                  <div className="relative aspect-[4/3] overflow-hidden">
-                    <img src={image} alt={title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                    <h3 className="absolute bottom-4 left-5 text-lg md:text-xl font-heading font-bold text-white">{title}</h3>
-                  </div>
-                </a>
-              </motion.div>
-            ))}
+      {/* Figures counted from the page's own lists, not invented. */}
+      <StatsCounter stats={[
+        { value: collections.length, label: c.stats.collections },
+        { value: woods.length, label: c.stats.woods },
+        { value: externoTraditional.products.length + externoSkudo.products.length, label: c.stats.finishes },
+      ]} />
+
+      <ManifestoText eyebrow={t("externo.lifestyleTitle")} text={t("externo.lifestyleDesc")} as="h2" />
+
+      {/* Two photographs set off-grid, like a magazine spread. */}
+      <section className="bg-background px-6 pb-20 md:px-12 md:pb-32">
+        <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-12 md:gap-10">
+          <ImageReveal src={lifestylePool} alt={c.lifestyle.poolAlt} className="aspect-[4/5] w-full rounded-[28px] md:col-span-7 md:aspect-[4/3]" />
+          <div className="md:col-span-5 md:pt-32">
+            <ImageReveal src={lifestyleTraditional} alt={c.lifestyle.terraceAlt} className="aspect-[4/5] w-full rounded-[28px]" />
+            <p className="mt-8 text-base font-light leading-relaxed text-foreground/75 md:text-lg">{t("externo.lifestyleFooter")}</p>
           </div>
         </div>
       </section>
 
-      <OutdoorWoodCollections kind="decking" />
+      <OutdoorWoodCollections kind="decking" id="essenze" />
 
-      {/* 3D Carousels */}
       <CarouselWheel3D
         title="Externo Traditional"
         planks={externoTraditional.products.map(p => ({ id: p.id, name: p.name, image: p.image }))}
@@ -178,178 +121,46 @@ const Externo = () => {
         direction={-1}
       />
 
-      {/* Lifestyle Gallery */}
-      <section className="relative z-[1] bg-background py-20 md:py-32">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-12 md:mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-foreground mb-4">
-              {t("externo.lifestyleTitle")}
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-              {t("externo.lifestyleDesc")}
-            </p>
-          </motion.div>
+      {/* Finishes of the two Externo lines: each swatch opens the enlarged view. */}
+      <div className="bg-foreground text-kalea-cream">
+        {finishes.map((f) => (
+          <section key={f.id} id={f.id} className="scroll-mt-20 px-6 py-20 md:px-12 md:py-28">
+            <div className="mx-auto grid max-w-7xl gap-12 border-t border-kalea-cream/20 pt-12 lg:grid-cols-[1fr_2fr] lg:gap-20">
+              <div>
+                <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.28em] text-kalea-tan md:text-xs">{c.finishes.eyebrow}</p>
+                <h2 className="font-heading text-[clamp(2rem,4.2vw,3.5rem)] font-light leading-[1.05] text-kalea-tan">{f.title}</h2>
+                <p className="mt-4 text-sm uppercase tracking-[0.18em] text-kalea-cream/70">{f.subtitle}</p>
+                <p className="mt-6 max-w-sm font-light leading-relaxed text-kalea-cream/80">{f.desc}</p>
+              </div>
+              <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 xl:grid-cols-4">
+                {f.data.products.map((product) => (
+                  <li key={product.id}>
+                    <button
+                      type="button" onClick={() => setSelectedProduct(product)} aria-label={`${c.finishes.zoom}: ${product.name}`}
+                      className="group block w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-kalea-tan"
+                    >
+                      <span className="relative block aspect-square overflow-hidden rounded-2xl bg-kalea-cream/5">
+                        <img src={product.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110" />
+                        <span aria-hidden className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-foreground/60 text-kalea-cream backdrop-blur-sm"><Search size={15} /></span>
+                      </span>
+                      <span className="mt-3 block whitespace-nowrap font-heading text-base text-kalea-cream md:text-lg">{product.name}</span>
+                      <span className="block text-xs text-kalea-cream/60">{product.finish}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ))}
+      </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="overflow-hidden rounded-2xl shadow-xl"
-            >
-              <img src={lifestylePool} alt="Externo bordo piscina con area lounge" className="w-full h-[300px] md:h-[400px] object-cover hover:scale-105 transition-transform duration-700" loading="lazy" />
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.15 }}
-              className="overflow-hidden rounded-2xl shadow-xl"
-            >
-              <img src={lifestyleTraditional} alt="Externo Traditional posa su terrazza" className="w-full h-[300px] md:h-[400px] object-cover hover:scale-105 transition-transform duration-700" loading="lazy" />
-            </motion.div>
-          </div>
+      <MarqueeStrip items={woods.map((p) => p.name)} />
 
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="text-base text-muted-foreground/80 max-w-4xl mx-auto mt-10 text-center leading-relaxed"
-          >
-            {t("externo.lifestyleFooter")}
-          </motion.p>
-        </div>
-      </section>
-
-      {/* Finiture Traditional Section */}
-      <section id="traditional" className="relative z-[1] bg-background py-20 md:py-32 scroll-mt-24">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-12 md:mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-foreground mb-3">
-              {t("externo.traditionalTitle")}
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              {t("externo.traditionalSubtitle")}
-            </p>
-            <p className="text-base text-muted-foreground/80 max-w-3xl mx-auto mt-4">
-              {t("externo.traditionalDesc")}
-            </p>
-          </motion.div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
-            {externoTraditional.products.map((product, index) => (
-              <motion.div
-                key={product.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.08 }}
-                className="group text-center cursor-pointer"
-                onClick={() => setSelectedProduct(product)}
-              >
-                <div className="relative w-28 h-28 md:w-36 md:h-36 mx-auto">
-                  <div className="w-full h-full rounded-full overflow-hidden shadow-lg group-hover:shadow-xl transition-all duration-500 group-hover:scale-105">
-                    <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
-                  </div>
-                  <button className="absolute -top-1 -right-1 md:top-0 md:right-0 w-8 h-8 md:w-10 md:h-10 bg-foreground/60 hover:bg-foreground/80 rounded-full flex items-center justify-center transition-all duration-200 backdrop-blur-sm shadow-md" aria-label={`Visualizza ${product.name}`}>
-                    <Search className="w-4 h-4 md:w-5 md:h-5 text-background" />
-                  </button>
-                </div>
-                <p className="mt-3 text-sm md:text-base font-medium text-foreground whitespace-nowrap">{product.name}</p>
-                <p className="text-xs text-muted-foreground">{product.finish}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Finiture Skudo Section */}
-      <section id="skudo" className="relative z-[1] bg-background py-20 md:py-32 scroll-mt-24">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-12 md:mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-foreground mb-3">
-              {t("externo.skudoTitle")}
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              {t("externo.skudoSubtitle")}
-            </p>
-            <p className="text-base text-muted-foreground/80 max-w-3xl mx-auto mt-4">
-              {t("externo.skudoDesc")}
-            </p>
-          </motion.div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
-            {externoSkudo.products.map((product, index) => (
-              <motion.div
-                key={product.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.08 }}
-                className="group text-center cursor-pointer"
-                onClick={() => setSelectedProduct(product)}
-              >
-                <div className="relative w-28 h-28 md:w-36 md:h-36 mx-auto">
-                  <div className="w-full h-full rounded-full overflow-hidden shadow-lg group-hover:shadow-xl transition-all duration-500 group-hover:scale-105">
-                    <img src={product.image} alt={product.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
-                  </div>
-                  <button className="absolute -top-1 -right-1 md:top-0 md:right-0 w-8 h-8 md:w-10 md:h-10 bg-foreground/60 hover:bg-foreground/80 rounded-full flex items-center justify-center transition-all duration-200 backdrop-blur-sm shadow-md" aria-label={`Visualizza ${product.name}`}>
-                    <Search className="w-4 h-4 md:w-5 md:h-5 text-background" />
-                  </button>
-                </div>
-                <p className="mt-3 text-sm md:text-base font-medium text-foreground whitespace-nowrap">{product.name}</p>
-                <p className="text-xs text-muted-foreground">{product.finish}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Contatti */}
-      <section className="relative z-[4] py-20 md:py-32 overflow-hidden bg-background">
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url(${bgCtaCollabora})` }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 to-black/60" />
-        
-        <div className="container-custom text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6 text-white">
-              {t("externo.ctaTitle")}
-            </h2>
-            <p className="text-lg mb-8 max-w-2xl mx-auto text-white font-medium">
-              {t("externo.ctaDesc")}
-            </p>
-            <Button asChild size="lg" variant="secondary">
-              <Link to={`/${language}/contatti`}>{t("externo.ctaButton")}</Link>
-            </Button>
-          </motion.div>
-        </div>
-      </section>
+      <FinalCTA
+        title={t("externo.ctaTitle")} text={t("externo.ctaDesc")} image={lifestylePool} imageAlt={c.cta.alt}
+        primary={{ text: t("externo.ctaButton"), link: `/${language}/contatti` }}
+        secondary={{ text: c.cta.secondary, link: `/${language}/cladding` }}
+      />
     </div>
 
     <ProductLightbox

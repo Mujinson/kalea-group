@@ -60,6 +60,9 @@ const CLADDING: Group[] = [
   { group: "Wood Collection", items: [{ name: "Pino autoclavato", img: i_rv_cladding_11_rvl_pino_autoclavato.url }, { name: "Okoumè", img: i_rv_cladding_12_rvl_okoume.url }, { name: "Western Red Cedar", img: i_rv_cladding_13_rvl_western_red_cedar_fj.url }] },
 ];
 
+/** Wood families per use, shared with the pages that count or list them. */
+export const outdoorWoodGroups = { decking: DECKING, cladding: CLADDING };
+
 const T = {
   decking: { it: "Collezioni decking per esterni", en: "Outdoor decking collections", de: "Terrassendielen für Außen", fr: "Collections de terrasses extérieures" },
   cladding: { it: "Collezioni cladding per esterni", en: "Outdoor cladding collections", de: "Fassadenverkleidungen für Außen", fr: "Collections de bardage extérieur" },
@@ -67,32 +70,38 @@ const T = {
   ask: { it: "Richiedi informazioni", en: "Request information", de: "Informationen anfragen", fr: "Demander des informations" },
 };
 
-const OutdoorWoodCollections = ({ kind }: { kind: "decking" | "cladding" }) => {
+/** Wood families set like a printed index: family on the left, its woods on the right. */
+const OutdoorWoodCollections = ({ kind, id }: { kind: "decking" | "cladding"; id?: string }) => {
   const { language } = useTranslation();
   const l = (["it", "en", "de", "fr"].includes(language) ? language : "it") as Lang;
-  const groups = kind === "decking" ? DECKING : CLADDING;
+  const groups = outdoorWoodGroups[kind];
   return (
-    <section className="relative z-[1] bg-background py-16 md:py-24 px-4 md:px-8 lg:px-12">
-      <div className="max-w-7xl mx-auto">
-        <p className="text-xs uppercase tracking-widest text-foreground/50 mb-2">{T.eyebrow[l]}</p>
-        <h2 className="text-2xl md:text-4xl font-heading font-semibold mb-10">{T[kind][l]}</h2>
-        {groups.map((g) => (
-          <div key={g.group} className="mb-12 last:mb-0">
-            <h3 className="text-lg md:text-xl font-heading font-semibold mb-2 whitespace-nowrap">{g.group}</h3>
-            {g.note && <p className="text-sm text-foreground/60 mb-5">{g.note[l]}</p>}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-              {g.items.map((p) => (
-                <Link key={p.name} to={`/${language}/contatti`} className="group block overflow-hidden rounded-2xl bg-[#EFE4D2]">
-                  <div className="aspect-square overflow-hidden">
-                    <img src={p.img} alt={`${p.name} – ${kind}`} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                  </div>
-                  <div className="p-4">
-                    <p className="text-sm md:text-base font-medium truncate">{p.name}</p>
-                    <p className="text-xs text-foreground/60 mt-1">{T.ask[l]} →</p>
-                  </div>
-                </Link>
-              ))}
+    <section id={id} className="relative z-[1] scroll-mt-20 bg-background px-6 py-20 md:px-12 md:py-32">
+      <div className="mx-auto max-w-7xl">
+        <p className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-foreground/60 md:text-xs">
+          <span aria-hidden className="h-px w-8 bg-kalea-tan" />{T.eyebrow[l]}
+        </p>
+        <h2 className="mb-12 max-w-3xl font-heading text-[clamp(2rem,5vw,4rem)] font-light leading-[1.05] md:mb-20">{T[kind][l]}</h2>
+        {groups.map((g, gi) => (
+          <div key={g.group} className="grid gap-6 border-t border-foreground/15 py-10 lg:grid-cols-[1fr_3fr] lg:gap-16 lg:py-14">
+            <div>
+              <p className="mb-3 text-xs tabular-nums text-foreground/50">{String(gi + 1).padStart(2, "0")} / {String(groups.length).padStart(2, "0")}</p>
+              <h3 className="font-heading text-2xl font-light md:text-3xl">{g.group}</h3>
+              {g.note && <p className="mt-3 max-w-xs text-sm font-light leading-relaxed text-foreground/70">{g.note[l]}</p>}
             </div>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-6 xl:grid-cols-4">
+              {g.items.map((p) => (
+                <li key={p.name}>
+                  <Link to={`/${language}/contatti`} className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-kalea-tan">
+                    <div className="aspect-square overflow-hidden rounded-2xl bg-kalea-tan/15">
+                      <img src={p.img} alt={`${p.name} – ${kind}`} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
+                    </div>
+                    <p className="mt-3 truncate font-heading text-base md:text-lg">{p.name}</p>
+                    <p className="mt-0.5 text-xs text-foreground/60 transition-colors group-hover:text-foreground">{T.ask[l]} →</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
       </div>

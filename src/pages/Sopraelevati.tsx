@@ -1,41 +1,20 @@
-import UsageBadges from "@/components/site/UsageBadges";
-import { motion } from "framer-motion";
 import { useTranslation } from "@/i18n/useTranslation";
 import SEOHead from "@/components/SEOHead";
-import AnimatedTitle from "@/components/AnimatedTitle";
-import TechSpecBar from "@/components/TechSpecBar";
+import UsageBadges from "@/components/site/UsageBadges";
 import CollectionColorsSection from "@/components/CollectionColorsSection";
+import { sopraelevatiCopy } from "@/i18n/pages/sopraelevati";
+import { PageHero, ManifestoText, StatsCounter, ImageReveal, PhotoPlaceholder, SpecSheet, FinalCTA, MagneticButton } from "@/components/kit";
 import hero from "@/assets/sopraelevati/hero.webp";
 import access from "@/assets/sopraelevati/access-floor.webp";
-import tech from "@/assets/sopraelevati/tech-floor.webp";
-
-const collections = [
-  {
-    slug: "access",
-    name: "Access",
-    tagline: "Pavimento sopraelevato modulare",
-    description:
-      "Sistema sopraelevato a pannelli modulari su piedistalli regolabili. Garantisce il passaggio di impianti elettrici, dati e HVAC sotto la superficie calpestabile, mantenendo accessibilità totale e flessibilità di layout.",
-    image: access,
-    formati: ["600 × 600 mm"],
-    finiture: ["Solfato di calcio", "HPL", "Vinilico"],
-    applicazioni: ["Uffici direzionali", "Data center", "Showroom", "Spazi flessibili"],
-  },
-  {
-    slug: "tech",
-    name: "Tech",
-    tagline: "Sopraelevato per esterni e terrazze",
-    description:
-      "Sistema sopraelevato per esterni con supporti autolivellanti e lastre in gres porcellanato spesse 20 mm. Posa rapida a secco, ispezionabilità totale e drenaggio integrato per terrazze, coperture e bordo piscina.",
-    image: tech,
-    formati: ["600 × 600", "600 × 1200 mm"],
-    finiture: ["Gres 20 mm", "Pietra ricostruita", "Effetto legno"],
-    applicazioni: ["Terrazze", "Coperture", "Bordi piscina", "Roof garden"],
-  },
-];
 
 const Sopraelevati = () => {
   const { language } = useTranslation();
+  const c = sopraelevatiCopy(language);
+  const systems = [
+    { slug: "access", name: "Access", indoor: true, outdoor: false, image: access as string | null, ...c.systems.access },
+    // No real photograph of the outdoor system yet: a neutral slot instead of an unrelated picture.
+    { slug: "tech", name: "Tech", indoor: false, outdoor: true, image: null as string | null, ...c.systems.tech },
+  ];
 
   return (
     <div className="bg-background">
@@ -45,120 +24,91 @@ const Sopraelevati = () => {
         keywords="pavimenti sopraelevati, raised floor, access floor, pavimento tecnico, sopraelevato esterno, gres 20mm"
       />
 
-      {/* Hero */}
-      <section className="relative h-[70vh] min-h-[480px] w-full overflow-hidden">
-        <img src={hero} alt="Sopraelevati Kalēa" className="absolute inset-0 w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/70" />
-        <div className="relative z-10 h-full container-custom flex flex-col justify-end pb-16 md:pb-24">
-          <div className="max-w-3xl">
-            <AnimatedTitle
-              text="Sopraelevati"
-              className="text-4xl md:text-6xl lg:text-7xl text-kalea-tan font-bold tracking-tight mb-4"
-            />
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.4 }}
-              className="text-base md:text-lg lg:text-xl text-kalea-cream/80 font-light max-w-2xl"
-            >
-              Selezione esclusiva <span className="whitespace-nowrap">Kalēa®</span> di pavimenti sopraelevati.
-              Sistemi modulari ispezionabili per interni tecnici ed esterni di pregio.
-            </motion.p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={c.hero.eyebrow} title={c.hero.title} subtitle={c.hero.subtitle} titleSize="long"
+        image={hero} imageAlt={c.hero.alt} nextId="manifesto"
+        primary={{ text: c.hero.primary, link: "#sistemi" }}
+        secondary={{ text: c.hero.secondary, link: `/${language}/contatti` }}
+      >
+        <UsageBadges indoor outdoor tone="dark" />
+      </PageHero>
 
-      <div className="relative z-[1] bg-background flex justify-center pt-8 px-4"><UsageBadges indoor outdoor /></div>
-      {/* Intro */}
-      <section className="relative z-[1] py-16 md:py-20 px-4 md:px-8 lg:px-12 bg-background">
-        <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-2xl md:text-3xl font-heading font-semibold text-foreground mb-4">
-            Modularità, accesso e libertà progettuale
-          </h2>
-          <p className="text-base md:text-lg text-foreground/70 font-light leading-relaxed">
-            Due sistemi complementari: <strong>Access</strong> per impiantistica nascosta negli interni,
-            <strong> Tech</strong> per finiture di gres su supporti autolivellanti in esterno.
-            Posa a secco, ispezionabilità totale, performance certificate.
+      <ManifestoText id="manifesto" eyebrow={c.manifesto.eyebrow} text={c.manifesto.text} as="h2" />
+
+      {/* Figures taken from the two systems' data, not invented. */}
+      <StatsCounter tone="dark" stats={[
+        { value: systems.length, label: c.stats.systems },
+        { value: 600, suffix: "mm", label: c.stats.module },
+        { value: 20, suffix: "mm", label: c.stats.slab },
+      ]} />
+
+      {/* The two systems as alternating editorial spreads. */}
+      <section id="sistemi" className="scroll-mt-20 bg-background px-6 py-20 md:px-12 md:py-32">
+        <div className="mx-auto max-w-7xl">
+          <p className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-foreground/60 md:text-xs">
+            <span aria-hidden className="h-px w-8 bg-kalea-tan" />{c.systems.eyebrow}
           </p>
+          <h2 className="max-w-3xl font-heading text-[clamp(2rem,5vw,4rem)] font-light leading-[1.05]">{c.systems.title}</h2>
+
+          {systems.map((s, i) => (
+            <article key={s.slug} className="mt-16 grid items-center gap-8 md:mt-28 lg:grid-cols-12 lg:gap-16">
+              <div className={`lg:col-span-7 ${i % 2 ? "lg:order-2" : ""}`}>
+                {s.image
+                  ? <ImageReveal src={s.image} alt={s.alt} className="aspect-[4/3] w-full rounded-[28px]" />
+                  : <PhotoPlaceholder subject={s.alt} className="aspect-[4/3] w-full rounded-[28px]" />}
+              </div>
+              <div className="lg:col-span-5">
+                <p className="text-xs tabular-nums text-foreground/50">{String(i + 1).padStart(2, "0")} / {String(systems.length).padStart(2, "0")}</p>
+                <h3 className="mt-3 whitespace-nowrap font-heading text-[clamp(3rem,7vw,5.5rem)] font-light leading-none">{s.name}</h3>
+                <p className="mt-3 text-sm uppercase tracking-[0.2em] text-foreground/60">{s.tagline}</p>
+                <div className="mt-5"><UsageBadges indoor={s.indoor} outdoor={s.outdoor} showLabel={false} /></div>
+                <p className="mt-6 text-base font-light leading-relaxed text-foreground/75 md:text-lg">{s.description}</p>
+                <dl className="mt-8">
+                  {[[c.systems.formats, s.formati], [c.systems.finishes, s.finiture], [c.systems.uses, s.applicazioni]].map(([label, items]) => (
+                    <div key={label as string} className="grid grid-cols-[7.5rem_1fr] gap-4 border-t border-foreground/15 py-4">
+                      <dt className="text-[11px] uppercase tracking-[0.2em] text-foreground/55">{label}</dt>
+                      <dd className="text-sm font-light md:text-base">{(items as string[]).join(" · ")}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* Collections */}
-      <section className="relative z-[2] pb-20 md:pb-28 px-4 md:px-8 lg:px-12 bg-background">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-            {collections.map((c, i) => (
-              <motion.div
-                key={c.slug}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.08 }}
-                whileHover={{ y: -6 }}
-                className="group relative overflow-hidden rounded-2xl bg-card shadow-md hover:shadow-xl transition-shadow duration-500"
-              >
-                <div className="aspect-[4/3] overflow-hidden">
-                  <img
-                    src={c.image}
-                    alt={c.name}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-6 md:p-7">
-                  <h3 className="text-2xl font-heading font-semibold text-foreground tracking-wide whitespace-nowrap">
-                    {c.name}
-                  </h3>
-                  <p className="text-sm text-foreground/60 mt-1 mb-3 italic">{c.tagline}</p>
-                  <p className="text-base text-foreground/80 font-light leading-relaxed mb-5">
-                    {c.description}
-                  </p>
-                  <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/40">
-                    {[
-                      { title: "Formati", items: c.formati },
-                      { title: "Finiture", items: c.finiture },
-                      { title: "Applicazioni", items: c.applicazioni },
-                    ].map((b) => (
-                      <div key={b.title}>
-                        <p className="text-[10px] uppercase tracking-widest text-foreground/50 mb-1.5">{b.title}</p>
-                        <ul className="space-y-0.5">
-                          {b.items.map((it) => (
-                            <li key={it} className="text-sm text-foreground/85 font-light">{it}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
+      {/* How it works: three numbered moves, typography only. */}
+      <section className="bg-foreground px-6 py-20 text-kalea-cream md:px-12 md:py-32">
+        <div className="mx-auto max-w-7xl">
+          <p className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-kalea-tan md:text-xs">
+            <span aria-hidden className="h-px w-8 bg-kalea-tan" />{c.how.eyebrow}
+          </p>
+          <h2 className="max-w-3xl font-heading text-[clamp(2rem,5vw,4rem)] font-light leading-[1.05] text-kalea-tan">{c.how.title}</h2>
+          <ol className="mt-14 grid gap-12 md:mt-24 md:grid-cols-3 md:gap-10">
+            {c.how.steps.map((s, i) => (
+              <li key={s.title} className="border-t border-kalea-cream/20 pt-6">
+                <p aria-hidden className="font-heading text-[clamp(3.5rem,7vw,6rem)] font-light leading-none text-kalea-tan">{String(i + 1).padStart(2, "0")}</p>
+                <h3 className="mt-6 font-heading text-2xl font-light text-kalea-tan md:text-3xl">{s.title}</h3>
+                <p className="mt-4 max-w-sm font-light leading-relaxed text-kalea-cream/80">{s.text}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      {/* Color palettes per collection */}
-      {collections.map((c) => (
-        <CollectionColorsSection
-          key={`colors-${c.slug}`}
-          slug={c.slug}
-          collectionName={c.name}
-          className="py-16 md:py-20 px-4 md:px-8 lg:px-12 bg-background border-t border-border/30"
-        />
+      {systems.map((s) => (
+        <CollectionColorsSection key={`colors-${s.slug}`} slug={s.slug} collectionName={s.name} className="border-t border-foreground/10 bg-background px-6 py-16 md:px-12 md:py-20" />
       ))}
 
+      <SpecSheet eyebrow={c.specs.eyebrow} title={c.specs.title} note={c.specs.note} rows={c.specs.rows}>
+        <MagneticButton to={`/${language}/contatti`} tone="dark">{c.specs.cta}</MagneticButton>
+      </SpecSheet>
 
-      <div className="relative z-[3] bg-background">
-        <TechSpecBar
-          title="Sistemi sopraelevati"
-          subtitle="Tecnica e accessibilità"
-          specs={[
-            { label: "Tipologie", value: "Access · Tech" },
-            { label: "Modulo", value: "600 × 600 mm" },
-            { label: "Posa", value: "A secco · ispezionabile" },
-            { label: "Ambito", value: "Uffici · Terrazze · Data center" },
-          ]}
-        />
-      </div>
+      <FinalCTA
+        eyebrow={c.cta.eyebrow} title={c.cta.title} text={c.cta.text} image={hero} imageAlt={c.cta.alt}
+        primary={{ text: c.cta.primary, link: `/${language}/contatti` }}
+        secondary={{ text: c.cta.secondary, link: `/${language}/externo` }}
+      />
     </div>
   );
 };

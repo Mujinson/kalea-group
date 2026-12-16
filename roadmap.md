@@ -2,9 +2,8 @@
 
 ## Sito: pagine pubbliche al livello della homepage (bozza, non pubblicare)
 - [x] Kit di blocchi (src/components/kit) + Parquet e dettaglio collezioni; verificati su computer e telefono, IT e DE
-- [ ] Cladding
-- [ ] Externo / Decking
-- [ ] Sopraelevati
+- [x] Cladding & Ceiling, Outdoor (Externo/Decking), Sopraelevati; verificati su computer e telefono, IT/EN/DE/FR
+- [ ] Foto reali mancanti: sistema Tech sopraelevato esterno (ora segnaposto), soffitto in legno, hero cladding ad alta risoluzione — attende Gabriel
 - [ ] Realizzazioni (galleria immersiva + prima/dopo) — servono foto reali prima/dopo
 - [ ] Chi siamo, Preventivo online, Contatti, Diventa partner, Posatori certificati
 - [ ] Kalēa Elements, Visualizzatore (solo cornice e hero)

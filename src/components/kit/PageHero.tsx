@@ -25,10 +25,12 @@ interface Props {
   children?: ReactNode;
   /** Id of the section the scroll indicator leads to. */
   nextId?: string;
+  /** "long" keeps titles of more than one short word inside a phone screen. */
+  titleSize?: "display" | "long";
 }
 
 /** Immersive first screen: full-bleed media that scales into a rounded card while the page scrolls. */
-const PageHero = ({ title, eyebrow, subtitle, image, imageAlt = "", imagePosition = "center", video, primary, secondary, back, children, nextId }: Props) => {
+const PageHero = ({ title, eyebrow, subtitle, image, imageAlt = "", imagePosition = "center", video, primary, secondary, back, children, nextId, titleSize = "display" }: Props) => {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { language } = useTranslation();
@@ -52,6 +54,8 @@ const PageHero = ({ title, eyebrow, subtitle, image, imageAlt = "", imagePositio
           />
         )}
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/50 to-foreground/45 md:via-foreground/25 md:to-foreground/35" />
+        {/* Desktop copy sits bottom-left: darken that side so the title reads on bright photographs. */}
+        <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-r from-foreground/60 via-foreground/15 to-transparent md:block" />
 
         <motion.div style={still ? undefined : { opacity: contentOpacity, y: contentY }} className="relative z-10 mx-auto flex h-full max-w-7xl flex-col px-6 pb-16 pt-28 md:px-12 md:pb-20">
           {back && (
@@ -65,7 +69,7 @@ const PageHero = ({ title, eyebrow, subtitle, image, imageAlt = "", imagePositio
                 <span aria-hidden className="h-px w-8 bg-kalea-tan" />{eyebrow}
               </p>
             )}
-            <AnimatedTitle text={title} as="h1" className="font-heading text-[clamp(3.5rem,17vw,8rem)] font-light leading-[0.95] tracking-tight text-kalea-tan" />
+            <AnimatedTitle text={title} as="h1" className={`font-heading font-light leading-[0.95] tracking-tight text-kalea-tan ${titleSize === "long" ? "text-[clamp(2.5rem,11vw,7rem)]" : "text-[clamp(3.5rem,17vw,8rem)]"}`} />
             {subtitle && (
               <motion.p initial={still ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1 }} className="mx-auto mt-6 max-w-xl text-base font-light leading-relaxed text-kalea-cream/85 md:mx-0 md:text-xl">
                 {subtitle}

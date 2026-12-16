@@ -36,6 +36,6 @@
 - The six offer cards come from surfaceCards() in src/components/IndoorOutdoorSection.tsx, shared by the homepage and Discover Kalēa. Why: one list of what the site sells.
 - Area tecnica routes redirect to Contatti; the page file is kept but unlinked. Why: Kalēa has no own products to document.
 
-- Public pages are composed from the page kit in src/components/kit (PageHero, ManifestoText, StickyStory, HorizontalGallery, ImageReveal, StatsCounter, SpecSheet, BeforeAfterSlider, MarqueeStrip, FinalCTA, MagneticButton); every block honours prefers-reduced-motion and has a plain-flow phone layout. Why: one visual language with the homepage, no per-page animation code.
+- Public pages are composed from the page kit in src/components/kit (PageHero, ManifestoText, StickyStory, HorizontalGallery, ImageReveal, StatsCounter, SpecSheet, BeforeAfterSlider, MarqueeStrip, FinalCTA, MagneticButton, PhotoPlaceholder for a missing real photo); every block honours prefers-reduced-motion and has a plain-flow phone layout. Why: one visual language with the homepage, no per-page animation code.
 - Copy of a restyled public page lives in src/i18n/pages/<page>.ts typed as Record<lang, typeof it>. Why: a key missing in any of the four languages fails the typecheck.
 - StatsCounter figures come from site data or are `value: null` placeholders. Why: no invented numbers.

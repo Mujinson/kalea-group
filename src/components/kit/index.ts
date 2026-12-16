@@ -10,3 +10,4 @@ export { default as BeforeAfterSlider } from "./BeforeAfterSlider";
 export { default as MarqueeStrip } from "./MarqueeStrip";
 export { default as FinalCTA } from "./FinalCTA";
 export { default as MagneticButton } from "./MagneticButton";
+export { default as PhotoPlaceholder } from "./PhotoPlaceholder";
