@@ -39,6 +39,6 @@
 - Public pages are composed from the page kit in src/components/kit; every block honours prefers-reduced-motion and has a plain-flow phone layout. Why: one visual language with the homepage.
 - Copy of a restyled public page lives in src/i18n/pages/<page>.ts typed as Record<lang, typeof it>. Why: a key missing in any of the four languages fails the typecheck.
 - StatsCounter figures come from site data or are `value: null` placeholders. Why: no invented numbers.
-- HeroSection wraps the kit PageHero. Why: one hero.
+- HeroSection wraps kit PageHero. Why: one hero.
 
 - Site-survey requests: page RichiediSopralluogo + SopralluogoForm post to edge function landing-lead (rules in landing-lead/request.ts, tested); rows in landing_requests, managed in /admin/sopralluoghi. Why: surveys stay separate from the Contatti info form.
