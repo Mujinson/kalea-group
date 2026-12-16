@@ -128,7 +128,6 @@ const Navbar = () => {
           { label: "CLADDING & CEILING", path: `/${language}/cladding`, comingSoon: false },
         ] },
         { label: nl.out, products: [
-          { label: "DECKING EXTERNO", path: `/${language}/externo`, comingSoon: false },
           { label: "OUTDOOR SELECTION", path: `/${language}/externo`, comingSoon: false },
         ] },
         { label: nl.acc, products: [
