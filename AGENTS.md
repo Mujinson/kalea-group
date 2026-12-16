@@ -29,3 +29,5 @@
 - Site phase (src/lib/sitePhases.ts) syncs with status via trigger; sites/media/attachments use archived_at, never delete. Why: old screens keep working, data stays.
 
 - Daily time-entry summaries display travelMinutes and siteMinutes from summarizeDay separately, retaining workMinutes only as the travel-inclusive total. Why: driving must not be labelled as site labor.
+
+- Public chatbot uses chatbot/sales.ts as its reviewed offer and contact validation source, the AI Gateway SDK with the existing model, full visitor history and session-bound conversations; contact writes precede Telegram confirmation. Why: useful sales guidance must not invent products, expose other chats or claim unsaved contacts.

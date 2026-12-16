@@ -1,4 +1,5 @@
 # Roadmap CRM
+- [x] Chatbot: offerta aggiornata, link nella chat, raccolta contatti con consenso; verificati in anteprima salvataggio, Telegram e assenza di doppioni
 - [x] Homepage: video a tutta schermata con comandi sopra; verificati dimensioni, avvio muto, audio e pausa su computer, telefono e anteprima
 - [x] Homepage: film allegato al posto della hero, da 40,4 a 6,9 MB, avvio muto e comando audio; verificati desktop e telefono
 - [x] Mappa: tutti i cantieri, coordinate salvate e conteggi completi; verificati dati reali con account di prova (7 localizzati su 9, 2 senza indirizzo)

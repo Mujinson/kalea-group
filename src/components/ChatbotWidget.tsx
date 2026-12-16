@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import { useTranslation } from "@/i18n/useTranslation";
+import { Link, useLocation } from "react-router-dom";
+import { chatbotPageLink } from "@/lib/chatbotLinks";
 
 interface Message {
   role: "user" | "assistant";
@@ -14,7 +16,8 @@ interface Message {
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chatbot`;
 
 const ChatbotWidget = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -37,6 +40,12 @@ const ChatbotWidget = () => {
     if (isOpen) inputRef.current?.focus();
   }, [isOpen]);
 
+  useEffect(() => {
+    setMessages(previous => previous.length === 1 && previous[0].role === 'assistant'
+      ? [{ role: 'assistant', content: t('chatbot.greeting') }]
+      : previous);
+  }, [language, t]);
+
   const sendMessage = async () => {
     if (!input.trim() || isLoading) return;
 
@@ -45,9 +54,6 @@ const ChatbotWidget = () => {
     setMessages(updatedMessages);
     setInput("");
     setIsLoading(true);
-
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30000); // 30s client timeout
 
     try {
       const resp = await fetch(CHAT_URL, {
@@ -60,11 +66,11 @@ const ChatbotWidget = () => {
           messages: updatedMessages.map((m) => ({ role: m.role, content: m.content })),
           session_id: sessionId,
           conversation_id: conversationId,
+          language,
+          page: location.pathname,
         }),
-        signal: controller.signal,
       });
-
-      clearTimeout(timeout);
+      if (!resp.ok) throw new Error('Chat request failed');
 
       const data = await resp.json();
       if (data.conversation_id) setConversationId(data.conversation_id);
@@ -78,7 +84,6 @@ const ChatbotWidget = () => {
         ]);
       }
     } catch (e: any) {
-      clearTimeout(timeout);
       console.error("Chatbot error:", e);
       const fallback = e?.name === "AbortError"
         ? t("chatbot.timeoutError")
@@ -136,7 +141,10 @@ const ChatbotWidget = () => {
                 >
                   {msg.role === "assistant" ? (
                     <div className="prose prose-sm max-w-none [&_p]:m-0 [&_ul]:m-0 [&_ol]:m-0">
-                      <ReactMarkdown>{msg.content}</ReactMarkdown>
+                      <ReactMarkdown components={{ a: ({ href, children }) => {
+                        const path = chatbotPageLink(href, language);
+                        return path ? <Link to={path} className="font-medium underline underline-offset-2">{children}</Link> : <span>{children}</span>;
+                      } }}>{msg.content}</ReactMarkdown>
                     </div>
                   ) : (
                     msg.content
@@ -172,11 +180,13 @@ const ChatbotWidget = () => {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t("chatbot.placeholder")}
+                aria-label={t("chatbot.placeholder")}
                 className="flex-1 rounded-xl border-muted bg-muted/50 text-sm"
                 disabled={isLoading}
               />
               <Button
                 type="submit"
+                aria-label={t("chatbot.sendLabel")}
                 size="icon"
                 disabled={isLoading || !input.trim()}
                 className="rounded-xl shrink-0"

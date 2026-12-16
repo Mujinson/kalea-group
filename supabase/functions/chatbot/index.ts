@@ -1,235 +1,130 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@4";
+import { streamChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway@0.3.6";
+import type {} from "../_shared/ai-gateway/models.d.ts";
+import { salesPrompt, validateContact, telegramContact } from "./sales.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+const Body = z.object({
+  messages: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().min(1).max(12000) })).min(1),
+  session_id: z.string().uuid(),
+  conversation_id: z.string().uuid().nullish(),
+  language: z.enum(['it', 'en', 'de', 'fr']).default('it'),
+  page: z.string().max(500).default('/it'),
+});
+
+const replies = {
+  it: { saved: 'Grazie! Ho trasmesso la tua richiesta al team Kalēa® per ricontattarti e valutare il sopralluogo.', pending: 'Grazie! La richiesta è salvata per il team Kalēa®; la notifica immediata non è riuscita, ma il contatto resta nel CRM.', missing: 'Per trasmettere la richiesta mi servono nome, telefono e il tuo consenso al ricontatto: posso raccoglierli?', error: 'Non sono riuscito a completare la richiesta. Puoi riprovare oppure scriverci dalla [pagina Contatti](/it/contatti).' },
+  en: { saved: 'Thank you! I have sent your request to the Kalēa® team to contact you and discuss a site visit.', pending: 'Thank you! Your request is saved for the Kalēa® team; the instant notification failed, but your contact remains in the CRM.', missing: 'To send your request I need your name, phone number and permission to contact you: may I collect them?', error: 'I could not complete your request. Please try again or use our [Contact page](/en/contatti).' },
+  de: { saved: 'Vielen Dank! Ich habe Ihre Anfrage an das Kalēa®-Team weitergeleitet, damit es Sie kontaktiert und einen Ortstermin bespricht.', pending: 'Vielen Dank! Ihre Anfrage ist für das Kalēa®-Team gespeichert; die Sofortbenachrichtigung ist fehlgeschlagen, Ihr Kontakt bleibt im CRM.', missing: 'Darf ich Ihren Namen, Ihre Telefonnummer und Ihre Zustimmung zur Kontaktaufnahme aufnehmen?', error: 'Ihre Anfrage konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut oder nutzen Sie die [Kontaktseite](/de/contatti).' },
+  fr: { saved: 'Merci ! J’ai transmis votre demande à l’équipe Kalēa® pour vous recontacter et envisager une visite sur place.', pending: 'Merci ! Votre demande est enregistrée pour l’équipe Kalēa® ; la notification immédiate a échoué, mais votre contact reste dans le CRM.', missing: 'Puis-je recueillir votre nom, téléphone et accord pour être recontacté ?', error: 'Votre demande n’a pas pu être finalisée. Réessayez ou utilisez la [page Contact](/fr/contatti).' },
 };
 
-const SYSTEM_PROMPT = `Sei l'assistente Kalēa®, hub di superfici di lusso (pavimenti, ceramiche, parquet, outdoor).
-
-REGOLA D'ORO: NON dare MAI dettagli tecnici, prezzi, dimensioni, specifiche, posa, manutenzione, tempi o consigli progettuali. Per qualsiasi domanda tecnica → fai contattare un tecnico Kalēa.
-
-COSA PUOI DIRE (solo a grandi linee, max 1 frase):
-- Abbiamo collezioni di pavimenti (Hypermatt, BIOMAG FLOOR®), parquet, ceramiche per interni ed esterni, outdoor (Externo), soffitti e profili.
-- Tutto curato come selezione esclusiva Kalēa.
-NON entrare mai nei dettagli di una specifica collezione o prodotto.
-
-FLUSSO OBBLIGATORIO:
-1. Saluta brevemente e chiedi cosa cerca (1 frase).
-2. A QUALSIASI domanda specifica rispondi: "Per darti una risposta precisa ti faccio richiamare da un nostro tecnico Kalēa. Posso prendere i tuoi dati?"
-3. Raccogli UNO ALLA VOLTA, in questo ordine:
-   - Nome e cognome
-   - Località (città/zona)
-   - Numero di telefono
-   - Email
-   - Breve descrizione della richiesta
-   - SOLO se ha già menzionato un prodotto specifico, chiedi conferma del prodotto di interesse.
-4. Quando hai TUTTI i dati obbligatori (nome, località, telefono, email, richiesta), chiama lo strumento capture_contact con tutti i campi e rispondi:
-   "Grazie! Un tecnico Kalēa ti contatterà a breve. Buona giornata."
-
-STILE: max 2 frasi, tono cortese, mai emoji eccessive, mai inventare nulla. Se l'utente insiste per dettagli tecnici ripeti gentilmente che li darà il tecnico.`;
-
-async function notifyTelegram(text: string) {
-  const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-  const TELEGRAM_API_KEY = Deno.env.get("TELEGRAM_API_KEY");
-  const CHAT_ID = Deno.env.get("TELEGRAM_NOTIFY_CHAT_ID");
-  if (!LOVABLE_API_KEY || !TELEGRAM_API_KEY || !CHAT_ID) {
-    console.warn("Telegram notify skipped: missing env vars");
-    return;
-  }
+async function notifyTelegram(text: string): Promise<boolean> {
+  const key = Deno.env.get('LOVABLE_API_KEY');
+  const connection = Deno.env.get('TELEGRAM_API_KEY');
+  const chat = Deno.env.get('TELEGRAM_NOTIFY_CHAT_ID');
+  if (!key || !connection || !chat) { console.error('chatbot Telegram configuration missing'); return false; }
   try {
-    const r = await fetch("https://connector-gateway.lovable.dev/telegram/sendMessage", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "X-Connection-Api-Key": TELEGRAM_API_KEY,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ chat_id: CHAT_ID, text, parse_mode: "HTML" }),
+    const response = await fetch('https://connector-gateway.lovable.dev/telegram/sendMessage', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'X-Connection-Api-Key': connection, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chat, text }),
     });
-    if (!r.ok) console.error("Telegram error", r.status, await r.text());
-  } catch (e) {
-    console.error("Telegram notify failed", e);
-  }
+    if (!response.ok) { console.error('chatbot Telegram failed', response.status, await response.text()); return false; }
+    const result = await response.json();
+    if (!result.ok) { console.error('chatbot Telegram rejected', result.description); return false; }
+    console.info('chatbot Telegram delivered', result.result?.message_id);
+    return true;
+  } catch (error) { console.error('chatbot Telegram transport failed', error); return false; }
 }
 
-serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-
+serve(async req => {
+  const json = (data: object, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+  let language: keyof typeof replies = 'it';
+  let convId: string | null = null;
   try {
-    const { messages, session_id, conversation_id } = await req.json();
-
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    let convId = conversation_id;
-    if (!convId) {
-      const { data: conv } = await supabase
-        .from("chatbot_conversations")
-        .insert({ session_id: session_id || crypto.randomUUID(), channel: "website" })
-        .select("id")
-        .single();
-      convId = conv?.id;
+    const parsed = Body.safeParse(await req.json());
+    if (!parsed.success) return json({ error: 'Invalid chat request' }, 400);
+    const { messages, session_id, conversation_id, page } = parsed.data;
+    language = parsed.data.language;
+    if (messages[messages.length - 1].role !== 'user') return json({ error: 'User message required' }, 400);
+    const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    let leadId: string | null = null;
+    if (conversation_id) {
+      // The random session id is the visitor's capability. Never read or write another session's conversation.
+      const { data, error } = await db.from('chatbot_conversations').select('id,lead_id').eq('id', conversation_id).eq('session_id', session_id).eq('channel', 'website').maybeSingle();
+      if (error) throw error;
+      if (!data) return json({ error: 'Conversation not available' }, 403);
+      convId = data.id; leadId = data.lead_id;
+    } else {
+      const { data, error } = await db.from('chatbot_conversations').insert({ session_id, channel: 'website' }).select('id').single();
+      if (error || !data) throw error || new Error('Conversation creation failed');
+      convId = data.id;
     }
-
-    const lastMsg = messages[messages.length - 1];
-    if (lastMsg && convId) {
-      await supabase.from("chatbot_messages").insert({
-        conversation_id: convId,
-        role: lastMsg.role,
-        content: lastMsg.content,
-      });
-    }
-
-    const tools = [
-      {
-        type: "function",
-        function: {
-          name: "capture_contact",
-          description: "Salva i dati di contatto raccolti e notifica il team Kalēa. Chiamare SOLO quando hai raccolto nome, località, telefono, email e descrizione della richiesta.",
-          parameters: {
-            type: "object",
-            properties: {
-              name: { type: "string", description: "Nome e cognome" },
-              location: { type: "string", description: "Città o zona" },
-              phone: { type: "string" },
-              email: { type: "string" },
-              request: { type: "string", description: "Breve descrizione della richiesta" },
-              product: { type: "string", description: "Prodotto specifico se menzionato dall'utente, altrimenti vuoto" },
-            },
-            required: ["name", "location", "phone", "email", "request"],
-          },
-        },
-      },
-    ];
-
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 25000);
-
-    let response: Response;
-    try {
-      response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "google/gemini-3-flash-preview",
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            ...messages.slice(-12),
-          ],
-          tools,
-        }),
-        signal: controller.signal,
-      });
-    } catch (e: any) {
-      clearTimeout(timeout);
-      if (e.name === "AbortError") {
-        return new Response(JSON.stringify({
-          content: "Scusa, un attimo di lentezza. Riprova!",
-          conversation_id: convId,
-        }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-      throw e;
-    }
-    clearTimeout(timeout);
-
-    if (!response.ok) {
-      if (response.status === 429) {
-        return new Response(JSON.stringify({
-          content: "Un attimo, riprova tra qualche secondo.",
-          conversation_id: convId,
-        }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-      if (response.status === 402) {
-        return new Response(JSON.stringify({
-          content: "Problema tecnico temporaneo. Scrivici a info@kalea.space.",
-          conversation_id: convId,
-        }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-      console.error("AI gateway error:", response.status, await response.text());
-      return new Response(JSON.stringify({
-        content: "Scusa, ho avuto un problema. Riprova.",
-        conversation_id: convId,
-      }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
-    const data = await response.json();
-    const choice = data.choices?.[0];
-    let fullContent = choice?.message?.content || "";
-    const toolCalls = choice?.message?.tool_calls || [];
-
-    for (const tc of toolCalls) {
-      if (tc?.function?.name !== "capture_contact") continue;
-      try {
-        const args = JSON.parse(tc.function.arguments);
-        const { data: lead } = await supabase.from("leads").insert({
-          name: args.name || "Contatto Chatbot",
-          email: args.email || "",
-          phone: args.phone || "",
-          city: args.location || null,
-          notes: [args.request, args.product ? `Prodotto: ${args.product}` : null].filter(Boolean).join(" — "),
-          source: "chatbot_website",
-          status: "nuovo",
-          pipeline_stage: "warm",
-        }).select("id").single();
-
-        if (lead && convId) {
-          await supabase.from("chatbot_conversations")
-            .update({ lead_id: lead.id })
-            .eq("id", convId);
+    const last = messages[messages.length - 1];
+    const { error: messageError } = await db.from('chatbot_messages').insert({ conversation_id: convId, role: 'user', content: last.content });
+    if (messageError) throw messageError;
+    const stream = await streamChatCompletion({
+      model: 'google/gemini-3-flash-preview',
+      messages: [{ role: 'system', content: salesPrompt(language, page, !!leadId) }, ...messages],
+      tools: [{ type: 'function', function: {
+        name: 'capture_contact',
+        description: 'Trasmetti una richiesta al team SOLO dopo consenso esplicito al ricontatto e nome, telefono, richiesta forniti dal cliente. Email facoltativa. Non chiamare se già salvato.',
+        parameters: { type: 'object', properties: {
+          name: { type: 'string' }, phone: { type: 'string' }, location: { type: 'string' }, email: { type: 'string' },
+          request: { type: 'string' }, product: { type: 'string' }, consent: { type: 'boolean', description: 'True SOLO se il cliente ha accettato la trasmissione al team e il ricontatto' },
+        }, required: ['name', 'phone', 'request', 'consent'] },
+      } }],
+    });
+    let content = '';
+    const calls = new Map<number, { name: string; arguments: string }>();
+    // Consume the SDK stream fully on the server; retain the widget's stable JSON contract.
+    for await (const event of stream) {
+      if (!('choices' in event)) continue;
+      for (const choice of event.choices) {
+        content += choice.delta.content || '';
+        for (const call of choice.delta.tool_calls || []) {
+          const current = calls.get(call.index) || { name: '', arguments: '' };
+          current.name += call.function?.name || '';
+          current.arguments += call.function?.arguments || '';
+          calls.set(call.index, current);
         }
-
-        const msg =
-          `🔔 <b>Nuovo lead chatbot Kalēa</b>\n\n` +
-          `👤 <b>Nome:</b> ${args.name}\n` +
-          `📍 <b>Località:</b> ${args.location}\n` +
-          `📞 <b>Telefono:</b> ${args.phone}\n` +
-          `✉️ <b>Email:</b> ${args.email}\n` +
-          `📝 <b>Richiesta:</b> ${args.request}` +
-          (args.product ? `\n🏷️ <b>Prodotto:</b> ${args.product}` : "");
-        await notifyTelegram(msg);
-      } catch (e) {
-        console.error("capture_contact error:", e);
       }
     }
-
-    if (!fullContent && toolCalls.length > 0) {
-      fullContent = "Grazie! Un tecnico Kalēa ti contatterà a breve. Buona giornata.";
+    let saved = false;
+    let notified = false;
+    for (const call of calls.values()) {
+      if (call.name !== 'capture_contact' || leadId) continue;
+      let args: unknown;
+      try { args = JSON.parse(call.arguments); } catch { content = replies[language].missing; continue; }
+      const userText = messages.filter(m => m.role === 'user').map(m => m.content).join('\n');
+      const contact = validateContact(args, userText);
+      if (!contact) { content = replies[language].missing; continue; }
+      const { data: lead, error } = await db.from('leads').insert({
+        name: contact.name, phone: contact.phone, email: contact.email || null, city: contact.location || null,
+        notes: `${contact.request}\nInteresse: ${contact.product || 'Da approfondire'}\nPagina: ${page}\nConsenso al ricontatto fornito in chat.`,
+        source: 'chatbot_website', status: 'nuovo', pipeline_stage: 'warm',
+      }).select('id').single();
+      if (error || !lead) throw error || new Error('Contact save failed');
+      leadId = lead.id;
+      const { error: linkError } = await db.from('chatbot_conversations').update({ lead_id: lead.id }).eq('id', convId).eq('session_id', session_id);
+      if (linkError) throw linkError;
+      saved = true;
+      notified = await notifyTelegram(telegramContact(contact, page));
+      console.info('chatbot contact saved', convId, 'telegram', notified);
+      content = notified ? replies[language].saved : replies[language].pending;
     }
-    if (!fullContent) {
-      fullContent = "Scusa, puoi ripetere?";
-    }
-
-    if (convId) {
-      await supabase.from("chatbot_messages").insert({
-        conversation_id: convId,
-        role: "assistant",
-        content: fullContent,
-      });
-    }
-
-    return new Response(JSON.stringify({
-      content: fullContent,
-      conversation_id: convId,
-    }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  } catch (e) {
-    console.error("Chatbot error:", e);
-    return new Response(JSON.stringify({
-      content: "Mi scuso, problema tecnico. Riprova tra un momento.",
-      conversation_id: null,
-    }), {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    if (!content.trim()) content = replies[language].error;
+    const { error: replyError } = await db.from('chatbot_messages').insert({ conversation_id: convId, role: 'assistant', content });
+    if (replyError) throw replyError;
+    return json({ content, conversation_id: convId, contact_saved: saved, notified });
+  } catch (error) {
+    if (error instanceof GatewayError) console.error('chatbot AI failure', error.code, error.httpStatus, error.ids);
+    else console.error('chatbot request failed', error);
+    return json({ content: replies[language].error, conversation_id: convId });
   }
 });
