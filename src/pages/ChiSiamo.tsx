@@ -1,16 +1,13 @@
-import { motion } from "framer-motion";
-import FeatureCard from "@/components/FeatureCard";
-import HeroSection from "@/components/HeroSection";
-import { Target, Lightbulb, Users, Award } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import SEOHead from "@/components/SEOHead";
-import bgCtaCollabora from "@/assets/bg-cta-collabora.png";
+import { PageHero, ManifestoText, ImageReveal, StatsCounter, HorizontalGallery, StickyStory, FinalCTA } from "@/components/kit";
+import { chiSiamoCopy } from "@/i18n/pages/chiSiamo";
+import { surfaceCards } from "@/components/IndoorOutdoorSection";
+import { parquetCollections } from "@/data/parquetCollections";
+import { laminatiCollections } from "@/data/laminatiCollections";
 import heroChiSiamo from "@/assets/hero-chi-siamo.webp";
-import cardInnovation from "@/assets/card-innovation.webp";
-import cardDesign from "@/assets/card-design.webp";
-import cardCollaboration from "@/assets/card-collaboration.webp";
 import cardQuality from "@/assets/card-quality.webp";
 import cardArchitects from "@/assets/card-architects.webp";
 import cardDesigners from "@/assets/card-designers.webp";
@@ -19,225 +16,106 @@ import cardRetailers from "@/assets/card-retailers.webp";
 
 const ChiSiamo = () => {
   const { t, language } = useTranslation();
-  
-  const values = [
-    {
-      icon: Target,
-      title: t('aboutUs.values.innovation.title'),
-      description: t('aboutUs.values.innovation.description'),
-      backgroundImage: cardInnovation,
-    },
-    {
-      icon: Lightbulb,
-      title: t('aboutUs.values.design.title'),
-      description: t('aboutUs.values.design.description'),
-      backgroundImage: cardDesign,
-    },
-    {
-      icon: Users,
-      title: t('aboutUs.values.collaboration.title'),
-      description: t('aboutUs.values.collaboration.description'),
-      backgroundImage: cardCollaboration,
-    },
-    {
-      icon: Award,
-      title: t('aboutUs.values.quality.title'),
-      description: t('aboutUs.values.quality.description'),
-      backgroundImage: cardQuality,
-    },
-  ];
+  const c = chiSiamoCopy(language);
+  const surfaces = surfaceCards(language);
+  const s = (key: string) => t(key) as string;
 
+  const values = ["innovation", "design", "collaboration", "quality"].map((k) => ({
+    title: s(`aboutUs.values.${k}.title`), description: s(`aboutUs.values.${k}.description`),
+  }));
   const customers = [
-    { 
-      title: t('aboutUs.customers.architects.title'), 
-      description: t('aboutUs.customers.architects.description'),
-      backgroundImage: cardArchitects,
-    },
-    { 
-      title: t('aboutUs.customers.designers.title'), 
-      description: t('aboutUs.customers.designers.description'),
-      backgroundImage: cardDesigners,
-    },
-    { 
-      title: t('aboutUs.customers.builders.title'), 
-      description: t('aboutUs.customers.builders.description'),
-      backgroundImage: cardBuilders,
-    },
-    { 
-      title: t('aboutUs.customers.retailers.title'), 
-      description: t('aboutUs.customers.retailers.description'),
-      backgroundImage: cardRetailers,
-    },
-  ];
+    { key: "architects", image: cardArchitects }, { key: "designers", image: cardDesigners },
+    { key: "builders", image: cardBuilders }, { key: "retailers", image: cardRetailers },
+  ].map(({ key, image }) => ({
+    title: s(`aboutUs.customers.${key}.title`), text: s(`aboutUs.customers.${key}.description`), image, alt: s(`aboutUs.customers.${key}.title`),
+  }));
 
   return (
-    <div className="min-h-screen">
+    <div className="bg-background">
       <SEOHead
         title={language === 'it' ? "Chi Siamo — La Storia di Kalēa®" :
                language === 'en' ? "About Us — The Kalēa® Story" :
                language === 'de' ? "Über Uns — Kalēa®" :
                "À Propos — Kalēa®"}
-        description={language === 'it' ? "Scopri Kalēa®: azienda italiana specializzata in pavimenti flottanti innovativi in MgO e fibra naturale. Design, sostenibilità e tecnologia al servizio dell'architettura." :
-                     language === 'en' ? "Discover Kalēa®: Italian company specializing in innovative MgO and natural fiber floating floors. Design, sustainability and technology." :
-                     language === 'de' ? "Entdecken Sie Kalēa®: italienisches Unternehmen für innovative MgO- und Naturfaser-Schwimmböden." :
-                     "Découvrez Kalēa® : entreprise italienne spécialisée dans les sols flottants innovants en MgO et fibre naturelle."}
-        keywords="Kalēa, chi siamo, azienda pavimenti flottanti, pavimenti innovativi Italia, storia Kalēa"
+        description={`${c.story[0]} ${c.story[1]}`.slice(0, 300)}
+        keywords="Kalēa, chi siamo, parquet, cladding, decking, pavimenti sopraelevati, posa pavimenti, Desenzano del Garda"
       />
-      {/* Hero */}
-      <HeroSection
-        title={t('aboutUs.title')}
-        subtitle=""
-        backgroundImage={heroChiSiamo}
-        backgroundPosition="center 40%"
-        overlayClassName="bg-gradient-to-b from-black/30 via-black/10 to-black/30"
-        minHeight="min-h-[50vh]"
+      <PageHero
+        eyebrow={c.eyebrow} title={s('aboutUs.title')} titleSize="long" subtitle={c.subtitle}
+        image={heroChiSiamo} imageAlt={c.heroAlt} imagePosition="center 40%" nextId="storia"
+        primary={{ text: c.primary, link: "#storia" }}
+        secondary={{ text: c.secondary, link: `/${language}/contatti` }}
       />
 
-      {/* Storia */}
-      <section className="section-spacing bg-background">
-        <div className="container-custom max-w-4xl">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-12"
-          >
-            <h2 className="font-heading text-foreground mb-6">{t('aboutUs.historyTitle')}</h2>
+      <ManifestoText eyebrow={c.manifestoLabel} text={c.manifesto} />
 
-            <div className="space-y-6 text-center text-muted-foreground max-w-3xl mx-auto">
-              <p className="whitespace-pre-line font-medium text-foreground">{t('aboutUs.historyIntro')}</p>
-              <p className="whitespace-pre-line italic text-foreground/80">{t('aboutUs.historyQuestions')}</p>
-              <p className="whitespace-pre-line">{t('aboutUs.historyIntuition')}</p>
-              <p className="whitespace-pre-line">{t('aboutUs.historyMgo')}</p>
-              <p className="whitespace-pre-line">{t('aboutUs.historyJourney')}</p>
-              <p className="whitespace-pre-line font-medium text-foreground">{t('aboutUs.historyResult')}</p>
-              <p className="whitespace-pre-line font-medium text-foreground">{t('aboutUs.historyProducts')}</p>
-              <p className="whitespace-pre-line">{t('aboutUs.historySystem')}</p>
-              <p className="whitespace-pre-line font-medium text-foreground">{t('aboutUs.historyToday')}</p>
-              <p className="whitespace-pre-line text-left inline-block">{t('aboutUs.historyValues')}</p>
-              <p className="whitespace-pre-line">{t('aboutUs.historyProfessionals')}</p>
-              <p className="whitespace-pre-line font-semibold text-foreground">{t('aboutUs.historyConclusion')}</p>
+      <section id="storia" className="scroll-mt-20 bg-background px-6 pb-20 md:px-12 md:pb-32">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <ImageReveal src={cardQuality} alt={c.storyAlt} className="aspect-[4/5] w-full rounded-[28px]" />
+          <div>
+            <p className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-foreground/60 md:text-xs">
+              <span aria-hidden className="h-px w-8 bg-kalea-tan" />{c.storyLabel}
+            </p>
+            <h2 className="font-heading text-[clamp(2rem,4.5vw,3.5rem)] font-light leading-[1.05] text-foreground">{c.storyTitle}</h2>
+            <div className="mt-8 space-y-5 text-base font-light leading-relaxed text-foreground/80 md:text-lg">
+              {c.story.map((p) => <p key={p}>{p}</p>)}
             </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Cosa ci guida */}
-      <section className="section-spacing bg-background">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-12"
-          >
-            <h2 className="font-heading text-foreground mb-4">{t('aboutUs.valuesTitle')}</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              {t('aboutUs.valuesSubtitle')}
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-            {values.map((value, index) => (
-              <FeatureCard key={value.title} {...value} index={index} />
-            ))}
           </div>
         </div>
       </section>
 
-      {/* Per chi lavoriamo */}
-      <section className="section-spacing bg-background">
-        <div className="container-custom">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-12"
-          >
-            <h2 className="font-heading text-foreground mb-4">{t('aboutUs.customersTitle')}</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              {t('aboutUs.customersSubtitle')}
-            </p>
-          </motion.div>
+      {/* Figures counted from the site's own lists. */}
+      <StatsCounter stats={[
+        { value: surfaces.length, label: c.stats.surfaces },
+        { value: parquetCollections.length, label: c.stats.parquet },
+        { value: laminatiCollections.length, label: c.stats.laminates },
+      ]} />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {customers.map((customer, index) => (
-              <motion.div
-                key={customer.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                whileHover={{
-                  y: -6,
-                  rotateX: 2,
-                  rotateY: -2,
-                  boxShadow: "0 16px 48px rgba(0, 0, 0, 0.35)",
-                }}
-                transition={{ duration: 0.5, delay: index * 0.1, ease: [0.22, 0.61, 0.36, 1] }}
-                className="kalea-card relative overflow-hidden rounded-2xl min-h-[220px]"
-              >
-                {/* Background image */}
-                <img
-                  src={customer.backgroundImage}
-                  alt=""
-                  className="absolute inset-0 w-full h-full object-cover"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/30 to-black/70" />
-                
-                <div className="relative z-10 p-8 md:p-10 flex flex-col justify-end h-full">
-                  <h3 className="text-xl md:text-2xl font-heading font-semibold text-white mb-3">{customer.title}</h3>
-                  <p className="text-white font-medium">{customer.description}</p>
-                </div>
-              </motion.div>
-            ))}
+      <section className="bg-foreground py-20 text-kalea-cream md:py-32">
+        <div className="mx-auto mb-12 max-w-7xl px-6 md:px-12">
+          <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.28em] text-kalea-tan md:text-xs">{c.offerLabel}</p>
+          <h2 className="max-w-3xl font-heading text-[clamp(2rem,5vw,4rem)] font-light leading-[1.05] text-kalea-tan">{c.offerTitle}</h2>
+        </div>
+        <HorizontalGallery label={c.offerGallery}>
+          {surfaces.map((card, i) => (
+            <Link key={card.link} to={card.link} draggable={false}
+              className="group relative block aspect-[3/4] w-[78vw] shrink-0 snap-center overflow-hidden rounded-[24px] bg-kalea-cream/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-kalea-tan sm:w-[46vw] lg:w-[30vw] xl:w-[26vw]">
+              <img src={card.image} alt={card.title} loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none" />
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/10 to-transparent" />
+              <span className="absolute left-5 top-5 text-sm tabular-nums text-kalea-cream/80">{String(i + 1).padStart(2, "0")}</span>
+              <div className="absolute inset-x-0 bottom-0 p-5 md:p-7">
+                <h3 className="font-heading text-2xl font-light text-kalea-tan md:text-3xl">{card.title}</h3>
+                <span className="mt-4 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-kalea-cream">{c.discover}<ArrowUpRight size={14} aria-hidden /></span>
+              </div>
+            </Link>
+          ))}
+        </HorizontalGallery>
+      </section>
+
+      <section className="bg-background px-6 py-20 md:px-12 md:py-32">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_2fr] lg:gap-20">
+          <div>
+            <h2 className="font-heading text-[clamp(2rem,4.2vw,3.5rem)] font-light leading-[1.05] text-foreground">{s('aboutUs.valuesTitle')}</h2>
+            <p className="mt-6 max-w-sm text-sm font-light leading-relaxed text-foreground/70">{s('aboutUs.valuesSubtitle')}</p>
           </div>
+          <ol>
+            {values.map((v, i) => (
+              <li key={v.title} className="grid grid-cols-[auto_1fr] gap-x-6 border-t border-foreground/15 py-7 last:border-b md:grid-cols-[auto_1fr_2fr] md:items-baseline">
+                <span aria-hidden className="text-sm tabular-nums text-foreground/50">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="font-heading text-2xl font-light text-foreground md:text-3xl">{v.title}</h3>
+                <p className="col-start-2 mt-2 text-sm font-light leading-relaxed text-foreground/75 md:col-start-3 md:mt-0 md:text-base">{v.description}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="section-spacing relative overflow-hidden bg-background">
-        {/* Background Image */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url(${bgCtaCollabora})` }}
-        />
-        {/* Gradient Overlay - lighter at top, darker at bottom */}
-        <div 
-          className="absolute inset-0"
-          style={{ 
-            background: 'linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.45) 100%)' 
-          }}
-        />
-        
-        <div className="container-custom text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <h2 
-              className="font-heading mb-6 text-white"
-              style={{ textShadow: '0px 4px 16px rgba(0, 0, 0, 0.55)' }}
-            >
-              {t('aboutUs.ctaTitle')}
-            </h2>
-            <p 
-              className="mb-8 max-w-2xl mx-auto text-white/90"
-              style={{ textShadow: '0px 4px 16px rgba(0, 0, 0, 0.55)' }}
-            >
-              {t('aboutUs.ctaSubtitle')}
-            </p>
-            <Button asChild size="lg" variant="secondary">
-              <Link to={`/${language}/contatti`}>{t('aboutUs.ctaButton')}</Link>
-            </Button>
-          </motion.div>
-        </div>
-      </section>
+      <StickyStory eyebrow={c.customersLabel} title={s('aboutUs.customersTitle')} steps={customers} />
+
+      <FinalCTA
+        title={s('aboutUs.ctaTitle')} text={s('aboutUs.ctaSubtitle')}
+        primary={{ text: s('aboutUs.ctaButton'), link: `/${language}/contatti` }}
+      />
     </div>
   );
 };

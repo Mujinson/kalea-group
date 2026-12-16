@@ -24,7 +24,7 @@ const Privacy = () => {
           <div className="max-w-3xl">
             <div className="flex items-center gap-3 mb-6">
               <Shield className="w-8 h-8 text-primary" />
-              <h1 className="text-4xl md:text-5xl font-heading font-bold text-foreground">
+              <h1 className="font-heading text-[clamp(2.5rem,7vw,5rem)] font-light leading-[1] tracking-tight text-foreground">
                 {t("privacy.title")}
               </h1>
             </div>
@@ -51,7 +51,7 @@ const Privacy = () => {
               <div className="flex items-start gap-4 mb-4">
                 <FileText className="w-6 h-6 text-primary mt-1 flex-shrink-0" />
                 <div>
-                  <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+                  <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                     {t("privacy.section1.title")}
                   </h2>
                   <div className="space-y-3 text-body text-muted-foreground">
@@ -82,7 +82,7 @@ const Privacy = () => {
               <div className="flex items-start gap-4 mb-4">
                 <Eye className="w-6 h-6 text-primary mt-1 flex-shrink-0" />
                 <div>
-                  <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+                  <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                     {t("privacy.section2.title")}
                   </h2>
                   <div className="space-y-4 text-body text-muted-foreground">
@@ -103,7 +103,7 @@ const Privacy = () => {
               <div className="flex items-start gap-4 mb-4">
                 <Lock className="w-6 h-6 text-primary mt-1 flex-shrink-0" />
                 <div>
-                  <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+                  <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                     {t("privacy.section3.title")}
                   </h2>
                   <div className="space-y-4 text-body text-muted-foreground">
@@ -121,7 +121,7 @@ const Privacy = () => {
 
             {/* Section 4 - Legal Basis */}
             <div>
-              <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+              <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                 {t("privacy.section4.title")}
               </h2>
               <div className="space-y-3 text-body text-muted-foreground">
@@ -136,7 +136,7 @@ const Privacy = () => {
 
             {/* Section 5 - Data Sharing */}
             <div>
-              <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+              <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                 {t("privacy.section5.title")}
               </h2>
               <div className="space-y-3 text-body text-muted-foreground">
@@ -147,7 +147,7 @@ const Privacy = () => {
 
             {/* Section 6 - Data Retention */}
             <div>
-              <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+              <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                 {t("privacy.section6.title")}
               </h2>
               <div className="space-y-3 text-body text-muted-foreground">
@@ -157,7 +157,7 @@ const Privacy = () => {
 
             {/* Section 7 - User Rights */}
             <div>
-              <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+              <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                 {t("privacy.section7.title")}
               </h2>
               <div className="space-y-4 text-body text-muted-foreground">
@@ -178,7 +178,7 @@ const Privacy = () => {
               <div className="flex items-start gap-4 mb-4">
                 <Cookie className="w-6 h-6 text-primary mt-1 flex-shrink-0" />
                 <div>
-                  <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+                  <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                     {t("privacy.section8.title")}
                   </h2>
                   <div className="space-y-3 text-body text-muted-foreground">
@@ -190,7 +190,7 @@ const Privacy = () => {
 
             {/* Section 9 - Security */}
             <div>
-              <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+              <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                 {t("privacy.section9.title")}
               </h2>
               <div className="space-y-3 text-body text-muted-foreground">
@@ -200,7 +200,7 @@ const Privacy = () => {
 
             {/* Section 10 - Changes */}
             <div>
-              <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+              <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                 {t("privacy.section10.title")}
               </h2>
               <div className="space-y-3 text-body text-muted-foreground">
@@ -213,7 +213,7 @@ const Privacy = () => {
               <div className="flex items-start gap-4">
                 <Mail className="w-6 h-6 text-primary mt-1 flex-shrink-0" />
                 <div>
-                  <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+                  <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                     {t("privacy.contact.title")}
                   </h2>
                   <p className="text-body text-muted-foreground mb-4">

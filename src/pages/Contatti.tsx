@@ -195,8 +195,7 @@ const Contatti = () => {
             initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-            className="text-3xl md:text-5xl lg:text-6xl font-light leading-tight mb-6"
-            style={{ letterSpacing: "0.005em" }}
+            className="font-heading text-[clamp(2.75rem,9vw,7rem)] font-light leading-[0.98] tracking-tight mb-6"
           >
             {t("contacts.title")}
           </motion.h1>
@@ -204,7 +203,7 @@ const Contatti = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.3 }}
-            className="text-base md:text-lg lg:text-xl font-light leading-relaxed max-w-3xl mx-auto italic"
+            className="text-base md:text-lg lg:text-xl font-light leading-relaxed max-w-2xl mx-auto"
           >
             {t("contacts.subtitle")}
           </motion.p>

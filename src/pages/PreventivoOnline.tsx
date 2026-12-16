@@ -381,11 +381,11 @@ const PreventivoOnline = () => {
       <div ref={topRef} className="min-h-screen bg-background pt-32 pb-24">
         <div className="container mx-auto px-6 max-w-4xl">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-4">
-              Kalēa<span className="whitespace-nowrap">®</span>
+            <p className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-foreground/60 md:text-xs">
+              <span aria-hidden className="h-px w-8 bg-kalea-tan" />Kalēa<span className="whitespace-nowrap">®</span>
             </p>
-            <h1 className="text-4xl md:text-5xl font-light text-foreground mb-4">{c.h1}</h1>
-            <p className="text-muted-foreground max-w-2xl">{c.intro}</p>
+            <h1 className="font-heading text-[clamp(2.5rem,7vw,5rem)] font-light leading-[1] tracking-tight text-foreground mb-6">{c.h1}</h1>
+            <p className="max-w-2xl text-base font-light leading-relaxed text-foreground/75 md:text-lg">{c.intro}</p>
           </motion.div>
 
           {done ? (

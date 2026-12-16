@@ -1,8 +1,6 @@
-import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { useTranslation } from "@/i18n/useTranslation";
 import SEOHead from "@/components/SEOHead";
-import AnimatedTitle from "@/components/AnimatedTitle";
+import { PageHero, ManifestoText, ImageReveal, FinalCTA, MagneticButton } from "@/components/kit";
 import UsageBadges from "@/components/site/UsageBadges";
 import hero from "@/assets/product-kalea-elements.png";
 import vapor from "@/assets/underlay-hydro-vapor.jpg";
@@ -10,6 +8,7 @@ import care from "@/assets/card-parquet-ambient.jpg";
 
 const T = {
   it: {
+    eyebrow: "Accessori", manifesto: "Un parquet dura quanto ciò che ha sotto e la cura che riceve sopra.", ctaTitle: "Parliamone sul tuo pavimento.", ctaText: "Ti diciamo quale sottofondo e quale manutenzione servono al tuo parquet.",
     seoTitle: "Kalēa Elements: Vapor Line e cura del parquet | Kalēa®",
     seoDesc: "Kalēa Elements: il materassino Kalēa Vapor Line e la linea di detergenti per pulizia e manutenzione del parquet.",
     sub: "Gli accessori Kalēa® per posare bene e far durare il parquet.",
@@ -20,6 +19,7 @@ const T = {
     ],
   },
   en: {
+    eyebrow: "Accessories", manifesto: "A parquet lasts as long as what lies beneath it and the care it receives on top.", ctaTitle: "Let's talk about your floor.", ctaText: "We tell you which underlay and which care your parquet needs.",
     seoTitle: "Kalēa Elements: Vapor Line and parquet care | Kalēa®",
     seoDesc: "Kalēa Elements: the Kalēa Vapor Line underlay and the cleaning and maintenance line for parquet.",
     sub: "Kalēa® accessories to install parquet properly and make it last.",
@@ -30,6 +30,7 @@ const T = {
     ],
   },
   de: {
+    eyebrow: "Zubehör", manifesto: "Ein Parkett hält so lange wie das, was darunter liegt, und die Pflege, die es von oben erhält.", ctaTitle: "Sprechen wir über Ihren Boden.", ctaText: "Wir sagen Ihnen, welche Unterlage und welche Pflege Ihr Parkett braucht.",
     seoTitle: "Kalēa Elements: Vapor Line und Parkettpflege | Kalēa®",
     seoDesc: "Kalēa Elements: die Trittschalldämmung Kalēa Vapor Line und die Reinigungs- und Pflegelinie für Parkett.",
     sub: "Kalēa®-Zubehör, damit Parkett richtig verlegt wird und lange hält.",
@@ -40,6 +41,7 @@ const T = {
     ],
   },
   fr: {
+    eyebrow: "Accessoires", manifesto: "Un parquet dure autant que ce qu'il a dessous et que le soin qu'il reçoit dessus.", ctaTitle: "Parlons de votre sol.", ctaText: "Nous vous disons quelle sous-couche et quel entretien conviennent à votre parquet.",
     seoTitle: "Kalēa Elements : Vapor Line et entretien du parquet | Kalēa®",
     seoDesc: "Kalēa Elements : la sous-couche Kalēa Vapor Line et la ligne de nettoyage et d'entretien du parquet.",
     sub: "Les accessoires Kalēa® pour bien poser le parquet et le faire durer.",
@@ -58,33 +60,32 @@ const KaleaElements = () => {
   return (
     <div className="bg-background">
       <SEOHead title={t.seoTitle} description={t.seoDesc} keywords="Kalea Vapor Line, materassino parquet, barriera vapore parquet, detergente parquet, manutenzione parquet" />
-      <section className="relative h-[60vh] min-h-[420px] w-full overflow-hidden">
-        <img src={hero} alt="Kalēa Elements" className="absolute inset-0 w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/70" />
-        <div className="relative z-10 h-full container-custom flex flex-col justify-end pb-16 md:pb-24">
-          <AnimatedTitle text="Kalēa Elements" className="text-4xl md:text-6xl lg:text-7xl text-kalea-tan font-bold tracking-tight mb-4 whitespace-nowrap" />
-          <p className="text-base md:text-lg text-kalea-cream/80 font-light max-w-2xl mb-5">{t.sub}</p>
-          <UsageBadges indoor tone="dark" />
-        </div>
-      </section>
-      <section className="py-16 md:py-24 px-4 md:px-8 lg:px-12">
-        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-6">
+      <PageHero eyebrow={t.eyebrow} title="Kalēa Elements" titleSize="long" subtitle={t.sub} image={hero} imageAlt="Kalēa Elements" nextId="elements"
+        primary={{ text: t.info, link: `/${language}/contatti` }}>
+        <UsageBadges indoor tone="dark" />
+      </PageHero>
+
+      <ManifestoText text={t.manifesto} />
+
+      <section id="elements" className="scroll-mt-20 bg-background px-6 pb-24 md:px-12 md:pb-36">
+        <div className="mx-auto max-w-7xl space-y-20 md:space-y-32">
           {t.items.map((it, i) => (
-            <motion.div key={it.name} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: i * 0.1 }}
-              className="rounded-2xl overflow-hidden bg-card border">
-              <div className="relative">
-                <img src={imgs[i]} alt={it.name} loading="lazy" className="w-full aspect-[16/10] object-cover" />
-                <span className="absolute top-3 right-3 rounded-full bg-background/90 px-3 py-1 text-xs font-medium">{t.soon}</span>
+            <article key={it.name} className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+              <ImageReveal src={imgs[i]} alt={it.name} className={`aspect-[4/3] w-full rounded-[28px] ${i % 2 ? "lg:order-2" : ""}`} />
+              <div>
+                <p className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-foreground/60 md:text-xs">
+                  <span aria-hidden className="h-px w-8 bg-kalea-tan" />{String(i + 1).padStart(2, "0")} · {t.soon}
+                </p>
+                <h2 className="font-heading text-[clamp(2rem,4.5vw,3.5rem)] font-light leading-[1.05] text-foreground">{it.name}</h2>
+                <p className="mt-6 max-w-xl text-base font-light leading-relaxed text-foreground/75 md:text-lg">{it.text}</p>
+                <div className="mt-8"><MagneticButton to={`/${language}/contatti`} tone="outline">{t.info}</MagneticButton></div>
               </div>
-              <div className="p-6">
-                <h2 className="text-2xl font-heading font-semibold mb-3 whitespace-nowrap">{it.name}</h2>
-                <p className="text-foreground/70 font-light leading-relaxed mb-5">{it.text}</p>
-                <Link to={`/${language}/contatti`} className="text-sm font-medium underline underline-offset-4">{t.info}</Link>
-              </div>
-            </motion.div>
+            </article>
           ))}
         </div>
       </section>
+
+      <FinalCTA image={care} title={t.ctaTitle} text={t.ctaText} primary={{ text: t.info, link: `/${language}/contatti` }} />
     </div>
   );
 };

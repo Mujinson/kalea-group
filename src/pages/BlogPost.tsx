@@ -44,7 +44,7 @@ const BlogPostPage = () => {
         <nav className="text-xs text-muted-foreground mb-6" aria-label="Breadcrumb">
           <Link to="/it" className="hover:text-foreground">Home</Link> / <Link to="/it/blog" className="hover:text-foreground">Blog</Link>
         </nav>
-        <h1 className="font-heading text-3xl md:text-5xl font-semibold text-foreground leading-tight mb-4">{post.title}</h1>
+        <h1 className="font-heading text-[clamp(2.25rem,5.5vw,4.5rem)] font-light leading-[1.04] tracking-tight text-foreground mb-6">{post.title}</h1>
         <p className="text-sm text-muted-foreground mb-8">{fmt(post.date)} · {post.readMin} min di lettura · Kalēa®</p>
       </div>
       <div className="container-custom max-w-5xl mb-12">
@@ -58,7 +58,7 @@ const BlogPostPage = () => {
 
         {post.sections.map((s) => (
           <section key={s.h2} className="mb-10">
-            <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground mb-4">{s.h2}</h2>
+            <h2 className="font-heading text-2xl md:text-4xl font-light text-foreground mb-4">{s.h2}</h2>
             {s.p.map((t) => (
               <p key={t} className="text-lg text-muted-foreground leading-relaxed mb-4">{t}</p>
             ))}
@@ -77,19 +77,19 @@ const BlogPostPage = () => {
         ))}
 
         <div className="rounded-2xl bg-card border border-border p-8 text-center my-12">
-          <p className="font-heading text-xl md:text-2xl font-semibold text-foreground mb-5">Hai lo stesso problema?</p>
+          <p className="font-heading text-2xl md:text-3xl font-light text-foreground mb-5">Hai lo stesso problema?</p>
           <Link to={post.cta.link}><Button size="lg" className="gap-2">{post.cta.text} <ArrowRight className="w-4 h-4" /></Button></Link>
           <p className="text-sm text-muted-foreground mt-4">Oppure chiamaci: <a href="tel:+393520351738" className="underline">+39 352 035 1738</a></p>
         </div>
 
-        <h2 className="font-heading text-xl font-semibold text-foreground mb-4">Approfondisci</h2>
+        <h2 className="font-heading text-2xl font-light text-foreground mb-4">Approfondisci</h2>
         <ul className="space-y-2 mb-14">
           {post.related.map((r) => (
             <li key={r.link}><Link to={r.link} className="text-muted-foreground hover:text-foreground underline underline-offset-4">{r.text}</Link></li>
           ))}
         </ul>
 
-        <h2 className="font-heading text-xl font-semibold text-foreground mb-6">Altri articoli</h2>
+        <h2 className="font-heading text-2xl font-light text-foreground mb-6">Altri articoli</h2>
         <div className="grid sm:grid-cols-3 gap-6">
           {others.map((o) => (
             <Link key={o.slug} to={`/it/blog/${o.slug}`} className="group block">

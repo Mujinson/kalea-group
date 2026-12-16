@@ -24,7 +24,7 @@ const Termini = () => {
           <div className="max-w-3xl">
             <div className="flex items-center gap-3 mb-6">
               <Scale className="w-8 h-8 text-primary" />
-              <h1 className="text-4xl md:text-5xl font-heading font-bold text-foreground">
+              <h1 className="font-heading text-[clamp(2.5rem,7vw,5rem)] font-light leading-[1] tracking-tight text-foreground">
                 {t("terms.title")}
               </h1>
             </div>
@@ -51,7 +51,7 @@ const Termini = () => {
               <div className="flex items-start gap-4 mb-4">
                 <UserCheck className="w-6 h-6 text-primary mt-1 flex-shrink-0" />
                 <div>
-                  <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+                  <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                     {t("terms.section1.title")}
                   </h2>
                   <div className="space-y-3 text-body text-muted-foreground">
@@ -67,7 +67,7 @@ const Termini = () => {
               <div className="flex items-start gap-4 mb-4">
                 <FileText className="w-6 h-6 text-primary mt-1 flex-shrink-0" />
                 <div>
-                  <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+                  <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                     {t("terms.section2.title")}
                   </h2>
                   <div className="space-y-3 text-body text-muted-foreground">
@@ -84,7 +84,7 @@ const Termini = () => {
 
             {/* Section 3 - Intellectual Property */}
             <div>
-              <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+              <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                 {t("terms.section3.title")}
               </h2>
               <div className="space-y-3 text-body text-muted-foreground">
@@ -98,7 +98,7 @@ const Termini = () => {
               <div className="flex items-start gap-4 mb-4">
                 <AlertCircle className="w-6 h-6 text-primary mt-1 flex-shrink-0" />
                 <div>
-                  <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+                  <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                     {t("terms.section4.title")}
                   </h2>
                   <div className="space-y-4 text-body text-muted-foreground">
@@ -116,7 +116,7 @@ const Termini = () => {
 
             {/* Section 5 - Products and Orders */}
             <div>
-              <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+              <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                 {t("terms.section5.title")}
               </h2>
               <div className="space-y-3 text-body text-muted-foreground">
@@ -128,7 +128,7 @@ const Termini = () => {
 
             {/* Section 6 - Prices and Payment */}
             <div>
-              <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+              <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                 {t("terms.section6.title")}
               </h2>
               <div className="space-y-3 text-body text-muted-foreground">
@@ -139,7 +139,7 @@ const Termini = () => {
 
             {/* Section 7 - Warranty */}
             <div>
-              <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+              <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                 {t("terms.section7.title")}
               </h2>
               <div className="space-y-3 text-body text-muted-foreground">
@@ -153,7 +153,7 @@ const Termini = () => {
               <div className="flex items-start gap-4 mb-4">
                 <Ban className="w-6 h-6 text-primary mt-1 flex-shrink-0" />
                 <div>
-                  <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+                  <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                     {t("terms.section8.title")}
                   </h2>
                   <div className="space-y-3 text-body text-muted-foreground">
@@ -166,7 +166,7 @@ const Termini = () => {
 
             {/* Section 9 - Links */}
             <div>
-              <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+              <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                 {t("terms.section9.title")}
               </h2>
               <div className="space-y-3 text-body text-muted-foreground">
@@ -179,7 +179,7 @@ const Termini = () => {
               <div className="flex items-start gap-4 mb-4">
                 <Gavel className="w-6 h-6 text-primary mt-1 flex-shrink-0" />
                 <div>
-                  <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+                  <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                     {t("terms.section10.title")}
                   </h2>
                   <div className="space-y-3 text-body text-muted-foreground">
@@ -192,7 +192,7 @@ const Termini = () => {
 
             {/* Section 11 - Changes */}
             <div>
-              <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+              <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                 {t("terms.section11.title")}
               </h2>
               <div className="space-y-3 text-body text-muted-foreground">
@@ -202,7 +202,7 @@ const Termini = () => {
 
             {/* Contact */}
             <div className="bg-primary/5 p-8 rounded-lg">
-              <h2 className="text-2xl font-heading font-semibold text-foreground mb-4">
+              <h2 className="text-2xl md:text-3xl font-heading font-light text-foreground mb-4">
                 {t("terms.contact.title")}
               </h2>
               <p className="text-body text-muted-foreground mb-4">

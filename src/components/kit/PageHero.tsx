@@ -25,8 +25,8 @@ interface Props {
   children?: ReactNode;
   /** Id of the section the scroll indicator leads to. */
   nextId?: string;
-  /** "long" keeps titles of more than one short word inside a phone screen. */
-  titleSize?: "display" | "long";
+  /** "long" keeps titles of more than one short word inside a phone screen; "sentence" is for a full phrase. */
+  titleSize?: "display" | "long" | "sentence";
 }
 
 /** Immersive first screen: full-bleed media that scales into a rounded card while the page scrolls. */
@@ -63,13 +63,13 @@ const PageHero = ({ title, eyebrow, subtitle, image, imageAlt = "", imagePositio
               <ArrowLeft size={16} aria-hidden /> {back.text}
             </Link>
           )}
-          <div className="my-auto max-w-3xl text-center md:mb-0 md:mt-auto md:text-left">
+          <div className={`my-auto text-center ${titleSize === "sentence" ? "max-w-4xl" : "max-w-3xl"} md:mb-0 md:mt-auto md:text-left`}>
             {eyebrow && (
               <p className="mb-4 flex items-center justify-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-kalea-tan md:justify-start md:text-xs">
                 <span aria-hidden className="h-px w-8 bg-kalea-tan" />{eyebrow}
               </p>
             )}
-            <AnimatedTitle text={title} as="h1" className={`font-heading font-light leading-[0.95] tracking-tight text-kalea-tan ${titleSize === "long" ? "text-[clamp(2.5rem,11vw,7rem)]" : "text-[clamp(3.5rem,17vw,8rem)]"}`} />
+            <AnimatedTitle text={title} as="h1" className={`font-heading font-light leading-[0.95] tracking-tight text-kalea-tan ${titleSize === "sentence" ? "text-[clamp(2rem,6vw,4.5rem)] leading-[1.05]" : titleSize === "long" ? "text-[clamp(2.5rem,11vw,7rem)]" : "text-[clamp(3.5rem,17vw,8rem)]"}`} />
             {subtitle && (
               <motion.p initial={still ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1 }} className="mx-auto mt-6 max-w-xl text-base font-light leading-relaxed text-kalea-cream/85 md:mx-0 md:text-xl">
                 {subtitle}

@@ -286,8 +286,8 @@ export default function Visualizzatore() {
       />
       <div className="container mx-auto px-4 max-w-7xl">
         <header className="mb-6 md:mb-8">
-          <h1 className="text-3xl md:text-5xl font-light tracking-tight text-foreground">Visualizzatore pavimenti</h1>
-          <p className="mt-2 text-muted-foreground max-w-2xl">
+          <h1 className="font-heading text-[clamp(2.5rem,7vw,5rem)] font-light leading-[1] tracking-tight text-foreground">Visualizzatore pavimenti</h1>
+          <p className="mt-5 max-w-2xl text-base font-light leading-relaxed text-foreground/75 md:text-lg">
             Scatta o carica una foto della tua stanza: vedrai il pavimento Kalēa<span className="whitespace-nowrap">®</span> scelto applicato sul tuo pavimento.
             La foto non lascia mai il tuo dispositivo.
           </p>

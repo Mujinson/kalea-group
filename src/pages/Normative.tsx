@@ -184,7 +184,7 @@ const Normative = () => {
             <div className="flex items-center justify-center gap-3 mb-6">
               <Shield className="w-12 h-12 text-primary" />
             </div>
-            <h1 className="text-4xl md:text-5xl font-heading font-bold text-foreground mb-4">
+            <h1 className="font-heading text-[clamp(2.5rem,7vw,5rem)] font-light leading-[1] tracking-tight text-foreground mb-6">
               {t.pageTitle}
             </h1>
             <p className="text-xl text-muted-foreground mb-6">
@@ -207,7 +207,7 @@ const Normative = () => {
             transition={{ duration: 0.6 }}
             className="mb-12"
           >
-            <h2 className="text-2xl md:text-3xl font-heading font-bold text-foreground mb-4">
+            <h2 className="text-3xl md:text-4xl font-heading font-light text-foreground mb-4">
               {t.dopTitle}
             </h2>
             <p className="text-muted-foreground max-w-2xl">
@@ -288,7 +288,7 @@ const Normative = () => {
             transition={{ duration: 0.6 }}
             className="text-center mb-12"
           >
-            <h2 className="text-2xl md:text-3xl font-heading font-bold text-foreground mb-4">
+            <h2 className="text-3xl md:text-4xl font-heading font-light text-foreground mb-4">
               {t.certificationsTitle}
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
@@ -370,7 +370,7 @@ const Normative = () => {
             transition={{ duration: 0.6 }}
             className="text-center mb-12"
           >
-            <h2 className="text-2xl md:text-3xl font-heading font-bold text-foreground mb-4">
+            <h2 className="text-3xl md:text-4xl font-heading font-light text-foreground mb-4">
               {t.downloadSection}
             </h2>
           </motion.div>
@@ -408,7 +408,7 @@ const Normative = () => {
             transition={{ duration: 0.6 }}
             className="max-w-3xl mx-auto text-center"
           >
-            <h2 className="text-2xl md:text-3xl font-heading font-bold text-foreground mb-4">
+            <h2 className="text-3xl md:text-4xl font-heading font-light text-foreground mb-4">
               {t.euRegulation}
             </h2>
             <p className="text-muted-foreground mb-6">
