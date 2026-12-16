@@ -6,11 +6,12 @@
 - [x] Esterni unificati come Outdoor Selection: unica voce menu e stessa pagina ai due indirizzi esistenti; Externo resta nome prodotto
 - [x] Laminati tecnici: pagina principale con kit, foto mantenuta e testi IT/EN/DE/FR; verificati telefono, galleria, formati e apertura collezione
 - [x] Dettagli delle sette collezioni laminati: restyling con kit e testi in IT/EN/DE/FR
-- [ ] Foto reali mancanti: sistema Tech sopraelevato esterno (ora segnaposto), soffitto in legno, hero cladding ad alta risoluzione — attende Gabriel
-- [ ] Realizzazioni (galleria immersiva + prima/dopo) — servono foto reali prima/dopo
-- [ ] Chi siamo, Preventivo online, Contatti, Diventa partner, Posatori certificati
-- [ ] Kalēa Elements, Visualizzatore (solo cornice e hero)
-- [ ] Normative, Sostenibilità (3), Blog, Zone/LocalLanding, Servizi/ServizioDetail, Privacy/Termini
+- [x] Realizzazioni (galleria da rivista con filtro, foto alleggerite), Chi siamo (testi sull'offerta attuale), Kalēa Elements, Blog, Zone: rifatte con il kit
+- [x] Apertura a tutto schermo del kit su Posatori, Servizi, Zone locali, Sopralluogo, Sostenibilità (3), Discover; titoli puliti su Contatti, Diventa partner, Preventivo online, Visualizzatore, Normative, Privacy, Termini, articoli del blog
+- [x] Foto provvisorie: Tech sopraelevato (immagine creata), facciata in alta risoluzione e soffitto in legno (sito Ravaioli) — da sostituire con foto vere di Gabriel
+- [ ] Corpo delle pagine ancora con le sezioni precedenti (solo apertura rifatta): Diventa partner, Posatori certificati, Normative, Sostenibilità (3), Servizi, Zone locali, Sopralluogo, Discover Kalēa
+- [ ] Sostenibilità (3) e Normative parlano ancora di ossido di magnesio e vecchi prodotti: testi da decidere con Gabriel
+- [ ] Realizzazioni: titoli e località dei progetti da confermare; prima/dopo in attesa di foto reali dei cantieri
 - [ ] Testi lunghi delle collezioni parquet in EN/DE/FR (oggi solo in italiano)
 
 - [x] Area tecnica nascosta, Discover Kalēa con le sei card attuali, contatti del bot con consenso in dashboard "Da richiamare subito"; verificati in anteprima (dashboard con dati simulati)

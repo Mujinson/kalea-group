@@ -6,6 +6,8 @@ import { sopraelevatiCopy } from "@/i18n/pages/sopraelevati";
 import { PageHero, ManifestoText, StatsCounter, ImageReveal, PhotoPlaceholder, SpecSheet, FinalCTA, MagneticButton } from "@/components/kit";
 import hero from "@/assets/sopraelevati/hero.webp";
 import access from "@/assets/sopraelevati/access-floor.webp";
+// Provisional generated picture: replace with a real photo of the Tech system when Gabriel provides it.
+import techAsset from "@/assets/sopraelevati-tech-esterno-provvisoria.webp.asset.json";
 
 const Sopraelevati = () => {
   const { language } = useTranslation();
@@ -13,7 +15,7 @@ const Sopraelevati = () => {
   const systems = [
     { slug: "access", name: "Access", indoor: true, outdoor: false, image: access as string | null, ...c.systems.access },
     // No real photograph of the outdoor system yet: a neutral slot instead of an unrelated picture.
-    { slug: "tech", name: "Tech", indoor: false, outdoor: true, image: null as string | null, ...c.systems.tech },
+    { slug: "tech", name: "Tech", indoor: false, outdoor: true, image: techAsset.url as string | null, ...c.systems.tech },
   ];
 
   return (

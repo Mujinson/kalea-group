@@ -6,7 +6,9 @@ import { claddingCopy } from "@/i18n/pages/cladding";
 import { PageHero, ManifestoText, StickyStory, SpecSheet, MarqueeStrip, FinalCTA, MagneticButton } from "@/components/kit";
 import slats from "@/assets/biowall/hero.webp";
 import living from "@/assets/biowall/timber.webp";
-import facadeAsset from "@/assets/cladding-esterno-ravaioli.webp.asset.json";
+// Provisional pictures from the supplier Ravaioli: high-resolution façade and a wooden ceiling.
+import facadeAsset from "@/assets/cladding-facciata-ravaioli-hd.webp.asset.json";
+import ceilingAsset from "@/assets/soffitto-legno-ravaioli.webp.asset.json";
 import terraceAsset from "@/assets/outdoor-decking-cladding-hero.webp.asset.json";
 
 const Cladding = () => {
@@ -14,8 +16,8 @@ const Cladding = () => {
   const c = claddingCopy(language);
   const storyImages = [
     { image: slats, position: "70% 30%" },
-    { image: facadeAsset.url, position: "70% center" },
-    { image: terraceAsset.url, position: "78% center" },
+    { image: facadeAsset.url, position: "center" },
+    { image: ceilingAsset.url, position: "center" },
     { image: living, position: "center 80%" },
   ];
   const sides = [
