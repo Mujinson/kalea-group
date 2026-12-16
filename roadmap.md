@@ -91,5 +91,5 @@
 - [x] Richieste di sopralluogo su Telegram con tutti i dati e nella nuova sezione CRM "Sopralluoghi" (stato, data, note)
 - [x] Interno rifatto: Fornitura e posa (e gli altri due servizi) e Contatti
 - [ ] Conferma di Gabriel che il messaggio di prova è arrivato su Telegram
-- [ ] Decidere se la vecchia pagina /it/sopralluogo-gratuito va unita alla nuova
+- [x] Vecchia pagina /it/sopralluogo-gratuito unita alla nuova (reindirizzamento, domande frequenti portate nella nuova in 4 lingue)
 

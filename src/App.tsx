@@ -23,7 +23,6 @@ import ParquetCollectionDetail from "./pages/ParquetCollectionDetail";
 import ServizioDetail from "./pages/ServizioDetail";
 import LocalLanding from "./pages/LocalLanding";
 import LocalZones from "./pages/LocalZones";
-import LandingSopralluogo from "./pages/LandingSopralluogo";
 import RichiediSopralluogo from "./pages/RichiediSopralluogo";
 import AdminSopralluoghi from "./pages/admin/AdminSopralluoghi";
 import Blog from "./pages/Blog";
@@ -502,7 +501,7 @@ const App = () => (
               <Route path="/it/blog/:slug" element={<Layout><BlogPostPage /></Layout>} />
               <Route path="/it/zone" element={<Layout><LocalZones /></Layout>} />
               <Route path="/disiscrizione" element={<Disiscrizione />} />
-              <Route path="/it/sopralluogo-gratuito" element={<Layout><LandingSopralluogo /></Layout>} />
+              <Route path="/it/sopralluogo-gratuito" element={<Navigate to="/it/sopralluogo" replace />} />
               <Route path="/it/zone/:slug" element={<Layout><LocalLanding /></Layout>} />
               <Route path="/it/sopralluogo" element={<><SEOHandler /><Layout><RichiediSopralluogo /></Layout></>} />
               <Route path="/en/sopralluogo" element={<><SEOHandler /><Layout><RichiediSopralluogo /></Layout></>} />

@@ -14,7 +14,13 @@ const RichiediSopralluogo = () => {
 
   return (
     <div>
-      <SEOHead title={c.seoTitle} description={c.seoDescription} />
+      <SEOHead
+        title={c.seoTitle} description={c.seoDescription}
+        structuredData={{
+          "@context": "https://schema.org", "@type": "FAQPage",
+          mainEntity: c.faq.items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+        }}
+      />
 
       <PageHero
         eyebrow={c.hero.eyebrow} title={c.hero.title} subtitle={c.hero.subtitle} titleSize="long"
@@ -57,6 +63,20 @@ const RichiediSopralluogo = () => {
             <h2 className="mb-12 font-heading text-[clamp(2rem,4.2vw,3.5rem)] font-light leading-[1.05]">{c.form.title}</h2>
             <SopralluogoForm />
           </div>
+        </div>
+      </section>
+
+      <section className="bg-background px-6 pb-20 text-foreground md:px-12 md:pb-32">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_2fr] lg:gap-20">
+          <h2 className="font-heading text-[clamp(2rem,4.2vw,3.5rem)] font-light leading-[1.05]">{c.faq.title}</h2>
+          <dl>
+            {c.faq.items.map((f) => (
+              <div key={f.q} className="border-t border-foreground/15 py-7 last:border-b">
+                <dt className="font-heading text-xl font-light leading-snug md:text-2xl">{f.q}</dt>
+                <dd className="mt-3 max-w-2xl text-base font-light leading-relaxed text-foreground/70">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 

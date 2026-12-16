@@ -30,6 +30,15 @@ const it = {
     errorPrivacy: "Devi accettare l'informativa privacy.", errorSend: "Qualcosa è andato storto. Riprova o chiamaci direttamente.",
     doneTitle: "Richiesta inviata.", doneText: "Grazie. Ti richiamiamo entro un giorno lavorativo per fissare il sopralluogo. Se hai fretta, chiamaci:",
   },
+  faq: {
+    title: "Domande frequenti",
+    items: [
+      { q: "Il sopralluogo è davvero gratuito?", a: "Sì. Veniamo a prendere le misure e a valutare il lavoro senza nessun costo e senza impegno da parte tua." },
+      { q: "Quanto tempo passa tra la richiesta e il preventivo?", a: "Ti ricontattiamo entro un giorno lavorativo per fissare il sopralluogo. Dopo il sopralluogo, il preventivo arriva in pochi giorni." },
+      { q: "Fate anche solo la posa, se ho già il materiale?", a: "Sì, valutiamo anche lavori di sola posa. Il sopralluogo serve proprio a capire cosa conviene nel tuo caso." },
+      { q: "In quali zone lavorate?", a: "La nostra sede è a Desenzano del Garda e lavoriamo soprattutto in Lombardia — Brescia, Verona, Bergamo, Milano, Como e tutto il Lago di Garda — ma valutiamo lavori in tutta Italia." },
+    ],
+  },
   info: { title: "Ti serve solo un'informazione?", text: "Per campioni, schede tecniche o domande sui prodotti scrivici dalla pagina Contatti.", cta: "Richiedi informazioni" },
   band: { eyebrow: "Hai un lavoro da fare?", title: "Richiedi un sopralluogo", text: "Veniamo a misurare e ti lasciamo un preventivo chiaro. Ha una pagina e un modulo dedicati.", cta: "Vai alla richiesta" },
   service: {
@@ -71,6 +80,15 @@ export const sopralluogoCopy: Record<"it" | "en" | "de" | "fr", typeof it> = {
       errorPrivacy: "You must accept the privacy policy.", errorSend: "Something went wrong. Try again or call us directly.",
       doneTitle: "Request sent.", doneText: "Thank you. We call you back within one working day to arrange the visit. If it is urgent, call us:",
     },
+    faq: {
+      title: "Frequently asked questions",
+      items: [
+        { q: "Is the site visit really free?", a: "Yes. We come to take the measurements and assess the job at no cost and with no obligation on your part." },
+        { q: "How long between the request and the quote?", a: "We call you back within one working day to arrange the visit. After the visit, the quote arrives within a few days." },
+        { q: "Do you also do installation only, if I already have the material?", a: "Yes, we also consider installation-only jobs. The site visit is exactly what tells us what makes sense in your case." },
+        { q: "Which areas do you cover?", a: "We are based in Desenzano del Garda and work mainly in Lombardy — Brescia, Verona, Bergamo, Milan, Como and all of Lake Garda — but we consider jobs throughout Italy." },
+      ],
+    },
     info: { title: "Just need some information?", text: "For samples, data sheets or questions about the products, write to us from the Contacts page.", cta: "Request information" },
     band: { eyebrow: "Have a job to do?", title: "Request a site visit", text: "We come to measure and leave you a clear quote. It has its own page and form.", cta: "Go to the request" },
     service: {
@@ -109,6 +127,15 @@ export const sopralluogoCopy: Record<"it" | "en" | "de" | "fr", typeof it> = {
       errorPrivacy: "Bitte akzeptieren Sie die Datenschutzerklärung.", errorSend: "Etwas ist schiefgelaufen. Versuchen Sie es erneut oder rufen Sie uns an.",
       doneTitle: "Anfrage gesendet.", doneText: "Vielen Dank. Wir rufen innerhalb eines Werktags zurück, um das Aufmaß zu vereinbaren. Wenn es eilt, rufen Sie uns an:",
     },
+    faq: {
+      title: "Häufige Fragen",
+      items: [
+        { q: "Ist das Aufmaß wirklich kostenlos?", a: "Ja. Wir messen aus und beurteilen die Arbeit ohne Kosten und ohne Verpflichtung für Sie." },
+        { q: "Wie lange dauert es von der Anfrage bis zum Angebot?", a: "Wir rufen innerhalb eines Werktags zurück, um das Aufmaß zu vereinbaren. Nach dem Aufmaß erhalten Sie das Angebot in wenigen Tagen." },
+        { q: "Verlegen Sie auch nur, wenn ich das Material schon habe?", a: "Ja, wir prüfen auch reine Verlegearbeiten. Das Aufmaß zeigt, was in Ihrem Fall sinnvoll ist." },
+        { q: "In welchen Gebieten arbeiten Sie?", a: "Unser Sitz ist in Desenzano del Garda, wir arbeiten vor allem in der Lombardei — Brescia, Verona, Bergamo, Mailand, Como und am gesamten Gardasee — prüfen aber Arbeiten in ganz Italien." },
+      ],
+    },
     info: { title: "Sie brauchen nur eine Information?", text: "Für Muster, Datenblätter oder Fragen zu den Produkten schreiben Sie uns über die Kontaktseite.", cta: "Informationen anfordern" },
     band: { eyebrow: "Steht eine Arbeit an?", title: "Aufmaß anfragen", text: "Wir messen aus und erstellen ein klares Angebot. Dafür gibt es eine eigene Seite mit eigenem Formular.", cta: "Zur Anfrage" },
     service: {
@@ -146,6 +173,15 @@ export const sopralluogoCopy: Record<"it" | "en" | "de" | "fr", typeof it> = {
       errorRequired: "Champ obligatoire.", errorPhone: "Saisissez un numéro de téléphone valide.", errorEmail: "Saisissez un e-mail valide.",
       errorPrivacy: "Vous devez accepter la politique de confidentialité.", errorSend: "Une erreur s'est produite. Réessayez ou appelez-nous directement.",
       doneTitle: "Demande envoyée.", doneText: "Merci. Nous vous rappelons sous un jour ouvré pour fixer la visite. Si c'est urgent, appelez-nous :",
+    },
+    faq: {
+      title: "Questions fréquentes",
+      items: [
+        { q: "La visite technique est-elle vraiment gratuite ?", a: "Oui. Nous venons prendre les mesures et évaluer les travaux sans aucun frais et sans engagement de votre part." },
+        { q: "Combien de temps entre la demande et le devis ?", a: "Nous vous rappelons sous un jour ouvré pour fixer la visite. Après la visite, le devis arrive en quelques jours." },
+        { q: "Faites-vous aussi la pose seule, si j'ai déjà le matériau ?", a: "Oui, nous étudions aussi les chantiers de pose seule. La visite sert justement à voir ce qui convient dans votre cas." },
+        { q: "Dans quelles zones intervenez-vous ?", a: "Notre siège est à Desenzano del Garda et nous travaillons surtout en Lombardie — Brescia, Vérone, Bergame, Milan, Côme et tout le lac de Garde — mais nous étudions des chantiers dans toute l'Italie." },
+      ],
     },
     info: { title: "Vous cherchez seulement une information ?", text: "Pour des échantillons, des fiches techniques ou des questions sur les produits, écrivez-nous depuis la page Contacts.", cta: "Demander des informations" },
     band: { eyebrow: "Un chantier en vue ?", title: "Demander une visite technique", text: "Nous venons mesurer et vous remettons un devis clair. Elle a sa page et son formulaire dédiés.", cta: "Aller à la demande" },
