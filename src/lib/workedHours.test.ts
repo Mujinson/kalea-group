@@ -3,6 +3,7 @@ import { describe, it as test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildWorkedHours, sumWorkedHours, sumLaborCost, groupHoursBySite } from './workedHours';
 import type { TimeEntry } from './timbrature';
+import { summarizeDay } from './timbrature';
 
 const mkEntry = (
   event_type: TimeEntry['event_type'],
@@ -29,6 +30,33 @@ const workers = [
   { id: 'w1', user_id: 'u1', first_name: 'Luca', last_name: 'Merelli', hourly_cost: 30 },
   { id: 'w2', user_id: 'u2', first_name: 'Gabriel', last_name: 'Vladu', hourly_cost: 40 },
 ];
+
+describe('riepilogo giornaliero: guida separata dal lavoro', () => {
+  test('guida andata e ritorno separate dalle ore cantiere, pausa esclusa', () => {
+    const summary = summarizeDay([
+      mkEntry('start_home', '06:00'),
+      mkEntry('arrive_site', '07:00'),
+      mkEntry('pause_start', '12:00'),
+      mkEntry('pause_end', '12:30'),
+      mkEntry('leave_site', '16:00'),
+      mkEntry('arrive_home', '17:00'),
+    ]);
+    assert.equal(summary.travelMinutes, 120);
+    assert.equal(summary.siteMinutes, 510);
+    assert.equal(summary.pauseMinutes, 30);
+    assert.equal(summary.workMinutes, 630);
+  });
+
+  test('senza arrivo casa mostra solo la guida già timbrata, senza inventare il ritorno', () => {
+    const summary = summarizeDay([
+      mkEntry('start_home', '06:00'),
+      mkEntry('arrive_site', '07:00'),
+      mkEntry('leave_site', '16:00'),
+    ]);
+    assert.equal(summary.travelMinutes, 60);
+    assert.equal(summary.siteMinutes, 540);
+  });
+});
 
 describe('buildWorkedHours', () => {
   test('calcola ore cantiere escludendo pausa e viaggio, anche con site_id presente solo su alcune tappe', () => {

@@ -27,3 +27,5 @@
 - Territorial map projects every site status, prefers stored coordinates, cancels obsolete geocoding runs and separates total records from located points. Why: failed lookups must not hide jobs or overwrite newer results.
 - Site numbers come from src/lib/siteFinancials.ts: costs from siteEconomics (rates from site_rate_settings), sold net/VAT/gross + invoicing from view site_financials; profit on net. Margin/Budget/Report live as tabs in /admin/economia-cantieri. Customers/sales/dashboard sum via groupFinancials (DB: customer_financials); quote Previsto only from quotePlanned.ts; stored sales.margin_*/customers.total_* are stale, labelled fallback only; guarded by numbersConsistency.test.ts. Why: one number, one place.
 - Site phase (src/lib/sitePhases.ts) syncs with status via trigger; sites/media/attachments use archived_at, never delete. Why: old screens keep working, data stays.
+
+- Daily time-entry summaries display travelMinutes and siteMinutes from summarizeDay separately, retaining workMinutes only as the travel-inclusive total. Why: driving must not be labelled as site labor.

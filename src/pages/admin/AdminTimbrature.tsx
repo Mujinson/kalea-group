@@ -193,23 +193,25 @@ const AdminTimbrature = () => {
         pause: String(g.summary.pauseMinutes),
         work: (g.summary.workMinutes / 60).toFixed(2),
         site: (g.summary.siteMinutes / 60).toFixed(2),
+        travel: (g.summary.travelMinutes / 60).toFixed(2),
         alerts: alerts > 0 ? String(alerts) : '',
       };
     });
 
   const totalWorkHours = grouped.reduce((s, g) => s + g.summary.workMinutes / 60, 0);
-  const totalSiteHours = grouped.reduce((s, g) => s + (g.summary.workMinutes > 0 ? g.summary.siteMinutes / 60 : 0), 0);
+  const totalSiteHours = grouped.reduce((s, g) => s + g.summary.siteMinutes / 60, 0);
+  const totalTravelMinutes = grouped.reduce((s, g) => s + g.summary.travelMinutes, 0);
 
   const stageHeaders = STAGE_ORDER.map((t) => EVENT_LABELS[t].short);
 
   const exportCSV = () => {
-    const header = ['Data', 'Posatore', 'Stato', ...stageHeaders, 'Pausa (min)', 'Ore totali (viaggio incluso)', 'Ore cantiere', 'Alert fuori-cantiere'];
+    const header = ['Data', 'Posatore', 'Stato', ...stageHeaders, 'Pausa (min)', 'Ore totali (viaggio incluso)', 'Ore lavorate in cantiere', 'Ore guida', 'Alert fuori-cantiere'];
     const lines = [header.join(';')];
     buildRows().forEach((r) => {
       const it = (s: string) => s.replace('.', ',');
-      lines.push([r.date, r.name, r.status, ...r.stageTimes.map((t) => (t === '—' ? '' : t)), r.pause, it(r.work), it(r.site), r.alerts].join(';'));
+      lines.push([r.date, r.name, r.status, ...r.stageTimes.map((t) => (t === '—' ? '' : t)), r.pause, it(r.work), it(r.site), it(r.travel), r.alerts].join(';'));
     });
-    lines.push(['TOTALE', '', '', ...stageHeaders.map(() => ''), '', totalWorkHours.toFixed(2).replace('.', ','), totalSiteHours.toFixed(2).replace('.', ','), ''].join(';'));
+    lines.push(['TOTALE', '', '', ...stageHeaders.map(() => ''), '', totalWorkHours.toFixed(2).replace('.', ','), totalSiteHours.toFixed(2).replace('.', ','), (totalTravelMinutes / 60).toFixed(2).replace('.', ','), ''].join(';'));
     const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -335,8 +337,9 @@ const AdminTimbrature = () => {
         </div>
         <div className="ml-auto text-sm text-muted-foreground">
           Giornate complete: <b className="text-[#0F172A]">{completedCount}/{grouped.length}</b>
-          {' · '}Totale periodo: <b className="text-[#0F172A]">{totalWorkHours.toFixed(2)}h</b>
-          {' · '}Totale cantiere: <b className="text-[#0F172A]">{totalSiteHours.toFixed(2)}h</b>
+          {' · '}Totale (guida inclusa): <b className="text-[#0F172A]">{formatHM(Math.round(totalWorkHours * 60))}</b>
+          {' · '}Lavorate in cantiere: <b className="text-[#0F172A]">{formatHM(Math.round(totalSiteHours * 60))}</b>
+          {' · '}Guida: <b className="text-[#0F172A]">{formatHM(totalTravelMinutes)}</b>
         </div>
       </div>
 
@@ -365,7 +368,9 @@ const AdminTimbrature = () => {
                         {EVENT_LABELS[t].icon} {EVENT_LABELS[t].short}
                       </TableHead>
                     ))}
-                    <TableHead className="text-right">Ore lav.</TableHead>
+                    <TableHead className="text-right whitespace-nowrap">Ore guida</TableHead>
+                    <TableHead className="text-right whitespace-nowrap">Ore lavorate<br />in cantiere</TableHead>
+                    <TableHead className="text-right whitespace-nowrap">Totale<br />(guida inclusa)</TableHead>
                     <TableHead className="text-right">Pausa</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -405,6 +410,8 @@ const AdminTimbrature = () => {
                             </TableCell>
                           );
                         })}
+                        <TableCell className="text-right whitespace-nowrap">{formatHM(g.summary.travelMinutes)}</TableCell>
+                        <TableCell className="text-right whitespace-nowrap">{formatHM(g.summary.siteMinutes)}</TableCell>
                         <TableCell className="text-right whitespace-nowrap">{formatHM(g.summary.workMinutes)}</TableCell>
                         <TableCell className="text-right whitespace-nowrap text-muted-foreground">{formatHM(g.summary.pauseMinutes)}</TableCell>
                       </TableRow>
@@ -429,9 +436,10 @@ const AdminTimbrature = () => {
                   <CardTitle className="flex items-center justify-between text-base">
                     <span>{name} <span className="text-muted-foreground font-normal">· {dateLabel}</span></span>
                     <div className="flex items-center gap-3 text-sm font-normal">
-                      <span><b>{formatHM(g.summary.workMinutes)}</b> lavorate</span>
+                      <span>Guida <b>{formatHM(g.summary.travelMinutes)}</b></span>
+                      <span>Lavorate in cantiere <b>{formatHM(g.summary.siteMinutes)}</b></span>
+                      <span className="text-muted-foreground">Totale (guida inclusa) {formatHM(g.summary.workMinutes)}</span>
                       <span className="text-muted-foreground">Pausa {formatHM(g.summary.pauseMinutes)}</span>
-                      {g.summary.siteMinutes > 0 && <span className="text-muted-foreground">Cantiere {formatHM(g.summary.siteMinutes)}</span>}
                       {alerts > 0 && (
                         <span className="inline-flex items-center gap-1 text-red-600 text-xs bg-red-50 px-2 py-0.5 rounded">
                           <AlertTriangle className="w-3 h-3" /> {alerts} fuori cantiere
