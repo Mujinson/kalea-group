@@ -1,4 +1,5 @@
 # Roadmap CRM
+- [x] Area tecnica nascosta, Discover Kalēa con le sei card attuali, contatti del bot con consenso in dashboard "Da richiamare subito"; verificati in anteprima (dashboard con dati simulati)
 - [x] Chatbot: offerta aggiornata, link nella chat, raccolta contatti con consenso; verificati in anteprima salvataggio, Telegram e assenza di doppioni
 - [x] Homepage: video a tutta schermata con comandi sopra; verificati dimensioni, avvio muto, audio e pausa su computer, telefono e anteprima
 - [x] Homepage: film allegato al posto della hero, da 40,4 a 6,9 MB, avvio muto e comando audio; verificati desktop e telefono

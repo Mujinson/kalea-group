@@ -31,3 +31,7 @@
 - Daily time-entry summaries display travelMinutes and siteMinutes from summarizeDay separately, retaining workMinutes only as the travel-inclusive total. Why: driving must not be labelled as site labor.
 
 - Public chatbot uses chatbot/sales.ts as its reviewed offer and contact validation source, the AI Gateway SDK with the existing model, full visitor history and session-bound conversations; contact writes precede Telegram confirmation. Why: useful sales guidance must not invent products, expose other chats or claim unsaved contacts.
+
+- Dashboard "Da richiamare subito" (src/components/admin/UrgentCallbacks.tsx) derives live from leads via src/lib/urgentCallbacks.ts (tested); the chatbot builds the lead row in chatbot/sales.ts leadFromContact, whose consent line in notes is the marker. Why: callbacks stay urgent until the lead status changes and never appear without recorded consent.
+- The six offer cards come from surfaceCards() in src/components/IndoorOutdoorSection.tsx, shared by the homepage and Discover Kalēa. Why: one list of what the site sells.
+- Area tecnica routes redirect to Contatti; the page file is kept but unlinked. Why: Kalēa has no own products to document.

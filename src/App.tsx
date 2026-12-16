@@ -11,7 +11,7 @@ import EdgeLine from "./pages/EdgeLine";
 import Biowall from "./pages/Biowall";
 import Kaleabase from "./pages/Kaleabase";
 import Externo from "@/pages/Externo";
-import AreaTecnica from "./pages/AreaTecnica";
+// Area tecnica hidden: its routes redirect to Contatti (page file kept in src/pages/AreaTecnica.tsx).
 import ChiSiamo from "./pages/ChiSiamo";
 import Contatti from "./pages/Contatti";
 import DiventaPartner from "./pages/DiventaPartner";
@@ -364,7 +364,7 @@ const App = () => (
               <Route path="/it/kaleaceiling" element={<Navigate to="/it/cladding" replace />} />
               <Route path="/it/ceramiche-interni" element={<Navigate to="/it" replace />} />
               <Route path="/it/ceramiche-esterni" element={<Navigate to="/it" replace />} />
-              <Route path="/it/area-tecnica" element={<><SEOHandler /><Layout><AreaTecnica /></Layout></>} />
+              <Route path="/it/area-tecnica" element={<Navigate to="/it/contatti" replace />} />
               <Route path="/it/chi-siamo" element={<><SEOHandler /><Layout><ChiSiamo /></Layout></>} />
               <Route path="/it/contatti" element={<><SEOHandler /><Layout><Contatti /></Layout></>} />
               <Route path="/it/preventivo-online" element={<><SEOHandler /><Layout><PreventivoOnline /></Layout></>} />
@@ -397,7 +397,7 @@ const App = () => (
               <Route path="/en/kaleaceiling" element={<Navigate to="/en/cladding" replace />} />
               <Route path="/en/ceramiche-interni" element={<Navigate to="/en" replace />} />
               <Route path="/en/ceramiche-esterni" element={<Navigate to="/en" replace />} />
-              <Route path="/en/area-tecnica" element={<><SEOHandler /><Layout><AreaTecnica /></Layout></>} />
+              <Route path="/en/area-tecnica" element={<Navigate to="/en/contatti" replace />} />
               <Route path="/en/chi-siamo" element={<><SEOHandler /><Layout><ChiSiamo /></Layout></>} />
               <Route path="/en/contatti" element={<><SEOHandler /><Layout><Contatti /></Layout></>} />
               <Route path="/en/preventivo-online" element={<><SEOHandler /><Layout><PreventivoOnline /></Layout></>} />
@@ -430,7 +430,7 @@ const App = () => (
               <Route path="/de/kaleaceiling" element={<Navigate to="/de/cladding" replace />} />
               <Route path="/de/ceramiche-interni" element={<Navigate to="/de" replace />} />
               <Route path="/de/ceramiche-esterni" element={<Navigate to="/de" replace />} />
-              <Route path="/de/area-tecnica" element={<><SEOHandler /><Layout><AreaTecnica /></Layout></>} />
+              <Route path="/de/area-tecnica" element={<Navigate to="/de/contatti" replace />} />
               <Route path="/de/chi-siamo" element={<><SEOHandler /><Layout><ChiSiamo /></Layout></>} />
               <Route path="/de/contatti" element={<><SEOHandler /><Layout><Contatti /></Layout></>} />
               <Route path="/de/preventivo-online" element={<><SEOHandler /><Layout><PreventivoOnline /></Layout></>} />
@@ -463,7 +463,7 @@ const App = () => (
               <Route path="/fr/kaleaceiling" element={<Navigate to="/fr/cladding" replace />} />
               <Route path="/fr/ceramiche-interni" element={<Navigate to="/fr" replace />} />
               <Route path="/fr/ceramiche-esterni" element={<Navigate to="/fr" replace />} />
-              <Route path="/fr/area-tecnica" element={<><SEOHandler /><Layout><AreaTecnica /></Layout></>} />
+              <Route path="/fr/area-tecnica" element={<Navigate to="/fr/contatti" replace />} />
               <Route path="/fr/chi-siamo" element={<><SEOHandler /><Layout><ChiSiamo /></Layout></>} />
               <Route path="/fr/contatti" element={<><SEOHandler /><Layout><Contatti /></Layout></>} />
               <Route path="/fr/preventivo-online" element={<><SEOHandler /><Layout><PreventivoOnline /></Layout></>} />

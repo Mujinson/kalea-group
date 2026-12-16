@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Home, FileText, Users, Mail, ArrowRight } from "lucide-react";
+import { Home, Users, Mail, ArrowRight } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import logoImage from "@/assets/logo-new.png";
 import bgWelcome from "@/assets/bg-welcome.jpg";
@@ -21,12 +21,6 @@ const Welcome = () => {
       title: t('welcome.cards.discover.title'),
       description: t('welcome.cards.discover.description'),
       link: `/${language}`,
-    },
-    {
-      icon: FileText,
-      title: t('welcome.cards.technical.title'),
-      description: t('welcome.cards.technical.description'),
-      link: `/${language}/area-tecnica`,
     },
     {
       icon: Users,
@@ -86,7 +80,7 @@ const Welcome = () => {
         </motion.div>
 
         {/* Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 w-full max-w-2xl">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6 w-full max-w-4xl">
           {cards.map((card, index) => (
             <motion.div
               key={card.title}

@@ -4,7 +4,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@4";
 import { streamChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway@0.3.6";
 import type {} from "../_shared/ai-gateway/models.d.ts";
-import { salesPrompt, validateContact, telegramContact } from "./sales.ts";
+import { salesPrompt, validateContact, telegramContact, leadFromContact } from "./sales.ts";
 
 const Body = z.object({
   messages: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().min(1).max(12000) })).min(1),
@@ -76,7 +76,7 @@ serve(async req => {
         description: 'Trasmetti una richiesta al team SOLO dopo consenso esplicito al ricontatto e nome, telefono, richiesta forniti dal cliente. Email facoltativa. Non chiamare se già salvato.',
         parameters: { type: 'object', properties: {
           name: { type: 'string' }, phone: { type: 'string' }, location: { type: 'string' }, email: { type: 'string' },
-          request: { type: 'string' }, product: { type: 'string' }, consent: { type: 'boolean', description: 'True SOLO se il cliente ha accettato la trasmissione al team e il ricontatto' },
+          request: { type: 'string' }, product: { type: 'string' }, sqm: { type: 'string', description: 'Superficie indicata dal cliente, se comunicata' }, timing: { type: 'string', description: 'Quando preferisce essere richiamato, se comunicato' }, consent: { type: 'boolean', description: 'True SOLO se il cliente ha accettato la trasmissione al team e il ricontatto' },
         }, required: ['name', 'phone', 'request', 'consent'] },
       } }],
     });
@@ -104,11 +104,7 @@ serve(async req => {
       const userText = messages.filter(m => m.role === 'user').map(m => m.content).join('\n');
       const contact = validateContact(args, userText);
       if (!contact) { content = replies[language].missing; continue; }
-      const { data: lead, error } = await db.from('leads').insert({
-        name: contact.name, phone: contact.phone, email: contact.email || null, city: contact.location || null,
-        notes: `${contact.request}\nInteresse: ${contact.product || 'Da approfondire'}\nPagina: ${page}\nConsenso al ricontatto fornito in chat.`,
-        source: 'chatbot_website', status: 'nuovo', pipeline_stage: 'warm',
-      }).select('id').single();
+      const { data: lead, error } = await db.from('leads').insert(leadFromContact(contact, page, language)).select('id').single();
       if (error || !lead) throw error || new Error('Contact save failed');
       leadId = lead.id;
       const { error: linkError } = await db.from('chatbot_conversations').update({ lead_id: lead.id }).eq('id', convId).eq('session_id', session_id);

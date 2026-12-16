@@ -59,14 +59,6 @@ const Footer = () => {
               </li>
               <li>
                 <Link
-                  to={`/${language}/area-tecnica`}
-                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
-                >
-                  {t("nav.technicalArea")}
-                </Link>
-              </li>
-              <li>
-                <Link
                   to={`/${language}/chi-siamo`}
                   className="text-sm text-muted-foreground hover:text-primary transition-colors"
                 >

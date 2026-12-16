@@ -52,17 +52,6 @@
     <priority>0.8</priority>
   </url>
 
-  <!-- Area Tecnica -->
-  <url>
-    <loc>https://www.kalea.space/it/area-tecnica</loc>
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.kalea.space/it/area-tecnica"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalea.space/en/area-tecnica"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.kalea.space/de/area-tecnica"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.kalea.space/fr/area-tecnica"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalea.space/en/area-tecnica"/>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
 
   <!-- Contatti -->
   <url>

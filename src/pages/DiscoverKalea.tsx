@@ -1,9 +1,10 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowRight, Check, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import HeroSection from "@/components/HeroSection";
 import SEOHead from "@/components/SEOHead";
+import { surfaceCards } from "@/components/IndoorOutdoorSection";
 import { useTranslation } from "@/i18n/useTranslation";
 import { openWhatsAppQuote, WHATSAPP_QUOTE_URL } from "@/lib/whatsapp";
 
@@ -19,95 +20,13 @@ import m8 from "@/assets/metodo/metodo-8.png.asset.json";
 import m9 from "@/assets/metodo/metodo-9.png.asset.json";
 import m10 from "@/assets/metodo/metodo-10.png.asset.json";
 import bgCta from "@/assets/bg-cta-collabora.png";
-import imgBiomag from "@/assets/biomag-hero-new.jpg";
-import imgSpc from "@/assets/spc/hero.webp";
-import imgLaminati from "@/assets/laminati/hero.webp";
-import imgWpc from "@/assets/product-kaleadeck.jpg";
-import imgIpe from "@/assets/card-outdoor.jpg";
-import imgParquet from "@/assets/card-parquet-ambient.jpg";
-import imgCeramiche from "@/assets/ceramiche-esterni-hero.jpg";
-import imgCeramicheInterni from "@/assets/ceramiche-interni-hero.jpg";
 import imgClientsArchitetti from "@/assets/discover/clients-architetti.jpg";
 import imgClientsImprese from "@/assets/discover/clients-imprese.jpg";
 import imgClientsPrivati from "@/assets/discover/clients-privati.jpg";
 
-interface MaterialCard {
-  title: string;
-  descriptor: string;
-  description: string;
-  image: string;
-  href?: string;
-}
-
 const DiscoverKalea = () => {
   const { language } = useTranslation();
-
-  const biomag: MaterialCard = {
-    title: "Biomag Floor",
-    descriptor: "Pavimentazione proprietaria in MgO per indoor e outdoor",
-    description:
-      "Biomag Floor rappresenta la sintesi della visione Kalēa. Una superficie evoluta basata su ossido di magnesio (MgO), progettata per coniugare estetica contemporanea, resistenza e versatilità applicativa. Disponibile per ambienti interni ed esterni, offre elevate prestazioni tecniche e un linguaggio materico essenziale. È la soluzione distintiva del brand, sviluppata per progetti che richiedono continuità tra architettura e materia.",
-    image: imgBiomag,
-  };
-
-  const materials: MaterialCard[] = [
-    {
-      title: "SPC con polvere di pietra",
-      descriptor: "Pavimento rigido ad alta stabilità",
-      description:
-        "Realizzato con nucleo minerale e polvere di pietra, garantisce resistenza, stabilità dimensionale e facilità di installazione. Una soluzione versatile per ambienti indoor e applicazioni specifiche outdoor.",
-      image: imgSpc,
-      href: `/${language}/indoor/spc`,
-    },
-    {
-      title: "Laminati",
-      descriptor: "Superfici indoor ad alte prestazioni",
-      description:
-        "Materiali evoluti che combinano estetica, praticità e resistenza all'uso quotidiano. Disponibili in finiture contemporanee e texture materiche, permettono di realizzare ambienti coerenti e durevoli nel tempo.",
-      image: imgLaminati,
-      href: `/${language}/indoor/laminati`,
-    },
-    {
-      title: "Parquet",
-      descriptor: "Parquet in legno naturale di pregio",
-      description:
-        "Eleganza e calore del legno per ambienti indoor raffinati. Ogni essenza è selezionata per carattere estetico, durabilità e capacità di valorizzare gli spazi residenziali e contract con un tocco senza tempo.",
-      image: imgParquet,
-      href: `/${language}/parquet`,
-    },
-    {
-      title: "WPC Decking",
-      descriptor: "Legno composito co-estruso per esterni",
-      description:
-        "Una soluzione outdoor ad alte prestazioni, progettata per resistere agli agenti atmosferici e ridurre la manutenzione nel tempo. L'estetica del legno incontra la stabilità dei materiali compositi, rendendolo ideale per terrazze, giardini e aree hospitality.",
-      image: imgWpc,
-      href: `/${language}/externo`,
-    },
-    {
-      title: "IPE",
-      descriptor: "Legno tropicale naturale per esterni",
-      description:
-        "Tra le essenze più apprezzate in architettura outdoor per densità, durabilità e carattere estetico. La sua naturale resistenza e la ricchezza cromatica lo rendono una scelta senza tempo per decking e superfici esterne di pregio.",
-      image: imgIpe,
-      href: `/${language}/externo`,
-    },
-    {
-      title: "Ceramiche da interno",
-      descriptor: "Superfici ceramiche per spazi indoor contemporanei",
-      description:
-        "Grès porcellanato e ceramiche di alta gamma pensate per abitazioni, hospitality e spazi commerciali. Texture materiche, formati generosi e performance tecniche per pavimenti e rivestimenti coordinati.",
-      image: imgCeramicheInterni,
-      href: `/${language}/ceramiche-interni`,
-    },
-    {
-      title: "Ceramiche da esterno su piedini",
-      descriptor: "Grès flottante per terrazze e rooftop",
-      description:
-        "Sistemi sopraelevati che uniscono precisione tecnica e pulizia formale. La posa su piedini consente ispezionabilità, drenaggio e flessibilità progettuale, offrendo una soluzione evoluta per spazi esterni contemporanei.",
-      image: imgCeramiche,
-      href: `/${language}/ceramiche-esterni`,
-    },
-  ];
+  const materials = surfaceCards(language);
 
   const serviceSteps = [
     { n: "01", title: "L'Idea", subtitle: "Ogni grande progetto nasce da una visione.", img: m1.url },
@@ -166,7 +85,7 @@ const DiscoverKalea = () => {
       <SEOHead
         title="Discover Kalēa® — Superfici architettoniche premium chiavi in mano"
         description="Kalēa progetta e realizza superfici premium indoor e outdoor: dalla selezione del materiale alla posa finale, un unico partner per il tuo progetto."
-        keywords="Kalea, superfici architettoniche, fornitura e posa, Biomag Floor, MgO, decking, ceramiche esterno"
+        keywords="Kalea, superfici architettoniche, fornitura e posa, parquet, cladding, ceiling, decking, pavimenti sopraelevati"
       />
 
       {/* 1. HERO */}
@@ -312,89 +231,46 @@ const DiscoverKalea = () => {
             transition={{ duration: 0.6 }}
             className="text-center mb-12"
           >
-            <h2 className="font-heading text-foreground mb-4">I nostri materiali</h2>
+            <h2 className="font-heading text-foreground mb-4">Cosa facciamo</h2>
           </motion.div>
 
-          {/* Biomag — featured */}
-          <motion.article
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="kalea-card relative overflow-hidden rounded-3xl mb-8 lg:mb-10 border border-border/60"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-2">
-              <div className="relative min-h-[280px] lg:min-h-[460px]">
-                <img
-                  src={biomag.image}
-                  alt={biomag.title}
-                  className="absolute inset-0 w-full h-full object-cover"
-                  loading="lazy"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent lg:bg-gradient-to-r" />
-                <div className="absolute top-6 left-6">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 text-[#3F3B33] text-xs font-medium tracking-wide uppercase">
-                    <Sparkles size={12} />
-                    Prodotto esclusivo
-                  </span>
-                </div>
-              </div>
-              <div className="p-8 md:p-12 lg:p-14 flex flex-col justify-center bg-card">
-                <h3 className="text-3xl md:text-4xl font-heading font-semibold text-foreground mb-3">
-                  {biomag.title}
-                </h3>
-                <p className="text-foreground/70 font-medium mb-5">{biomag.descriptor}</p>
-                <p className="text-muted-foreground mb-6 leading-relaxed">{biomag.description}</p>
-                <Link
-                  to={`/${language}/biomag-floor`}
-                  className="group inline-flex items-center gap-2 text-foreground font-medium"
-                >
-                  Scopri Biomag Floor
-                  <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </div>
-            </div>
-          </motion.article>
-
-          {/* Other materials grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {materials.map((m, index) => (
-              <motion.article
-                key={m.title}
+              <motion.div
+                key={m.link}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: index * 0.08 }}
                 whileHover={{ y: -4 }}
-                className="kalea-card group rounded-2xl overflow-hidden border border-border/60 bg-card flex flex-col"
               >
-                <div className="aspect-[4/3] overflow-hidden bg-muted">
-                  <img
-                    src={m.image}
-                    alt={m.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    loading="lazy"
-                  />
-                </div>
-                <div className="p-6 flex flex-col flex-1">
-                  <h3 className="text-xl font-heading font-semibold text-foreground mb-1.5">
-                    {m.title}
-                  </h3>
-                  <p className="text-sm text-foreground/60 font-medium mb-3">{m.descriptor}</p>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{m.description}</p>
-                  {m.href && (
-                    <div className="mt-5 pt-4 border-t border-border/50">
-                      <Link
-                        to={m.href}
-                        className="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-kalea-tan transition-colors group/link"
-                      >
-                        Scopri
-                        <ArrowRight className="w-4 h-4 transition-transform group-hover/link:translate-x-1" />
-                      </Link>
-                    </div>
-                  )}
-                </div>
-              </motion.article>
+                <Link
+                  to={m.link}
+                  className="kalea-card group rounded-2xl overflow-hidden border border-border/60 bg-card flex flex-col h-full"
+                >
+                  <div className="aspect-[4/3] overflow-hidden bg-muted">
+                    <img
+                      src={m.image}
+                      alt={m.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="p-6 flex flex-col flex-1">
+                    <h3 className="text-xl font-heading font-semibold text-foreground mb-1.5 whitespace-nowrap">
+                      {m.title}
+                    </h3>
+                    <p className="text-sm text-foreground/60 font-medium mb-3">
+                      {[m.indoor && "Interno", m.outdoor && "Esterno"].filter(Boolean).join(" · ")}
+                    </p>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{m.description}</p>
+                    <span className="mt-5 pt-4 border-t border-border/50 inline-flex items-center gap-2 text-sm font-medium text-foreground group-hover:text-kalea-tan transition-colors">
+                      Scopri
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </div>
+                </Link>
+              </motion.div>
             ))}
           </div>
         </div>

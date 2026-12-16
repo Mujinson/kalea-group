@@ -112,7 +112,7 @@ const MgoBook = () => {
         ))}
       </div>
       <Button asChild variant="outline" size="sm" className="mt-4 w-fit rounded-lg border-border hover:bg-muted">
-        <Link to={`/${language}/area-tecnica`}>{t('home.mgoButton')}</Link>
+        <Link to={`/${language}/contatti`}>{t('home.mgoButton')}</Link>
       </Button>
     </div>
   );

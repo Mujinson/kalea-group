@@ -87,11 +87,8 @@ const StackCard = ({ surface, index, total, progress, discover }: { surface: Sur
   );
 };
 
-const IndoorOutdoorSection = () => {
-  const { language, t } = useTranslation();
-  const stackRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: stackRef, offset: ["start start", "end end"] });
-
+/** The six "what we do" cards: single source for the homepage and Discover Kalēa. */
+export function surfaceCards(language: string): Surface[] {
   const c = CARDS[language as keyof typeof CARDS] ?? CARDS.it;
   const meta: Omit<Surface, "title" | "description">[] = [
     { link: `/${language}/parquet`, image: cardParquetAmbient, indoor: true },
@@ -101,7 +98,15 @@ const IndoorOutdoorSection = () => {
     { link: `/${language}/servizi/levigatura-verniciatura-oliatura`, image: serviziImg, indoor: true },
     { link: `/${language}/kalea-elements`, image: elementsImg, indoor: true },
   ];
-  const surfaces: Surface[] = meta.map((m, i) => ({ ...m, title: c[i][0], description: c[i][1] }));
+  return meta.map((m, i) => ({ ...m, title: c[i][0], description: c[i][1] }));
+}
+
+const IndoorOutdoorSection = () => {
+  const { language, t } = useTranslation();
+  const stackRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: stackRef, offset: ["start start", "end end"] });
+
+  const surfaces = surfaceCards(language);
 
   return (
     <section className="relative bg-background flex flex-col px-4 md:px-8 lg:px-12 py-10">

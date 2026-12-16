@@ -174,7 +174,7 @@ const CertificationsSection = ({ variant = 'compact' }: CertificationsSectionPro
           className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4"
         >
           <Button asChild variant="default" className="gap-2">
-            <a href={`/${language}/area-tecnica`}>
+            <a href={`/${language}/contatti`}>
               <Download className="w-4 h-4" />
               {currentTexts.downloadDop}
             </a>
