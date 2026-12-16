@@ -63,7 +63,7 @@ const HomeHero = () => {
       )}
       <div className="relative col-start-1 row-start-1 flex flex-wrap items-end justify-center gap-4 self-end px-4 pb-8 pt-4 sm:justify-between sm:pb-24 md:px-10">
         <div className="flex flex-wrap justify-center gap-3">
-          <Button asChild variant="secondary" className="rounded-lg">
+          <Button asChild variant="outline" className="rounded-lg border-kalea-cream/40 bg-black/40 text-kalea-cream backdrop-blur-sm hover:bg-black/60 hover:text-kalea-cream">
             <Link to={`/${language}/diventa-partner`}>{t('hero.home.ctaInfo')}</Link>
           </Button>
           <Button asChild variant="outline" className="rounded-lg border-kalea-cream/40 bg-black/40 text-kalea-cream backdrop-blur-sm hover:bg-black/60 hover:text-kalea-cream">
