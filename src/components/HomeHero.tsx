@@ -7,7 +7,7 @@ import { useTranslation } from "@/i18n/useTranslation";
 import heroImage from "@/assets/hero-home-new.jpg";
 import heroFilm from "@/assets/kalea-home-film.mp4.asset.json";
 import heroPoster from "@/assets/kalea-home-poster.webp.asset.json";
-import heroVerticalFilm from "@/assets/kalea-home-vertical.mp4.asset.json";
+import heroVerticalFilm from "@/assets/kalea-home-vertical-original.mp4.asset.json";
 import heroVerticalPoster from "@/assets/kalea-home-vertical-poster.webp.asset.json";
 import cardIndoor from "@/assets/card-indoor-new.jpg";
 import cardOutdoor from "@/assets/card-outdoor.jpg";
