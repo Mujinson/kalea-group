@@ -54,10 +54,10 @@ const HomeHero = () => {
   };
 
   return (
-    <section aria-label="Kalēa® — Surface Systems®" className="w-full overflow-hidden bg-foreground pt-24 md:pt-0">
+    <section aria-label="Kalēa® — Surface Systems®" className="grid h-[100svh] w-full overflow-hidden bg-foreground">
       <h1 className="sr-only">Kalēa® — Surface Systems® | Fornitura e posa pavimenti a Desenzano del Garda, Lago di Garda e Brescia</h1>
       {failed ? (
-        <img src={heroImage} alt="Kalēa® — Surface Systems®" className="aspect-video max-h-[85svh] w-full object-cover" />
+        <img src={heroImage} alt="Kalēa® — Surface Systems®" className="col-start-1 row-start-1 h-full min-h-0 w-full min-w-0 object-cover" />
       ) : (
         <video
           ref={videoRef}
@@ -73,19 +73,19 @@ const HomeHero = () => {
           onPause={() => setPlaying(false)}
           onVolumeChange={event => setMuted(event.currentTarget.muted)}
           onError={() => setFailed(true)}
-          className="aspect-video max-h-[85svh] w-full object-contain"
+          className="col-start-1 row-start-1 h-full min-h-0 w-full min-w-0 object-cover"
         />
       )}
-      <div className="flex flex-wrap items-center justify-center gap-3 px-4 py-5 md:justify-between md:px-10">
+      <div className="relative col-start-1 row-start-1 flex flex-wrap items-end justify-center gap-4 self-end px-4 pb-8 pt-4 sm:justify-between sm:pb-24 md:px-10">
         <div className="flex flex-wrap justify-center gap-3">
           <Button asChild variant="secondary" className="rounded-lg">
             <Link to={`/${language}/diventa-partner`}>{t('hero.home.ctaInfo')}</Link>
           </Button>
-          <Button asChild variant="outline" className="rounded-lg border-kalea-cream/40 text-kalea-cream hover:bg-kalea-cream/10 hover:text-kalea-cream">
+          <Button asChild variant="outline" className="rounded-lg border-kalea-cream/40 bg-black/40 text-kalea-cream backdrop-blur-sm hover:bg-black/60 hover:text-kalea-cream">
             <Link to={`/${language}#kalea-surface-systems`}>{t('hero.home.ctaProducts')} <ArrowRight /></Link>
           </Button>
         </div>
-        {!failed && <div className="flex items-center gap-2 text-kalea-cream">
+        {!failed && <div className="flex items-center gap-2 rounded-lg bg-black/50 p-1 text-kalea-cream backdrop-blur-sm">
           <Button variant="ghost" size="icon" onClick={togglePlayback} aria-label={playing ? labels.pause : labels.play} title={playing ? labels.pause : labels.play} className="rounded-lg hover:bg-kalea-cream/10 hover:text-kalea-cream">
             {playing ? <Pause /> : <Play />}
           </Button>
