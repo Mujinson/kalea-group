@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/i18n/useTranslation";
 import heroImage from "@/assets/hero-home-new.jpg";
@@ -14,25 +14,19 @@ const HomeHero = () => {
   const { t, language } = useTranslation();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
-  const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const labels = {
-    it: { unmute: "Attiva audio", mute: "Disattiva audio", play: "Riproduci video", pause: "Pausa video" },
-    en: { unmute: "Enable sound", mute: "Mute sound", play: "Play video", pause: "Pause video" },
-    de: { unmute: "Ton einschalten", mute: "Ton ausschalten", play: "Video abspielen", pause: "Video pausieren" },
-    fr: { unmute: "Activer le son", mute: "Couper le son", play: "Lire la vidéo", pause: "Mettre en pause" },
+    it: { unmute: "Attiva audio", mute: "Disattiva audio" },
+    en: { unmute: "Enable sound", mute: "Mute sound" },
+    de: { unmute: "Ton einschalten", mute: "Ton ausschalten" },
+    fr: { unmute: "Activer le son", mute: "Couper le son" },
   }[language];
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     video.muted = true;
-    void video.play().catch(() => setPlaying(false));
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) video.pause();
-    });
-    observer.observe(video);
-    return () => observer.disconnect();
+    void video.play().catch(() => {});
   }, []);
 
   const toggleSound = () => {
@@ -42,15 +36,8 @@ const HomeHero = () => {
     setMuted(video.muted);
     if (!video.muted) {
       document.querySelectorAll("audio").forEach(audio => audio.pause());
-      void video.play().catch(() => setPlaying(false));
+      void video.play().catch(() => {});
     }
-  };
-
-  const togglePlayback = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) void video.play().catch(() => setPlaying(false));
-    else video.pause();
   };
 
   return (
@@ -69,8 +56,6 @@ const HomeHero = () => {
           playsInline
           preload="auto"
           aria-label="Film Kalēa® — Surface Systems®"
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
           onVolumeChange={event => setMuted(event.currentTarget.muted)}
           onError={() => setFailed(true)}
           className="col-start-1 row-start-1 h-full min-h-0 w-full min-w-0 object-cover"
@@ -86,9 +71,6 @@ const HomeHero = () => {
           </Button>
         </div>
         {!failed && <div className="flex items-center gap-2 rounded-lg bg-black/50 p-1 text-kalea-cream backdrop-blur-sm">
-          <Button variant="ghost" size="icon" onClick={togglePlayback} aria-label={playing ? labels.pause : labels.play} title={playing ? labels.pause : labels.play} className="rounded-lg hover:bg-kalea-cream/10 hover:text-kalea-cream">
-            {playing ? <Pause /> : <Play />}
-          </Button>
           <Button variant="ghost" onClick={toggleSound} aria-pressed={!muted} className="rounded-lg px-3 hover:bg-kalea-cream/10 hover:text-kalea-cream">
             {muted ? <VolumeX /> : <Volume2 />} {muted ? labels.unmute : labels.mute}
           </Button>
