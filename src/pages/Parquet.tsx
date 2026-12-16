@@ -1,15 +1,18 @@
-import UsageBadges from "@/components/site/UsageBadges";
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import SEOHead from "@/components/SEOHead";
-import AnimatedTitle from "@/components/AnimatedTitle";
+import UsageBadges from "@/components/site/UsageBadges";
 import { parquetCollections } from "@/data/parquetCollections";
-import heroParquet from "@/assets/card-parquet-ambient.jpg";
+import { parquetCopy, parquetTagline } from "@/i18n/pages/parquet";
+import { PageHero, ManifestoText, StatsCounter, HorizontalGallery, StickyStory, ImageReveal, SpecSheet, MarqueeStrip, FinalCTA, MagneticButton } from "@/components/kit";
+
+const bySlug = (slug: string) => parquetCollections.find((c) => c.slug === slug)!.image;
 
 const Parquet = () => {
   const { language } = useTranslation();
+  const c = parquetCopy(language);
+  const storyImages = [bySlug("signature"), bySlug("sense"), bySlug("star"), bySlug("dream")];
 
   return (
     <div className="bg-background">
@@ -19,103 +22,111 @@ const Parquet = () => {
         keywords="parquet, parquet rovere, pavimenti in legno, plancia, spina italiana, spina ungherese, parquet luxury"
       />
 
-      {/* Hero */}
-      <section className="relative h-[70vh] min-h-[480px] w-full overflow-hidden">
-        <img
-          src={heroParquet}
-          alt="Parquet Kalēa"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/70" />
-        <div className="relative z-10 h-full container-custom flex flex-col justify-end pb-16 md:pb-24">
-          <div className="max-w-3xl">
-            <AnimatedTitle
-              text="Parquet"
-              className="text-4xl md:text-6xl lg:text-7xl text-kalea-tan font-bold tracking-tight mb-4"
-            />
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.4 }}
-              className="text-base md:text-lg lg:text-xl text-kalea-cream/80 font-light max-w-2xl"
+      <PageHero
+        eyebrow={c.hero.eyebrow} title={c.hero.title} subtitle={c.hero.subtitle}
+        image={bySlug("palladio")} imageAlt={c.hero.alt} nextId="manifesto"
+        primary={{ text: c.hero.primary, link: "#collezioni" }}
+        secondary={{ text: c.hero.secondary, link: `/${language}/contatti` }}
+      >
+        <UsageBadges indoor tone="dark" />
+      </PageHero>
+
+      <ManifestoText id="manifesto" eyebrow={c.manifesto.eyebrow} text={c.manifesto.text} as="h2" />
+
+      {/* Figures taken from the collection data, not invented. */}
+      <StatsCounter stats={[
+        { value: parquetCollections.length, label: c.stats.collections },
+        { value: 3, label: c.stats.layers },
+        { value: 14, suffix: "mm", label: c.stats.thickness },
+        { value: 4, suffix: "mm", label: c.stats.wear },
+      ]} />
+
+      {/* Collections: draggable strip of large pictures, then a printed-style index. */}
+      <section id="collezioni" className="scroll-mt-20 bg-foreground py-20 text-kalea-cream md:py-32">
+        <div className="mx-auto mb-12 max-w-7xl px-6 md:mb-16 md:px-12">
+          <p className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-kalea-tan md:text-xs">
+            <span aria-hidden className="h-px w-8 bg-kalea-tan" />{c.collections.eyebrow}
+          </p>
+          <h2 className="max-w-3xl font-heading text-[clamp(2rem,5vw,4rem)] font-light leading-[1.05] text-kalea-tan">{c.collections.title}</h2>
+          <p className="mt-5 max-w-md text-base font-light text-kalea-cream/75 md:text-lg">{c.collections.text}</p>
+        </div>
+
+        <HorizontalGallery label={c.collections.galleryLabel}>
+          {parquetCollections.map((col, i) => (
+            <Link
+              key={col.slug} to={`/${language}/parquet/${col.slug}`} draggable={false}
+              className="group relative block aspect-[3/4] w-[78vw] shrink-0 snap-center overflow-hidden rounded-[24px] bg-kalea-cream/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-kalea-tan sm:w-[46vw] lg:w-[30vw] xl:w-[26vw]"
             >
-              Collezioni in rovere e legni pregiati. Plance, spine e finiture
-              artigianali per progetti d'autore.
-            </motion.p>
-          </div>
-        </div>
-      </section>
+              <img src={col.image} alt={`Parquet ${col.name}`} loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105" />
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/10 to-transparent" />
+              <span className="absolute left-5 top-5 font-heading text-sm tabular-nums text-kalea-cream/80">{String(i + 1).padStart(2, "0")}</span>
+              <div className="absolute inset-x-0 bottom-0 p-5 md:p-7">
+                <h3 className="whitespace-nowrap font-heading text-3xl font-light text-kalea-tan md:text-4xl">{col.name}</h3>
+                <p className="mt-1 text-sm font-light text-kalea-cream/80">{parquetTagline(language, col.slug, col.tagline)}</p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-kalea-cream">
+                  {c.collections.discover}<ArrowUpRight size={14} aria-hidden className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </HorizontalGallery>
 
-      {/* Collections grid */}
-      <div className="flex justify-center pt-8 px-4"><UsageBadges indoor /></div>
-      <section className="py-20 md:py-28 px-4 md:px-8 lg:px-12">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-12 md:mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-foreground mb-3">
-              Le nostre collezioni
-            </h2>
-            <p className="text-base md:text-lg text-foreground/70 font-light max-w-2xl mx-auto">
-              Nove linee di parquet, ciascuna con la sua identità: dal segno
-              minimale alle tonalità più materiche.
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-7">
-            {parquetCollections.map((c, i) => (
-              <Link
-                key={c.slug}
-                to={`/${language}/parquet/${c.slug}`}
-                className="block"
-              >
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.05 }}
-                  whileHover={{ y: -6 }}
-                  className="group relative overflow-hidden rounded-2xl bg-card shadow-md hover:shadow-xl transition-shadow duration-500"
-                >
-                  <div className="aspect-[4/5] overflow-hidden">
-                    <img
-                      src={c.image}
-                      alt={c.name}
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-5 md:p-6">
-                    <h3 className="text-xl md:text-2xl font-heading font-semibold text-kalea-tan tracking-wide whitespace-nowrap">
-                      {c.name}
-                    </h3>
-                    <p className="text-sm text-kalea-cream/80 mt-1 mb-3">
-                      {c.tagline}
-                    </p>
-                    <span className="inline-flex items-center gap-2 text-kalea-cream/90 text-xs font-medium uppercase tracking-wider">
-                      Scopri
-                      <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
-                    </span>
-                  </div>
-                </motion.div>
-              </Link>
+        <nav aria-label={c.collections.index} className="mx-auto mt-16 max-w-7xl px-6 md:mt-24 md:px-12">
+          <ul className="grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
+            {parquetCollections.map((col, i) => (
+              <li key={col.slug} className="border-t border-kalea-cream/15">
+                <Link to={`/${language}/parquet/${col.slug}`} className="group flex min-h-[56px] items-baseline gap-4 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-kalea-tan">
+                  <span className="w-6 shrink-0 text-xs tabular-nums text-kalea-cream/50">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="whitespace-nowrap font-heading text-xl font-light transition-colors group-hover:text-kalea-tan">{col.name}</span>
+                  <ArrowUpRight size={15} aria-hidden className="ml-auto shrink-0 self-center text-kalea-cream/40 transition group-hover:text-kalea-tan" />
+                </Link>
+              </li>
             ))}
+          </ul>
+        </nav>
+      </section>
+
+      <StickyStory
+        eyebrow={c.story.eyebrow} title={c.story.title}
+        steps={c.story.steps.map((s, i) => ({ ...s, image: storyImages[i], alt: c.story.alts[i] }))}
+      />
+
+      {/* Material close-up: the same photograph, zoomed into the grain. */}
+      <section className="bg-background px-6 py-20 md:px-12 md:py-32">
+        <figure className="mx-auto max-w-7xl">
+          <ImageReveal src={bySlug("villa")} alt={c.grain.alt} zoom={[1.7, 1.35]} position="80% 80%" className="aspect-[4/5] w-full rounded-[28px] sm:aspect-[16/9]" />
+          <figcaption className="mt-6 max-w-xl font-heading text-xl font-light leading-snug text-foreground md:text-3xl">{c.grain.caption}</figcaption>
+        </figure>
+      </section>
+
+      <SpecSheet
+        eyebrow={c.specs.eyebrow} title={c.specs.title} note={c.specs.note} columns={c.specs.columns}
+        rows={parquetCollections.map((col) => ({
+          label: col.name, values: col.formats,
+          to: <Link to={`/${language}/parquet/${col.slug}`} className="whitespace-nowrap underline-offset-4 hover:text-kalea-tan hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-kalea-tan">{col.name}</Link>,
+        }))}
+      >
+        <MagneticButton to={`/${language}/contatti`} tone="dark">{c.specs.cta}</MagneticButton>
+      </SpecSheet>
+
+      <section className="border-t border-foreground/10 bg-background px-6 py-16 md:px-12 md:py-24">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-xl">
+            <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.28em] text-foreground/60 md:text-xs">{c.laminates.eyebrow}</p>
+            <h2 className="font-heading text-3xl font-light md:text-5xl">{c.laminates.title}</h2>
+            <p className="mt-4 font-light text-foreground/75 md:text-lg">{c.laminates.text}</p>
           </div>
+          <MagneticButton to={`/${language}/indoor/laminati`} tone="outline">{c.laminates.cta}</MagneticButton>
         </div>
       </section>
-      <section className="py-16 md:py-20 px-4 md:px-8 lg:px-12 border-t border-foreground/10">
-        <div className="max-w-4xl mx-auto text-center">
-          <p className="text-xs uppercase tracking-widest text-foreground/50 mb-2">{({it:"In alternativa",en:"Alternatively",de:"Alternativ",fr:"En alternative"} as Record<string,string>)[language] ?? "In alternativa"}</p>
-          <h2 className="text-2xl md:text-3xl font-heading font-semibold mb-3">{({it:"Laminati tecnici",en:"Technical laminates",de:"Technisches Laminat",fr:"Stratifiés techniques"} as Record<string,string>)[language] ?? "Laminati tecnici"}</h2>
-          <p className="text-foreground/70 font-light mb-6">{({it:"Per chi cerca l'aspetto del legno con più resistenza e un budget contenuto.",en:"For the look of wood with more resistance and a lower budget.",de:"Für Holzoptik mit mehr Widerstandskraft und kleinerem Budget.",fr:"Pour l'aspect du bois avec plus de résistance et un budget réduit."} as Record<string,string>)[language] ?? ""}</p>
-          <Link to={`/${language}/indoor/laminati`} className="inline-flex rounded-full border border-foreground px-6 py-2.5 text-sm font-medium hover:bg-foreground hover:text-background transition-colors">{({it:"Vedi i laminati",en:"See the laminates",de:"Laminate ansehen",fr:"Voir les stratifiés"} as Record<string,string>)[language] ?? "Vedi i laminati"}</Link>
-        </div>
-      </section>
+
+      <MarqueeStrip items={parquetCollections.map((col) => col.name)} />
+
+      <FinalCTA
+        eyebrow={c.cta.eyebrow} title={c.cta.title} text={c.cta.text}
+        primary={{ text: c.cta.primary, link: `/${language}/contatti` }}
+        secondary={{ text: c.cta.secondary, link: `/${language}/visualizzatore` }}
+      />
     </div>
   );
 };

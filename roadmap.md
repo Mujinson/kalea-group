@@ -1,4 +1,16 @@
 # Roadmap CRM
+
+## Sito: pagine pubbliche al livello della homepage (bozza, non pubblicare)
+- [x] Kit di blocchi (src/components/kit) + Parquet e dettaglio collezioni; verificati su computer e telefono, IT e DE
+- [ ] Cladding
+- [ ] Externo / Decking
+- [ ] Sopraelevati
+- [ ] Realizzazioni (galleria immersiva + prima/dopo) — servono foto reali prima/dopo
+- [ ] Chi siamo, Preventivo online, Contatti, Diventa partner, Posatori certificati
+- [ ] Kalēa Elements, Visualizzatore (solo cornice e hero)
+- [ ] Normative, Sostenibilità (3), Blog, Zone/LocalLanding, Servizi/ServizioDetail, Privacy/Termini
+- [ ] Testi lunghi delle collezioni parquet in EN/DE/FR (oggi solo in italiano)
+
 - [x] Area tecnica nascosta, Discover Kalēa con le sei card attuali, contatti del bot con consenso in dashboard "Da richiamare subito"; verificati in anteprima (dashboard con dati simulati)
 - [x] Chatbot: offerta aggiornata, link nella chat, raccolta contatti con consenso; verificati in anteprima salvataggio, Telegram e assenza di doppioni
 - [x] Homepage: video a tutta schermata con comandi sopra; verificati dimensioni, avvio muto, audio e pausa su computer, telefono e anteprima

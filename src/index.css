@@ -1243,3 +1243,16 @@ h1, h2, h3, h4, h5, h6, p, a, button, span, li, label {
   .stack-table td { display: flex; justify-content: space-between; gap: 1rem; padding: 0.25rem 0; text-align: right; }
   .stack-table td[data-label]::before { content: attr(data-label); color: hsl(var(--muted-foreground)); font-size: 0.75rem; text-align: left; }
 }
+
+/* Page kit (src/components/kit): marquee, scroll hint and hidden scrollbar; all still with reduced motion. */
+@layer utilities {
+  .kit-no-scrollbar { scrollbar-width: none; }
+  .kit-no-scrollbar::-webkit-scrollbar { display: none; }
+  .kit-marquee { animation: kit-marquee 50s linear infinite; }
+  .kit-scroll-line { animation: kit-scroll-line 2.2s ease-in-out infinite; }
+  @keyframes kit-marquee { to { transform: translateX(-50%); } }
+  @keyframes kit-scroll-line { 0% { transform: translateY(-100%); } 100% { transform: translateY(200%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .kit-marquee, .kit-scroll-line { animation: none; }
+  }
+}
