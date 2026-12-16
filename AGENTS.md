@@ -41,4 +41,4 @@
 - StatsCounter figures come from site data or are `value: null` placeholders. Why: no invented numbers.
 - HeroSection wraps the kit PageHero. Why: one hero.
 
-- Site-survey requests: public page RichiediSopralluogo + SopralluogoForm (copy in src/i18n/pages/sopralluogo.ts) post to edge function landing-lead, whose validation and Telegram text live in landing-lead/request.ts (bun test); rows go to landing_requests (admin-only RLS) and are managed in /admin/sopralluoghi. Why: survey requests stay separate from the Contatti info form and reach Telegram and the CRM from one place.
+- Site-survey requests: page RichiediSopralluogo + SopralluogoForm post to edge function landing-lead (rules in landing-lead/request.ts, tested); rows in landing_requests, managed in /admin/sopralluoghi. Why: surveys stay separate from the Contatti info form.
