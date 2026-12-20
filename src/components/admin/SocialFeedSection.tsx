@@ -113,7 +113,7 @@ export default function SocialFeedSection() {
               />
             </div>
             {data[key]?.imageUrl && (
-              <div className="w-32 aspect-[4/5] rounded overflow-hidden border">
+              <div className="w-32 aspect-[4/5] rounded-[0.25rem] overflow-hidden border">
                 <img src={data[key].imageUrl} alt="preview" className="w-full h-full object-cover" />
               </div>
             )}

@@ -94,7 +94,7 @@ const AdminWorkLogs = () => {
   const totalHours = sumWorkedHours(filteredLogs);
   const totalPhotos = photos?.length || 0;
   const uniqueSites = new Set(filteredLogs?.map((l: any) => l.site_id).filter(Boolean)).size;
-  const today = new Date().toISOString().split("T")[0];
+  const today = new Date().toISOString().split("T")[0]!;
   const todayLogs = filteredLogs?.filter((l: any) => l.work_date === today) || [];
 
   return (

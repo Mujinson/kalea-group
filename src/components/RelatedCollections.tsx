@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -43,7 +43,7 @@ const RelatedCollections = ({
     de: { eyebrow: "Weiter entdecken", title: "Weitere Kollektionen, die Sie interessieren könnten", cta: "Entdecken" },
     fr: { eyebrow: "Continuer à explorer", title: "Autres collections qui pourraient vous intéresser", cta: "Découvrir" },
   };
-  const l = labels[language] ?? labels.it;
+  const l = labels[language] ?? labels["it"]!;
 
   return (
     <section className="relative z-[1] bg-background py-20 md:py-28 px-4 md:px-8 lg:px-12 border-t border-foreground/10">

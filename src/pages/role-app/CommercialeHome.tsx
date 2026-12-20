@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { Plus, TrendingUp, FileText, CheckCircle2, Target } from 'lucide-react';
 import QuickNewLeadSheet from '@/components/role-app/QuickNewLeadSheet';
 import TimbratureCard from '@/components/role-app/TimbratureCard';
 import MonthlyHoursCard from '@/components/role-app/MonthlyHoursCard';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 
 const eur = (n: number) =>
   new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
@@ -32,7 +32,7 @@ const CommercialeHome = () => {
       const meta: any = (user as any).user_metadata || {};
       const fromMeta = (meta.first_name as string) ||
         ((meta.full_name as string) || (meta.name as string) || '').split(' ')[0];
-      const fromEmail = (user.email || '').split('@')[0].split('.')[0];
+      const fromEmail = (user.email || '').split('@')[0]!.split('.')[0];
       const n = (sp?.first_name || fromMeta || fromEmail || '').trim();
       if (n) setFirstName(n.charAt(0).toUpperCase() + n.slice(1));
     })();

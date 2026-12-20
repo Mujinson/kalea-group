@@ -1,6 +1,6 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/useTranslation";
 import heroImage from "@/assets/hero-kalea.webp";
 import FloatingPanel from "./FloatingPanel";
@@ -33,13 +33,13 @@ const getPanelConfig = () => {
     height: 360,
     panels: [
       // Left side - staggered positions using more horizontal space
-      { id: 1, x: -520, y: -180, rotate: -12, floatDelay: 0, image: finishAurora, keyword: panelKeywords[0] },
-      { id: 2, x: -340, y: 80, rotate: -8, floatDelay: 0.5, image: finishCorteccia, keyword: panelKeywords[1] },
-      { id: 3, x: -500, y: 280, rotate: -15, floatDelay: 1.2, image: finishPerla, keyword: panelKeywords[2] },
+      { id: 1, x: -520, y: -180, rotate: -12, floatDelay: 0, image: finishAurora, keyword: panelKeywords[0]! },
+      { id: 2, x: -340, y: 80, rotate: -8, floatDelay: 0.5, image: finishCorteccia, keyword: panelKeywords[1]! },
+      { id: 3, x: -500, y: 280, rotate: -15, floatDelay: 1.2, image: finishPerla, keyword: panelKeywords[2]! },
       // Right side - staggered positions using more horizontal space
-      { id: 4, x: 520, y: -180, rotate: 14, floatDelay: 0.3, image: finishSabbia, keyword: panelKeywords[3] },
-      { id: 5, x: 340, y: 80, rotate: 10, floatDelay: 0.8, image: finishSilven, keyword: panelKeywords[4] },
-      { id: 6, x: 500, y: 280, rotate: 18, floatDelay: 1.5, image: finishTerram, keyword: panelKeywords[5] },
+      { id: 4, x: 520, y: -180, rotate: 14, floatDelay: 0.3, image: finishSabbia, keyword: panelKeywords[3]! },
+      { id: 5, x: 340, y: 80, rotate: 10, floatDelay: 0.8, image: finishSilven, keyword: panelKeywords[4]! },
+      { id: 6, x: 500, y: 280, rotate: 18, floatDelay: 1.5, image: finishTerram, keyword: panelKeywords[5]! },
     ]
   };
   
@@ -48,12 +48,12 @@ const getPanelConfig = () => {
     width: 55,
     height: 120,
     panels: [
-      { id: 1, x: -300, y: -150, rotate: -12, floatDelay: 0, image: finishAurora, keyword: panelKeywords[0] },
-      { id: 2, x: -300, y: 10, rotate: -8, floatDelay: 0.5, image: finishCorteccia, keyword: panelKeywords[1] },
-      { id: 3, x: -300, y: 170, rotate: -15, floatDelay: 1.2, image: finishPerla, keyword: panelKeywords[2] },
-      { id: 4, x: 300, y: -150, rotate: 14, floatDelay: 0.3, image: finishSabbia, keyword: panelKeywords[3] },
-      { id: 5, x: 300, y: 10, rotate: 10, floatDelay: 0.8, image: finishSilven, keyword: panelKeywords[4] },
-      { id: 6, x: 300, y: 170, rotate: 18, floatDelay: 1.5, image: finishTerram, keyword: panelKeywords[5] },
+      { id: 1, x: -300, y: -150, rotate: -12, floatDelay: 0, image: finishAurora, keyword: panelKeywords[0]! },
+      { id: 2, x: -300, y: 10, rotate: -8, floatDelay: 0.5, image: finishCorteccia, keyword: panelKeywords[1]! },
+      { id: 3, x: -300, y: 170, rotate: -15, floatDelay: 1.2, image: finishPerla, keyword: panelKeywords[2]! },
+      { id: 4, x: 300, y: -150, rotate: 14, floatDelay: 0.3, image: finishSabbia, keyword: panelKeywords[3]! },
+      { id: 5, x: 300, y: 10, rotate: 10, floatDelay: 0.8, image: finishSilven, keyword: panelKeywords[4]! },
+      { id: 6, x: 300, y: 170, rotate: 18, floatDelay: 1.5, image: finishTerram, keyword: panelKeywords[5]! },
     ]
   };
   
@@ -62,12 +62,12 @@ const getPanelConfig = () => {
     width: 40,
     height: 90,
     panels: [
-      { id: 1, x: -145, y: -110, rotate: -12, floatDelay: 0, image: finishAurora, keyword: panelKeywords[0] },
-      { id: 2, x: -145, y: 10, rotate: -8, floatDelay: 0.5, image: finishCorteccia, keyword: panelKeywords[1] },
-      { id: 3, x: -145, y: 130, rotate: -15, floatDelay: 1.2, image: finishPerla, keyword: panelKeywords[2] },
-      { id: 4, x: 145, y: -110, rotate: 14, floatDelay: 0.3, image: finishSabbia, keyword: panelKeywords[3] },
-      { id: 5, x: 145, y: 10, rotate: 10, floatDelay: 0.8, image: finishSilven, keyword: panelKeywords[4] },
-      { id: 6, x: 145, y: 130, rotate: 18, floatDelay: 1.5, image: finishTerram, keyword: panelKeywords[5] },
+      { id: 1, x: -145, y: -110, rotate: -12, floatDelay: 0, image: finishAurora, keyword: panelKeywords[0]! },
+      { id: 2, x: -145, y: 10, rotate: -8, floatDelay: 0.5, image: finishCorteccia, keyword: panelKeywords[1]! },
+      { id: 3, x: -145, y: 130, rotate: -15, floatDelay: 1.2, image: finishPerla, keyword: panelKeywords[2]! },
+      { id: 4, x: 145, y: -110, rotate: 14, floatDelay: 0.3, image: finishSabbia, keyword: panelKeywords[3]! },
+      { id: 5, x: 145, y: 10, rotate: 10, floatDelay: 0.8, image: finishSilven, keyword: panelKeywords[4]! },
+      { id: 6, x: 145, y: 130, rotate: 18, floatDelay: 1.5, image: finishTerram, keyword: panelKeywords[5]! },
     ]
   };
   

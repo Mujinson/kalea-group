@@ -238,7 +238,7 @@ const AdminAppointments = () => {
                         <a
                           key={a.id}
                           href={`/admin/cantieri/${a.site_id}`}
-                          className="block text-[10px] px-1.5 py-0.5 rounded truncate text-primary-foreground"
+                          className="block text-[10px] px-1.5 py-0.5 rounded-[0.25rem] truncate text-primary-foreground"
                           style={{ backgroundColor: a.crews?.color || "hsl(var(--primary))" }}
                           title={`${a.crews?.name || "Squadra"} – ${a.construction_sites?.project_name || a.construction_sites?.title || "Cantiere"}`}
                         >
@@ -250,7 +250,7 @@ const AdminAppointments = () => {
                         return (
                           <div
                             key={apt.id}
-                            className="text-[10px] px-1.5 py-0.5 rounded truncate text-white cursor-default"
+                            className="text-[10px] px-1.5 py-0.5 rounded-[0.25rem] truncate text-white cursor-default"
                             style={{ backgroundColor: color }}
                             title={`${apt.title} - ${format(new Date(apt.appointment_date), "HH:mm")}`}
                           >

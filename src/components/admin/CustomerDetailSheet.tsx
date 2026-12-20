@@ -242,7 +242,7 @@ const CustomerDetailSheet = ({ customerId, open, onClose, onUpdate }: CustomerDe
     try {
       await supabase.from('customer_reminders').update({ 
         is_completed: !isCompleted,
-        completed_date: !isCompleted ? new Date().toISOString().split('T')[0] : null
+        completed_date: !isCompleted ? new Date().toISOString().split('T')[0]! : null
       }).eq('id', id);
       fetchAllData();
     } catch (error) {

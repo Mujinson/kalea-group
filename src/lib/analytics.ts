@@ -4,7 +4,7 @@
 // Consent Mode v2 defaults are set in index.html; updates come from
 // src/lib/consent.ts. gtag.js respects them automatically.
 
-const MEASUREMENT_ID = (import.meta.env.VITE_GA4_MEASUREMENT_ID as string | undefined)?.trim() || "";
+const MEASUREMENT_ID = (import.meta.env["VITE_GA4_MEASUREMENT_ID"] as string | undefined)?.trim() || "";
 
 declare global {
   interface Window {

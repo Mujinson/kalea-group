@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { saveVisualizerAttachment } from "@/lib/visualizer/quoteAttachment";
 import { Camera, Download, Eraser, Brush, Undo2, Move, Loader2, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,7 @@ export default function Visualizzatore() {
   const paintingRef = useRef(false);
 
   const [floors, setFloors] = useState<VisualizerFloor[]>(floorRegistry);
-  const [floor, setFloor] = useState<VisualizerFloor>(() => floorRegistry.find((f) => f.slug === params.get("prodotto")) ?? floorRegistry[0]);
+  const [floor, setFloor] = useState<VisualizerFloor>(() => floorRegistry.find((f) => f.slug === params.get("prodotto")) ?? floorRegistry[0]!);
   const [hasPhoto, setHasPhoto] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
@@ -139,7 +139,7 @@ export default function Visualizzatore() {
     ctx.clearRect(0, 0, o.width, o.height);
     if (tool !== "add" && tool !== "remove") return;
     const img = ctx.createImageData(p.width, p.height);
-    for (let i = 0; i < m.length; i++) if (m[i] > 127) { img.data[i * 4] = 230; img.data[i * 4 + 1] = 60; img.data[i * 4 + 2] = 40; img.data[i * 4 + 3] = 110; }
+    for (let i = 0; i < m.length; i++) if (m[i]! > 127) { img.data[i * 4] = 230; img.data[i * 4 + 1] = 60; img.data[i * 4 + 2] = 40; img.data[i * 4 + 3] = 110; }
     ctx.putImageData(img, 0, 0);
   };
   useEffect(drawOverlay, [tool]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -312,7 +312,7 @@ export default function Visualizzatore() {
               <div className="rounded-lg border border-border bg-card p-3 text-sm">
                 <div className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />{busy}</div>
                 {progress > 0 && progress < 100 && (
-                  <div className="mt-2 h-2 rounded bg-muted overflow-hidden"><div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} /></div>
+                  <div className="mt-2 h-2 rounded-[0.25rem] bg-muted overflow-hidden"><div className="h-full bg-primary transition-all" style={{ width: `${progress}%` }} /></div>
                 )}
               </div>
             )}
@@ -353,7 +353,7 @@ export default function Visualizzatore() {
                 <Button size="sm" variant="ghost" onClick={undo}><Undo2 className="w-4 h-4 mr-1" />Annulla</Button>
                 {(tool === "add" || tool === "remove") && (
                   <div className="flex items-center gap-2 min-w-[180px]"><span className="text-xs">Pennello</span>
-                    <Slider value={[brush]} min={5} max={80} onValueChange={([v]) => setBrush(v)} /></div>
+                    <Slider value={[brush]} min={5} max={80} onValueChange={([v]) => setBrush(v!)} /></div>
                 )}
                 {tool === "quad" && (
                   <Button size="sm" variant="ghost" onClick={() => { const p = photoRef.current, m = maskRef.current; if (p && m) setQuad(levelQuad(m, p.width, p.height)); }}>Ripristina automatica</Button>
@@ -372,14 +372,14 @@ export default function Visualizzatore() {
 
             <div className="space-y-4 rounded-xl border border-border p-4 bg-card">
               <p className="text-xs text-muted-foreground">Formato {isPlank(floor) ? "doga" : "lastra"}: {floor.plankCm[0]}×{floor.plankCm[1]} cm</p>
-              <Ctl label={`Scala venatura: ${tileCm} cm`}><Slider value={[tileCm]} min={10} max={300} onValueChange={([v]) => setTileCm(v)} /></Ctl>
+              <Ctl label={`Scala venatura: ${tileCm} cm`}><Slider value={[tileCm]} min={10} max={300} onValueChange={([v]) => setTileCm(v!)} /></Ctl>
               <Ctl label={`Rotazione: ${rot}°`}>
                 <div className="flex gap-1 mb-2">{[0, 45, 90].map((d) => <Button key={d} size="sm" variant={rot === d ? "default" : "outline"} onClick={() => setRot(d)}>{d}°</Button>)}</div>
-                <Slider value={[rot]} min={0} max={180} onValueChange={([v]) => setRot(v)} />
+                <Slider value={[rot]} min={0} max={180} onValueChange={([v]) => setRot(v!)} />
               </Ctl>
-              <Ctl label={`Intensità ombre: ${Math.round(shadow * 100)}%`}><Slider value={[shadow * 100]} min={0} max={100} onValueChange={([v]) => setShadow(v / 100)} /></Ctl>
-              <Ctl label={`Sfumatura bordi: ${feather}px`}><Slider value={[feather]} min={0} max={15} onValueChange={([v]) => setFeather(v)} /></Ctl>
-              <Ctl label={`Altezza fotocamera: ${camH.toFixed(1)} m`}><Slider value={[camH * 10]} min={6} max={25} onValueChange={([v]) => setCamH(v / 10)} /></Ctl>
+              <Ctl label={`Intensità ombre: ${Math.round(shadow * 100)}%`}><Slider value={[shadow * 100]} min={0} max={100} onValueChange={([v]) => setShadow(v! / 100)} /></Ctl>
+              <Ctl label={`Sfumatura bordi: ${feather}px`}><Slider value={[feather]} min={0} max={15} onValueChange={([v]) => setFeather(v!)} /></Ctl>
+              <Ctl label={`Altezza fotocamera: ${camH.toFixed(1)} m`}><Slider value={[camH * 10]} min={6} max={25} onValueChange={([v]) => setCamH(v! / 10)} /></Ctl>
               <p className="text-xs text-muted-foreground">Se le doghe sembrano troppo grandi o piccole, regola l'altezza da cui hai scattato la foto. Con «Prospettiva» allinea i lati del riquadro alle linee del pavimento o dei muri: le doghe seguono quella direzione.</p>
               <div className="flex items-center justify-between"><Label htmlFor="mir" className="text-sm">Ripetizione a specchio</Label><Switch id="mir" checked={mirror} onCheckedChange={setMirror} /></div>
               <div className="flex items-center justify-between"><Label htmlFor="rug" className="text-sm">Includi tappeti</Label><Switch id="rug" checked={includeRug} onCheckedChange={setIncludeRug} /></div>

@@ -13,7 +13,7 @@ import { fmtEur } from '@/lib/finance';
 interface Props { customerId: string; customerName: string; quotes?: any[]; }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
-const today = () => new Date().toISOString().split('T')[0];
+const today = () => new Date().toISOString().split('T')[0]!;
 
 export default function CustomerPaymentsPanel({ customerId, customerName, quotes = [] }: Props) {
   const [sales, setSales] = useState<any[]>([]);
@@ -48,13 +48,15 @@ export default function CustomerPaymentsPanel({ customerId, customerName, quotes
     if (error) return toast.error(error.message);
     toast.success(paid ? `Incassati ${fmtEur(Number(r.amount))}` : 'Segnato come non incassato');
     load();
-  };
+    return undefined;
+};
   const remove = async (r: any) => {
     if (!confirm('Eliminare questa rata?')) return;
     const { error } = await supabase.from('payment_schedules').delete().eq('id', r.id);
     if (error) return toast.error(error.message);
     load();
-  };
+    return undefined;
+};
   const saveRow = async () => {
     if (!editRow) return;
     const payload = { amount: Number(editRow.amount), due_date: editRow.due_date, notes: editRow.notes || null };
@@ -63,7 +65,8 @@ export default function CustomerPaymentsPanel({ customerId, customerName, quotes
       : await supabase.from('payment_schedules').insert({ ...payload, sale_id: editRow.sale_id, payment_type: 'rata', is_paid: false });
     if (error) return toast.error(error.message);
     setEditRow(null); load();
-  };
+    return undefined;
+};
 
   const pct = sum.total > 0 ? Math.min(100, (sum.paid / sum.total) * 100) : 0;
   const status = (r: any) => r.is_paid ? { l: 'Incassato', c: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
@@ -186,7 +189,7 @@ function PlanDialog({ open, onClose, customerId, customerName, sales, rows, quot
     }
     const m = Number(monthly);
     if (m > 0 && left > 0) {
-      const lastDate = out.length ? new Date(out[out.length - 1].date) : new Date();
+      const lastDate = out.length ? new Date(out[out.length - 1]!.date) : new Date();
       let d = addMonths(new Date(lastDate.getFullYear(), lastDate.getMonth(), Math.min(28, Number(day) || 1)), 1);
       let guard = 0;
       while (left > 0.009 && guard++ < 120) {
@@ -221,7 +224,8 @@ function PlanDialog({ open, onClose, customerId, customerName, sales, rows, quot
     }
     toast.success(`Piano salvato: ${preview.out.length} rate`);
     onDone();
-  };
+    return undefined;
+};
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>

@@ -36,7 +36,8 @@ export default function GabrielEmailTasks() {
     toast.success(data.analyzed ? `${data.analyzed} email nuove analizzate${data.remaining ? ` (altre ${data.remaining}: premi di nuovo)` : ''}` : 'Nessuna email nuova');
     if (data.errors?.length) toast.error(data.errors.join(' · '));
     load();
-  };
+    return undefined;
+};
 
   const setStatus = async (id: string, status: string) => {
     await supabase.from('gabriel_email_tasks').update({ status }).eq('id', id);
@@ -52,7 +53,8 @@ export default function GabrielEmailTasks() {
     toast.success(`Risposta inviata a ${t.from_email}`);
     setOpen(null);
     setTasks((x) => x.filter((y) => y.id !== t.id));
-  };
+    return undefined;
+};
 
   const Group = ({ area, label }: { area: string; label: string }) => {
     const list = tasks.filter((t) => t.area === area);
@@ -64,7 +66,7 @@ export default function GabrielEmailTasks() {
           {list.map((t) => (
             <div key={t.id} className="border border-crm-border rounded-crm-sm p-3">
               <div className="flex items-start gap-2">
-                <span className={`text-[11px] font-semibold uppercase px-2 py-0.5 rounded-full shrink-0 ${prioStyle[t.priorita] || prioStyle.media}`}>{t.priorita}</span>
+                <span className={`text-[11px] font-semibold uppercase px-2 py-0.5 rounded-full shrink-0 ${prioStyle[t.priorita] || prioStyle['media']}`}>{t.priorita}</span>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium text-crm-ink">{t.azione}</div>
                   <div className="text-xs text-crm-ink-muted mt-0.5">

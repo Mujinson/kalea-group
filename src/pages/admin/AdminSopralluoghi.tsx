@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from '@/lib/router-compat';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, Mail, MapPin, MessageCircle, Phone, Ruler } from 'lucide-react';
 import { toast } from 'sonner';
@@ -54,7 +54,7 @@ export default function AdminSopralluoghi() {
       const out = { tutte: 0 } as Record<Status | 'tutte', number>;
       results.forEach((r, i) => {
         if (r.error) throw r.error;
-        out[STATUSES[i].value] = r.count ?? 0;
+        out[STATUSES[i]!.value] = r.count ?? 0;
         out.tutte += r.count ?? 0;
       });
       return out;

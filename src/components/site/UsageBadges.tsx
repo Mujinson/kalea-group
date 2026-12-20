@@ -11,7 +11,7 @@ const L = {
 export const usageLabels = (lang: string) => L[(lang as keyof typeof L)] ?? L.it;
 
 /** "Interno / Esterno" badges: every product page states where it can be used. */
-export default function UsageBadges({ indoor, outdoor, tone = "light", showLabel = true }: { indoor?: boolean; outdoor?: boolean; tone?: "light" | "dark"; showLabel?: boolean }) {
+export default function UsageBadges({ indoor, outdoor, tone = "light", showLabel = true }: { indoor?: boolean | undefined; outdoor?: boolean | undefined; tone?: "light" | "dark" | undefined; showLabel?: boolean | undefined }) {
   const { language } = useTranslation();
   const l = usageLabels(language);
   const chip = tone === "dark"

@@ -127,10 +127,10 @@ export default function CatalogImport() {
     setFile(f);
     const buf = await f.arrayBuffer();
     const wb = XLSX.read(buf, { type: 'array' });
-    const ws = wb.Sheets[wb.SheetNames[0]];
+    const ws = wb.Sheets[wb.SheetNames[0]!]!;
     const raw = XLSX.utils.sheet_to_json<Row>(ws, { defval: null, raw: true });
     if (!raw.length) { toast.error('File vuoto o non leggibile'); return; }
-    const hdrs = Object.keys(raw[0]);
+    const hdrs = Object.keys(raw[0]!);
     setHeaders(hdrs);
     setRows(raw);
     // auto-map
@@ -180,7 +180,7 @@ export default function CatalogImport() {
     const out: DiffRow[] = [];
     for (const r of rows) {
       const parsed = buildParsedRow(r);
-      const code = parsed.product_code;
+      const code = parsed['product_code'];
       if (!code) continue;
       const key = String(code).toLowerCase();
       seen.add(key);
@@ -200,10 +200,10 @@ export default function CatalogImport() {
           changes.push({ field, old: o, new: n });
         }
       };
-      check('name', ex.name, parsed.name);
-      check('list_price', ex.list_price, parsed.list_price);
-      check('purchase_price', ex.purchase_price, parsed.purchase_price);
-      check('supplier_discount_percentage', ex.supplier_discount_percentage, parsed.supplier_discount_percentage);
+      check('name', ex.name, parsed['name']);
+      check('list_price', ex.list_price, parsed['list_price']);
+      check('purchase_price', ex.purchase_price, parsed['purchase_price']);
+      check('supplier_discount_percentage', ex.supplier_discount_percentage, parsed['supplier_discount_percentage']);
       const priceChanged = changes.some(c => c.field === 'list_price' || c.field === 'purchase_price');
       if (!changes.length) out.push({ code, parsed, existing: ex, diff: 'unchanged', changes });
       else if (priceChanged && changes.length <= 2) out.push({ code, parsed, existing: ex, diff: 'price_changed', changes });
@@ -278,11 +278,11 @@ export default function CatalogImport() {
           diff_type: d.diff,
           snapshot: d.parsed,
           old_snapshot: d.existing ?? null,
-          name: d.parsed.name ?? null,
-          list_price: d.parsed.list_price ?? null,
-          supplier_discount_percentage: d.parsed.supplier_discount_percentage ?? null,
-          unit_of_measure: d.parsed.unit_of_measure ?? null,
-          vat_percentage: d.parsed.vat_percentage ?? null,
+          name: d.parsed['name'] ?? null,
+          list_price: d.parsed['list_price'] ?? null,
+          supplier_discount_percentage: d.parsed['supplier_discount_percentage'] ?? null,
+          unit_of_measure: d.parsed['unit_of_measure'] ?? null,
+          vat_percentage: d.parsed['vat_percentage'] ?? null,
         });
         if (d.diff === 'unchanged') continue;
         const row: any = {
@@ -562,10 +562,10 @@ function DiffTable({ rows, type }: { rows: DiffRow[]; type: DiffType }) {
           {rows.slice(0, 500).map((d, i) => (
             <TableRow key={i}>
               <TableCell className="font-mono text-xs">{d.code}</TableCell>
-              <TableCell className="text-sm">{d.parsed.name ?? d.existing?.name ?? '—'}</TableCell>
+              <TableCell className="text-sm">{d.parsed['name'] ?? d.existing?.name ?? '—'}</TableCell>
               {type === 'new' && <>
-                <TableCell>{d.parsed.list_price != null ? `€ ${d.parsed.list_price}` : '—'}</TableCell>
-                <TableCell>{d.parsed.supplier_discount_percentage != null ? `${d.parsed.supplier_discount_percentage}%` : '—'}</TableCell>
+                <TableCell>{d.parsed['list_price'] != null ? `€ ${d.parsed['list_price']}` : '—'}</TableCell>
+                <TableCell>{d.parsed['supplier_discount_percentage'] != null ? `${d.parsed['supplier_discount_percentage']}%` : '—'}</TableCell>
               </>}
               {(type === 'updated' || type === 'price_changed') && (
                 <TableCell>

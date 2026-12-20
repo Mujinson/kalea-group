@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowUpRight } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import cardFornitura from "@/assets/hero-indoor.jpg";

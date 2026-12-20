@@ -46,7 +46,8 @@ export default function SiteCrewPanel({ site }: Props) {
     if (error) return toast.error(error.message);
     toast.success("Assegnazione rimossa");
     refresh();
-  };
+    return undefined;
+};
 
   const win = resolveSiteDates(site);
   const start = win.start || undefined;
@@ -56,7 +57,7 @@ export default function SiteCrewPanel({ site }: Props) {
   );
   const crewWorkerIds = new Set(assignments.flatMap((a: any) => (a.crews?.crew_members || []).map((m: any) => m.worker_id)));
   const loneWorkers = directWorkers.filter((w: any) => !crewWorkerIds.has(w.worker_id));
-  const siteList = useMemo(() => [{ id: site.id, name: site.project_name || site.title, city: site.city }], [site.id, site.project_name, site.title, site.city]);
+  const siteList = useMemo(() => [{ id: site.id, name: site.project_name || site.title || "", city: site.city ?? null }], [site.id, site.project_name, site.title, site.city]);
   const fmt = (d: string) => format(new Date(d + "T00:00:00"), "dd MMM yyyy", { locale: it });
 
   return (

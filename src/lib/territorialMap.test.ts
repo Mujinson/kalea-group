@@ -22,6 +22,6 @@ describe('cantieri sulla mappa', () => {
     const items = siteMapItems([{ id: 'futuro', title: 'Futuro', status: 'pianificato',
       address: null, city: null, province: null, region: null, latitude: null, longitude: null }]);
     assert.equal(items.length, 1);
-    assert.equal(items[0].coords, null);
+    assert.equal(items[0]!.coords, null);
   });
 });

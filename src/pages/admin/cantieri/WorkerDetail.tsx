@@ -1,5 +1,5 @@
 import { useMemo, useState, useRef } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -127,14 +127,16 @@ const WorkerDetail = () => {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
     }
-  };
+    return undefined;
+};
 
   const deleteDoc = async (docId: string) => {
     const { error } = await supabase.from("worker_documents" as any).delete().eq("id", docId);
     if (error) return toast.error(error.message);
     toast.success("Documento eliminato");
     refresh();
-  };
+    return undefined;
+};
 
   if (!worker) return <div className="p-8 text-sm text-muted-foreground">Caricamento...</div>;
 

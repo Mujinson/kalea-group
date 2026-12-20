@@ -31,7 +31,8 @@ export default function SiteDailyCostsPanel({ siteId, quoteId, startDate }: { si
     const { error } = await supabase.from("site_daily_costs").insert({ ...f, site_id: siteId, is_estimate: false });
     if (error) return toast.error(error.message);
     setF({ ...empty, work_date: f.work_date }); refresh();
-  };
+    return undefined;
+};
 
   const importEstimate = async () => {
     if (!quoteId) return toast.error("Cantiere senza preventivo collegato");
@@ -47,13 +48,14 @@ export default function SiteDailyCostsPanel({ siteId, quoteId, startDate }: { si
     await supabase.from("site_daily_costs").delete().eq("site_id", siteId).eq("is_estimate", true);
     const ins = Array.from({ length: c.days }, (_, i) => ({
       site_id: siteId, work_date: c.dates[i] || format(addDays(new Date(base0), i), "yyyy-MM-dd"), workers_count: c.workers,
-      labor: c.dayRates[i] * c.workers, fuel: d.fuel, tolls: d.tolls, meals: d.meals, hotel: d.hotel, other: d.van, is_estimate: true,
-      notes: `Stima dal preventivo · operaio ${eur(c.dayRates[i])}/g · furgone ${eur(d.van)} (usura a km) in Altro`,
+      labor: c.dayRates[i]! * c.workers, fuel: d.fuel, tolls: d.tolls, meals: d.meals, hotel: d.hotel, other: d.van, is_estimate: true,
+      notes: `Stima dal preventivo · operaio ${eur(c.dayRates[i]!)}/g · furgone ${eur(d.van)} (usura a km) in Altro`,
     }));
     const { error } = await supabase.from("site_daily_costs").insert(ins);
     if (error) return toast.error(error.message);
     toast.success(`Importati ${c.days} giorni stimati (${eur(c.total)})`); refresh();
-  };
+    return undefined;
+};
 
   const importTimesheets = async () => {
     const [ents, { data: sw }, { data: ca }, { data: s }] = await Promise.all([
@@ -77,7 +79,8 @@ export default function SiteDailyCostsPanel({ siteId, quoteId, startDate }: { si
     const { error } = await supabase.from("site_daily_costs").insert(ins);
     if (error) return toast.error(error.message);
     toast.success(`Aggiunte ${ins.length} giornate dalle timbrature`); refresh();
-  };
+    return undefined;
+};
 
   const del = async (id: string) => { await supabase.from("site_daily_costs").delete().eq("id", id); refresh(); };
   const est = rows.filter((r: any) => r.is_estimate), real = rows.filter((r: any) => !r.is_estimate);

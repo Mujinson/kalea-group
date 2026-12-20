@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useTranslation } from "@/i18n/useTranslation";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight } from "lucide-react";
 import { useDragScroll } from "@/hooks/useDragScroll";
 import { hypermattXL, hypermattSpina, hypermatt55, type HypermattProduct } from "@/data/hypermattProducts";

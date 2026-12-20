@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Brain, Send, Loader2, Mail, ChevronRight } from 'lucide-react';
@@ -27,7 +27,8 @@ export default function AssistenteGabriel() {
     if (error || d?.error) return toast.error(d?.error || 'Errore nel caricamento');
     setData(d);
     if (send) d.telegram === 'sent' ? toast.success('Briefing inviato su Telegram') : toast.error(`Telegram: ${d.telegram}`);
-  };
+    return undefined;
+};
 
   const [mails, setMails] = useState<any[] | null>(null);
   const [mailErr, setMailErr] = useState<string[]>([]);
@@ -38,7 +39,8 @@ export default function AssistenteGabriel() {
     setMailLoading(false);
     if (error || d?.error) return toast.error(d?.error || 'Errore lettura email');
     setMails(d.mails); setMailErr(d.errors || []);
-  };
+    return undefined;
+};
 
   const [openMail, setOpenMail] = useState<any | null>(null);
   const readMail = async (m: any) => {
@@ -47,7 +49,8 @@ export default function AssistenteGabriel() {
     const { data: d, error } = await supabase.functions.invoke('gabriel-inbox', { body: { read_uid: m.uid, account: m.account } });
     if (error || d?.error) { setOpenMail(null); return toast.error(d?.error || 'Impossibile aprire la email'); }
     setOpenMail(d);
-  };
+    return undefined;
+};
 
   const total = data?.sections.reduce((n, s) => n + s.items.length, 0) ?? 0;
 
@@ -82,7 +85,7 @@ export default function AssistenteGabriel() {
               <ul className="divide-y divide-crm-border">
                 {s.items.map((i, idx) => (
                   <li key={idx}>
-                    <Link to={i.link || '#'} className="flex items-center gap-3 py-2 hover:bg-crm-bg-soft rounded px-2 -mx-2">
+                    <Link to={i.link || '#'} className="flex items-center gap-3 py-2 hover:bg-crm-bg-soft rounded-[0.25rem] px-2 -mx-2">
                       <div className="flex-1 min-w-0">
                         <div className="text-sm text-crm-ink truncate">{i.title}</div>
                         {i.detail && <div className="text-xs text-crm-ink-muted truncate">{i.detail}</div>}
@@ -124,7 +127,7 @@ export default function AssistenteGabriel() {
                 <ul className="divide-y divide-crm-border">
                   {list.map((m, i) => (
                     <li key={i} className="py-2">
-                      <button type="button" onClick={() => readMail(m)} className="block w-full text-left hover:bg-crm-bg-soft rounded px-2 -mx-2">
+                      <button type="button" onClick={() => readMail(m)} className="block w-full text-left hover:bg-crm-bg-soft rounded-[0.25rem] px-2 -mx-2">
                         <div className="text-sm text-crm-ink truncate"><b>{m.from}</b> – {m.subject}</div>
                         <div className="text-xs text-crm-ink-muted truncate">
                           {new Date(m.date).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · {m.account}{m.snippet ? ` · ${m.snippet}` : ''}

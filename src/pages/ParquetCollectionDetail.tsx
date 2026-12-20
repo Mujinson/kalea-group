@@ -1,4 +1,4 @@
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, Link, Navigate } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/useTranslation";
 import SEOHead from "@/components/SEOHead";
 import { PageHero, ManifestoText, ImageReveal, SpecSheet, HorizontalGallery, FinalCTA, MagneticButton } from "@/components/kit";

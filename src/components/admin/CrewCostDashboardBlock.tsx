@@ -55,7 +55,8 @@ export default function CrewCostDashboardBlock() {
       : await supabase.from("crew_cost_settings").insert(payload);
     if (error) return toast.error(error.message);
     toast.success("Impostazioni salvate"); setOpen(false); qc.invalidateQueries({ queryKey: ["crew-settings"] });
-  };
+    return undefined;
+};
 
   const card = "p-4 rounded-xl border bg-card min-w-0";
   return (

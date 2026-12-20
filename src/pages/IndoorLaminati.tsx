@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowUpRight } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import SEOHead from "@/components/SEOHead";
@@ -66,7 +66,7 @@ const IndoorLaminati = () => {
       }))} />
 
       <SpecSheet eyebrow={c.sheetLabel} title={c.sheetTitle} note={c.sheetNote}
-        columns={[c.columns[0], c.columns[1]]}
+        columns={[c.columns[0]!, c.columns[1]!]}
         rows={laminatiCollections.map((col) => ({
           label: col.name,
           values: col.formats.map((format) => format.replace("Spessore", c.thickness)),

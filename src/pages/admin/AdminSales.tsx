@@ -1,7 +1,7 @@
 import { useSitesFinancials } from '@/hooks/useSitesFinancials';
 import { groupFinancials } from '@/lib/siteFinancials';
 import { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -838,7 +838,7 @@ const AdminSales = () => {
 
   const handleUpdateSale = async () => {
     try {
-      const firstItem = saleItems[0];
+      const firstItem = saleItems[0]!;
       const costInfo = staticCosts.find(c => c.product_type === firstItem.product_type);
       const costPerSqm = costInfo ? (costInfo.fob_cost + costInfo.import_logistics_cost) * (1 + costInfo.duty_percentage / 100) : 15.49;
       
@@ -875,7 +875,7 @@ const AdminSales = () => {
         balance_due_date: paymentData.balance_due_date || null,
         is_paid: paymentData.is_paid,
         notes: saleData.notes || null,
-      }).eq('id', editingSaleId);
+      }).eq('id', editingSaleId!);
 
       if (error) throw error;
 
@@ -899,8 +899,8 @@ const AdminSales = () => {
   const removeSaleItem = (index: number) => setSaleItems(saleItems.filter((_, i) => i !== index));
   const updateSaleItem = (index: number, field: keyof SaleItem, value: any) => {
     const updated = [...saleItems];
-    updated[index] = { ...updated[index], [field]: value };
-    if (field === 'product_type') updated[index].product_variant = '';
+    updated[index] = { ...updated[index]!, [field]: value };
+    if (field === 'product_type') updated[index]!.product_variant = '';
     setSaleItems(updated);
   };
 

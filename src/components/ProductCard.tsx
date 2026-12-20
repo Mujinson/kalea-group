@@ -4,8 +4,8 @@ interface ProductCardProps {
   title: string;
   description: string;
   index: number;
-  imagePlaceholder?: boolean;
-  image?: string;
+  imagePlaceholder?: boolean | undefined;
+  image?: string | undefined;
 }
 
 const ProductCard = ({ title, description, index, imagePlaceholder = true, image }: ProductCardProps) => {

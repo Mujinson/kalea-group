@@ -3,7 +3,7 @@ import { Shield, Info, Download, ExternalLink } from "lucide-react";
 import { certifications, dopInfo } from "@/data/certifications";
 import { useTranslation } from "@/i18n/useTranslation";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   Tooltip,
   TooltipContent,

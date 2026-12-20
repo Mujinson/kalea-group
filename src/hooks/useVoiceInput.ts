@@ -89,7 +89,7 @@ export function useVoiceInput({ onInterim, onFinal, silenceMs = SILENCE_DEFAULT 
       analyser.getByteTimeDomainData(data);
       let sum = 0;
       for (let i = 0; i < data.length; i++) {
-        const v = (data[i] - 128) / 128;
+        const v = (data[i]! - 128) / 128;
         sum += v * v;
       }
       const rms = Math.sqrt(sum / data.length);

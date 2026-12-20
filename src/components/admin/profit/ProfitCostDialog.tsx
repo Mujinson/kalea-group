@@ -19,10 +19,12 @@ export default function ProfitCostDialog({source,sources,jobs,allocations,onClos
  if(scope==='job'&&!j)return toast.error('Seleziona il lavoro');if(scope==='duplicate'&&!duplicate)return toast.error('Seleziona il costo già registrato');
  if(!date)return toast.error('Inserisci la data di competenza');
  if(scope==='duplicate'&&(existing.length>0||Number(amount)!==source.amount))return toast.error('Riconcilia l’intero documento senza altre attribuzioni');
- setSaving(true);const {error}=await supabase.from('profit_cost_allocations').insert({source_key:source.key,scope,quote_id:scope==='job'?j?.quoteId:null,sale_id:scope==='job'?j?.saleId:null,category,amount:Number(amount),replaced_estimate:scope==='job'?Number(replacement):0,competence_date:date,duplicate_of:scope==='duplicate'?duplicate:null,net_verified:verified,note});setSaving(false);
+ setSaving(true);const {error}=await supabase.from('profit_cost_allocations').insert({source_key:source.key,scope,quote_id:scope==='job'?j?.quoteId??null:null,sale_id:scope==='job'?j?.saleId??null:null,category,amount:Number(amount),replaced_estimate:scope==='job'?Number(replacement):0,competence_date:date,duplicate_of:scope==='duplicate'?duplicate:null,net_verified:verified,note});setSaving(false);
  if(error)return toast.error(error.message);toast.success('Costo attribuito');onSaved();setAmount('0');
- };
- const remove=async(id?:string)=>{if(!id)return;const {error}=await supabase.from('profit_cost_allocations').delete().eq('id',id);if(error)return toast.error(error.message);onSaved();};
+   return undefined;
+};
+ const remove=async(id?:string)=>{if(!id)return;const {error}=await supabase.from('profit_cost_allocations').delete().eq('id',id);if(error)return toast.error(error.message);onSaved();  return undefined;
+};
  return <Dialog open onOpenChange={open=>{if(!open)onClose();}}><DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto"><DialogHeader><DialogTitle>{source.label}</DialogTitle></DialogHeader>
  <div className="flex flex-wrap gap-4 text-sm"><span>Netto {fmtEur(source.amount)}</span><span>Da attribuire {fmtEur(remaining)}</span></div>
  <div className="space-y-2">{existing.map(a=><div key={a.id} className="flex items-center gap-3 border-b border-crm-border py-2 text-sm"><span className="flex-1 break-words">{a.scope==='job'?jobs.find(j=>j.quoteId===a.quote_id||j.saleId===a.sale_id)?.label||'Lavoro':a.scope==='inventory'?'Magazzino':a.scope==='duplicate'?'Già registrato':'Spesa generale'} · {fmtEur(a.amount)}{a.replaced_estimate>0?` · quota prevista sostituita ${fmtEur(a.replaced_estimate)}`:''}</span><Button variant="ghost" size="icon" aria-label="Rimuovi attribuzione" title="Rimuovi attribuzione" onClick={()=>remove(a.id)}><Trash2 className="h-4 w-4"/></Button></div>)}</div>

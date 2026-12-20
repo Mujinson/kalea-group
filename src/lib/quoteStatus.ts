@@ -88,7 +88,7 @@ export function isQuotePending(status?: string | null): boolean {
 
 /** Tutti i valori DB che contano come "vinto" — per query .in('status', WON_QUOTE_STATUSES) */
 export const WON_QUOTE_STATUSES = Object.keys(ALIASES).filter((k) =>
-  ['accepted', 'converted', 'invoiced'].includes(ALIASES[k])
+  ['accepted', 'converted', 'invoiced'].includes(ALIASES[k]!)
 );
 
 export function quoteStatusLabel(status?: string | null): string {

@@ -42,9 +42,9 @@ export interface UnifiedWorkLog {
   hourly_cost: number;
   labor_cost: number;
   notes: string | null;
-  materials_used?: string[] | null;
+  materials_used?: string[] | null | undefined;
   construction_sites: { title?: string | null; city?: string | null } | null;
-  site_work_photos?: any[];
+  site_work_photos?: any[] | undefined;
 }
 
 export interface BuildWorkedHoursOptions {
@@ -128,7 +128,7 @@ export function buildWorkedHours(opts: BuildWorkedHoursOptions): UnifiedWorkLog[
       labor_cost: round2(hours * rate),
       notes: l.notes ?? null,
       materials_used: l.materials_used ?? null,
-      construction_sites: siteInfo,
+      construction_sites: siteInfo ?? null,
       site_work_photos: l.site_work_photos,
     });
   }
@@ -185,7 +185,7 @@ export function buildWorkedHours(opts: BuildWorkedHoursOptions): UnifiedWorkLog[
       hourly_cost: rate,
       labor_cost: round2(hours * rate),
       notes: 'Da timbrature',
-      construction_sites: siteInfo,
+      construction_sites: siteInfo ?? null,
     });
   }
 

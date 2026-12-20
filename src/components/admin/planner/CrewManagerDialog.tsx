@@ -35,26 +35,30 @@ export default function CrewManagerDialog({ open, onOpenChange, crews, crewMembe
     setBusy(false);
     if (error) return toast({ title: 'Errore', description: error.message, variant: 'destructive' });
     setName(''); onChanged();
-  };
+    return undefined;
+};
 
   const deleteCrew = async (id: string) => {
     if (!confirm('Eliminare la squadra? Le assegnazioni saranno rimosse.')) return;
     const { error } = await (supabase as any).from('crews').delete().eq('id', id);
     if (error) return toast({ title: 'Errore', description: error.message, variant: 'destructive' });
     onChanged();
-  };
+    return undefined;
+};
 
   const addMember = async (crewId: string, workerId: string) => {
     const { error } = await (supabase as any).from('crew_members').insert({ crew_id: crewId, worker_id: workerId });
     if (error) return toast({ title: 'Errore', description: error.message, variant: 'destructive' });
     onChanged();
-  };
+    return undefined;
+};
 
   const removeMember = async (id: string) => {
     const { error } = await (supabase as any).from('crew_members').delete().eq('id', id);
     if (error) return toast({ title: 'Errore', description: error.message, variant: 'destructive' });
     onChanged();
-  };
+    return undefined;
+};
 
   const freeWorkers = workers.filter((w) => !crewMembers.some((m) => m.worker_id === w.id));
 
@@ -76,7 +80,7 @@ export default function CrewManagerDialog({ open, onOpenChange, crews, crewMembe
               <Label className="text-[11px]">Colore</Label>
               <div className="flex gap-1 mt-1">
                 {PALETTE.map((c) => (
-                  <button key={c} onClick={() => setColor(c)} className={`w-7 h-7 rounded ${color === c ? 'ring-2 ring-offset-1' : ''}`} style={{ background: c }} />
+                  <button key={c} onClick={() => setColor(c)} className={`w-7 h-7 rounded-[0.25rem] ${color === c ? 'ring-2 ring-offset-1' : ''}`} style={{ background: c }} />
                 ))}
               </div>
             </div>
@@ -95,7 +99,7 @@ export default function CrewManagerDialog({ open, onOpenChange, crews, crewMembe
               <div key={c.id} className="border rounded-md p-3">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded" style={{ background: c.color }} />
+                    <span className="w-4 h-4 rounded-[0.25rem]" style={{ background: c.color }} />
                     <span className="font-semibold">{c.name}</span>
                     <Badge variant="outline">{members.length}/{c.max_workers}</Badge>
                   </div>
@@ -117,7 +121,7 @@ export default function CrewManagerDialog({ open, onOpenChange, crews, crewMembe
                   <div className="flex items-center gap-2 mt-2">
                     <UserPlus className="w-3.5 h-3.5 text-muted-foreground" />
                     <select
-                      className="text-xs border rounded px-2 py-1 bg-background"
+                      className="text-xs border rounded-[0.25rem] px-2 py-1 bg-background"
                       onChange={(e) => { if (e.target.value) { addMember(c.id, e.target.value); e.target.value = ''; } }}
                       value=""
                     >

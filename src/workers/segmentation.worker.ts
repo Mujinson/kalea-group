@@ -49,10 +49,10 @@ self.onmessage = async (ev: MessageEvent) => {
         for (let x = 0; x < width; x++) {
           const fx = Math.min(mw - 1, Math.max(0, ((x + 0.5) / width) * mw - 0.5));
           const x0 = Math.floor(fx), x1 = Math.min(mw - 1, x0 + 1), tx = fx - x0;
-          const g = (xx: number, yy: number) => m.data[(yy * mw + xx) * ch];
+          const g = (xx: number, yy: number) => m.data[(yy * mw + xx) * ch]!;
           const v = (g(x0, y0) * (1 - tx) + g(x1, y0) * tx) * (1 - ty) + (g(x0, y1) * (1 - tx) + g(x1, y1) * tx) * ty;
           const i = y * width + x;
-          if (v > res[i]) res[i] = v;
+          if (v > res[i]!) res[i] = v;
         }
       }
     }

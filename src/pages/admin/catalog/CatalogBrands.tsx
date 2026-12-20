@@ -124,7 +124,7 @@ export default function CatalogBrands() {
             header: "",
             cell: (b: any) => (
               <div
-                className="w-6 h-6 rounded border"
+                className="w-6 h-6 rounded-[0.25rem] border"
                 style={{ background: b.color || "#eee", borderColor: "rgba(0,0,0,0.1)" }}
               />
             ),

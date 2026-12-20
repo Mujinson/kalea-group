@@ -1,7 +1,7 @@
 import { openSiteAttachment } from "@/lib/siteAttachments";
 import { siteStatusLabel } from '@/lib/siteStatus';
 import { useEffect, useMemo, useState, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import {
@@ -18,7 +18,7 @@ type Tab = 'lavoro' | 'foto' | 'chat' | 'info' | 'attrezzi' | 'checklist';
 
 const formatExactTime = (time?: string | null) => {
   if (!time) return '—';
-  return time.split('.')[0].slice(0, 8);
+  return time.split('.')[0]!.slice(0, 8);
 };
 
 const formatDuration = (h?: number | null) => {
@@ -194,7 +194,7 @@ const OperaioCantiereDetail = () => {
 };
 
 // ============== TAB: Lavoro (clock in/out + GPS) ==============
-const LavoroTab = ({ site, userId }: { site: any; userId?: string }) => {
+const LavoroTab = ({ site, userId }: { site: any; userId?: string | undefined }) => {
   const [activeLog, setActiveLog] = useState<any>(null);
   const [logs, setLogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -359,7 +359,7 @@ const SummaryBox = ({ label, value }: { label: string; value: string }) => (
 );
 
 // ============== TAB: Foto pre/durante/post ==============
-const FotoTab = ({ siteId, userId }: { siteId: string; userId?: string }) => {
+const FotoTab = ({ siteId, userId }: { siteId: string; userId?: string | undefined }) => {
   const [photos, setPhotos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -432,7 +432,7 @@ const FotoTab = ({ siteId, userId }: { siteId: string; userId?: string }) => {
                 {p.description === 'during' ? 'durante' : p.description}
               </span>
             )}
-            <span className="absolute bottom-1 right-1 text-[9px] px-1 py-0.5 rounded bg-black/50 text-white">
+            <span className="absolute bottom-1 right-1 text-[9px] px-1 py-0.5 rounded-[0.25rem] bg-black/50 text-white">
               {new Date(p.created_at).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
             </span>
           </a>
@@ -588,7 +588,7 @@ const AttrezziTab = ({ siteId }: { siteId: string }) => {
 };
 
 // ============== TAB: Checklist lavori ==============
-const ChecklistTab = ({ siteId, userId }: { siteId: string; userId?: string }) => {
+const ChecklistTab = ({ siteId, userId }: { siteId: string; userId?: string | undefined }) => {
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -737,7 +737,7 @@ const ChatTab = ({ siteId, user }: { siteId: string; user: any }) => {
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
           placeholder="Scrivi un messaggio…"
-          className="flex-1 h-[44px] px-3 rounded-lg border border-[#E5E2DD] text-[14px] bg-[#F5F0EA] focus:outline-none focus:border-[#1E1B4B]"
+          className="flex-1 h-[44px] px-3 rounded-lg border border-[#E5E2DD] text-[14px] bg-[#F5F0EA] focus:outline-hidden focus:border-[#1E1B4B]"
         />
         <button onClick={send} disabled={sending || !text.trim()} className="h-[44px] px-4 rounded-lg bg-[#1E1B4B] text-white disabled:opacity-50">
           <Send className="w-5 h-5" />

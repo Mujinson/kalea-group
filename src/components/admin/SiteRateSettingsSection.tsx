@@ -36,7 +36,7 @@ const SiteRateSettingsSection = () => {
   const save = useMutation({
     mutationFn: async () => {
       const patch: Record<string, unknown> = {};
-      for (const [k, , t] of FIELDS) patch[k] = t === 'text' ? form[k].trim() : Number(String(form[k]).replace(',', '.'));
+      for (const [k, , t] of FIELDS) patch[k] = t === 'text' ? form[k]!.trim() : Number(String(form[k]).replace(',', '.'));
       const { error } = await supabase.from('site_rate_settings' as any).update({ ...patch, updated_at: new Date().toISOString() }).eq('id', data.id);
       if (error) throw error;
     },

@@ -4,6 +4,6 @@ export function chatbotPageLink(href: string | undefined, language: string): str
   let path = href;
   if (/^https:\/\/(www\.)?kalea\.space\//.test(path)) path = new URL(path).pathname;
   const match = path.match(/^\/(it|en|de|fr)\/(.+)$/);
-  if (!match || !pages.has(match[2])) return null;
+  if (!match || !pages.has(match[2]!)) return null;
   return `/${language}/${match[2]}`;
 }

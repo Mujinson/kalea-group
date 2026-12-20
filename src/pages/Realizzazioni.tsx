@@ -256,7 +256,7 @@ const Realizzazioni = () => {
                   key={project.id}
                   initial={reduce ? false : { opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={reduce ? undefined : { opacity: 0 }}
+                  {...(reduce ? {} : { exit: { opacity: 0 } })}
                   transition={{ duration: 0.6, delay: Math.min(index, 6) * 0.04, ease: [0.22, 1, 0.36, 1] }}
                   className="group mb-10 break-inside-avoid"
                 >

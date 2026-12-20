@@ -30,7 +30,7 @@ const PRIORITY_OPTIONS: { value: string; label: string; color: string }[] = [
 ];
 
 export const priorityBadge = (p?: string) => {
-  const o = PRIORITY_OPTIONS.find((x) => x.value === p) || PRIORITY_OPTIONS[1];
+  const o = PRIORITY_OPTIONS.find((x) => x.value === p) || PRIORITY_OPTIONS[1]!;
   return <span className={`text-[11px] px-2 py-0.5 rounded-md font-medium ${o.color}`}>{o.label}</span>;
 };
 
@@ -372,7 +372,8 @@ const SiteConfigPanel = ({ siteId, site }: Props) => {
                   if (!r?.[0]) return toast.error("Indirizzo non trovato");
                   setForm({ ...form, latitude: r[0].lat, longitude: r[0].lon });
                   toast.success("Posizione trovata: ricordati di salvare");
-                }}>Trova posizione dall'indirizzo</Button>
+                  return undefined;
+}}>Trova posizione dall'indirizzo</Button>
               </div>
               <Field label="Nome referente"><Input value={form.contact_name} onChange={(e) => setForm({ ...form, contact_name: e.target.value })} /></Field>
               <Field label="Cognome referente"><Input value={form.contact_surname} onChange={(e) => setForm({ ...form, contact_surname: e.target.value })} /></Field>
@@ -532,7 +533,7 @@ const SiteConfigPanel = ({ siteId, site }: Props) => {
             {(checklist || []).map((c: any) => (
               <div key={c.id} className="flex items-center gap-2 p-2 border rounded-lg">
                 <GripVertical className="w-4 h-4 text-muted-foreground" />
-                {c.completed_at ? <CheckCircle2 className="w-4 h-4 text-green-600" /> : <span className="w-4 h-4 rounded border border-muted-foreground/40" />}
+                {c.completed_at ? <CheckCircle2 className="w-4 h-4 text-green-600" /> : <span className="w-4 h-4 rounded-[0.25rem] border border-muted-foreground/40" />}
                 <span className={`flex-1 text-sm ${c.completed_at ? "line-through text-muted-foreground" : ""}`}>{c.label}</span>
                 {c.completed_at && (
                   <Button size="sm" variant="outline" onClick={() => resetCheck(c.id)}>Riapri</Button>

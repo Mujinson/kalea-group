@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { isQuoteWon } from '@/lib/quoteStatus';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -31,7 +31,7 @@ const CWC_VARIANTS = ['CWC-01', 'CWC-02', 'CWC-03', 'CWC-04', 'CWC-05', 'CWC-06'
 interface QuoteItem {
   id: string;
   product_type: string;
-  color?: string;
+  color?: string|undefined;
   quantity_sqm: number;
   unit_price: number;
   total_price: number;
@@ -364,13 +364,13 @@ const AdminQuotes = () => {
   ];
 
   const getStatusBadge = (status: string) => {
-    const s = QUOTE_STATUSES.find(qs => qs.value === status) || QUOTE_STATUSES[0];
+    const s = QUOTE_STATUSES.find(qs => qs.value === status) || QUOTE_STATUSES[0]!;
     return <Badge variant="outline" className={`${s.color} text-xs font-medium`}>● {s.label}</Badge>;
   };
 
   // Badge cliccabile: ciclo Nuova → Inviata → In trattativa → Vinta / Persa
   const StatusCell = ({ quote }: { quote: Quote }) => {
-    const s = QUOTE_STATUSES.find(qs => qs.value === quote.status) || QUOTE_STATUSES[0];
+    const s = QUOTE_STATUSES.find(qs => qs.value === quote.status) || QUOTE_STATUSES[0]!;
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>

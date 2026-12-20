@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { DataTable } from '@/components/admin/DataTable';
@@ -73,7 +73,7 @@ export function CostiOperativiTab() {
     const table = r.source === 'Spesa cantiere' ? 'site_expenses' : 'variable_costs';
     const realId = r.id.slice(2);
     const patch: any = { is_paid: isPaid };
-    if (table === 'variable_costs') patch.paid_date = isPaid ? new Date().toISOString().split('T')[0] : null;
+    if (table === 'variable_costs') patch.paid_date = isPaid ? new Date().toISOString().split('T')[0]! : null;
     const { error } = await supabase.from(table).update(patch).eq('id', realId);
     if (error) { toast.error(error.message); return; }
     toast.success(isPaid ? 'Segnato come pagato' : 'Segnato come da pagare');

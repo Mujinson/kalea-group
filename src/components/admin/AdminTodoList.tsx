@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { Checkbox } from '@/components/ui/checkbox';
 import { AlertTriangle, ListTodo } from 'lucide-react';
@@ -44,7 +44,8 @@ export default function AdminTodoList() {
     if (error) return toast.error(error.message);
     toast.success('Segnato come fatto');
     qc.invalidateQueries({ queryKey: ['admin-todos'] });
-  };
+    return undefined;
+};
 
   return (
     <div className="bg-white border rounded-xl p-4">

@@ -3,15 +3,15 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.20.1";
 
 // src/lib/mcp/tools/list-leads.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { defineTool } from "npm:@lovable.dev/mcp-js@0.20.1";
 
 // src/lib/mcp/sb.ts
 import { createClient } from "npm:@supabase/supabase-js@^2.86.0";
 function sb(ctx) {
-  return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
+  return createClient(process.env["SUPABASE_URL"], process.env["SUPABASE_PUBLISHABLE_KEY"], {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false }
   });
@@ -48,7 +48,7 @@ ${JSON.stringify(data, null, 2)}` }],
 });
 
 // src/lib/mcp/tools/list-quotes.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.20.1";
 import { z as z2 } from "npm:zod@^4.4.3";
 var list_quotes_default = defineTool2({
   name: "list_quotes",
@@ -77,7 +77,7 @@ ${JSON.stringify(data, null, 2)}` }],
 });
 
 // src/lib/mcp/tools/list-customers.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.20.1";
 import { z as z3 } from "npm:zod@^4.4.3";
 var list_customers_default = defineTool3({
   name: "list_customers",
@@ -110,7 +110,7 @@ ${JSON.stringify(enriched, null, 2)}` }],
 });
 
 // src/lib/mcp/tools/list-sites.ts
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.20.1";
 import { z as z4 } from "npm:zod@^4.4.3";
 var list_sites_default = defineTool4({
   name: "list_construction_sites",
@@ -141,7 +141,7 @@ ${JSON.stringify(data, null, 2)}` }],
 });
 
 // src/lib/mcp/tools/create-lead.ts
-import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.20.1";
 import { z as z5 } from "npm:zod@^4.4.3";
 var create_lead_default = defineTool5({
   name: "create_lead",
@@ -193,9 +193,10 @@ var mcp_default = defineMcp({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
   }),
+  // The tool definitions are valid at runtime; the cast bridges mcp-js types under exactOptionalPropertyTypes.
   tools: [list_leads_default, list_quotes_default, list_customers_default, list_sites_default, create_lead_default]
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.20.0/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.20.1/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));

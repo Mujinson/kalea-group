@@ -14,15 +14,15 @@ function fitLine(ys: number[], xs: number[]): { a: number; b: number } | null {
     const n = idx.length;
     if (n < 4) return null;
     let sy = 0, sx = 0, syy = 0, sxy = 0;
-    for (const i of idx) { sy += ys[i]; sx += xs[i]; syy += ys[i] * ys[i]; sxy += ys[i] * xs[i]; }
+    for (const i of idx) { sy += ys[i]!; sx += xs[i]!; syy += ys[i]! * ys[i]!; sxy += ys[i]! * xs[i]!; }
     const den = n * syy - sy * sy;
     if (Math.abs(den) < 1e-9) return null;
     a = (n * sxy - sy * sx) / den;
     b = (sx - a * sy) / n;
-    const res = idx.map((i) => Math.abs(xs[i] - (a * ys[i] + b)));
+    const res = idx.map((i) => Math.abs(xs[i]! - (a * ys[i]! + b)));
     const sorted = [...res].sort((p, q) => p - q);
-    const thr = Math.max(2, sorted[Math.floor(sorted.length * 0.7)] * 1.5);
-    idx = idx.filter((_, k) => res[k] <= thr);
+    const thr = Math.max(2, sorted[Math.floor(sorted.length * 0.7)]! * 1.5);
+    idx = idx.filter((_, k) => res[k]! <= thr);
   }
   return { a, b };
 }
@@ -38,13 +38,13 @@ export function estimateQuad(mask: Uint8Array | Uint8ClampedArray, w: number, h:
   for (let y = 0; y < h; y++) {
     let l = -1, r = -1, cnt = 0;
     for (let x = 0; x < w; x++) {
-      if (mask[(y * w + x) * stride] > 127) { if (l < 0) l = x; r = x; cnt++; }
+      if (mask[(y * w + x) * stride]! > 127) { if (l < 0) l = x; r = x; cnt++; }
     }
     if (cnt >= minRun) { ys.push(y); ls.push(l); rs.push(r); }
   }
   if (ys.length < h * 0.08) return DEFAULT_QUAD;
-  const yTop = ys[Math.floor(ys.length * 0.03)];
-  const yBot = ys[ys.length - 1];
+  const yTop = ys[Math.floor(ys.length * 0.03)]!;
+  const yBot = ys[ys.length - 1]!;
   // Sides clipped by the photo border don't show the floor direction: ignore them
   // and mirror the other side (camera assumed level), or use a symmetric trapezoid.
   const edge = Math.max(2, w * 0.01);
@@ -85,10 +85,10 @@ export function levelQuad(mask: Uint8Array | Uint8ClampedArray, w: number, h: nu
   const minRun = Math.max(3, w * 0.03);
   for (let y = 0; y < h; y++) {
     let c = 0;
-    for (let x = 0; x < w; x++) if (mask[y * w + x] > 127) c++;
+    for (let x = 0; x < w; x++) if (mask[y * w + x]! > 127) c++;
     if (c >= minRun) rows.push(y);
   }
-  const top = rows.length > h * 0.05 ? rows[Math.floor(rows.length * 0.02)] / h : 0.55;
+  const top = rows.length > h * 0.05 ? rows[Math.floor(rows.length * 0.02)]! / h : 0.55;
   const hy = Math.min(0.5, top - 0.04);
   const yTop = Math.min(0.9, Math.max(hy + 0.08, top));
   const yBot = 0.98;

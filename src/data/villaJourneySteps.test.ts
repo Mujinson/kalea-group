@@ -30,9 +30,9 @@ test("tutte le fasi interne precedono struttura esterna, decking e cladding", ()
 });
 
 test("le fasi sono contigue e coprono tutta la sequenza di scorrimento", () => {
-  assert.equal(VILLA_JOURNEY_STEPS[0].start, 0);
+  assert.equal(VILLA_JOURNEY_STEPS[0]!.start, 0);
   for (let index = 1; index < VILLA_JOURNEY_STEPS.length; index += 1) {
-    assert.ok(Math.abs(VILLA_JOURNEY_STEPS[index].start - VILLA_JOURNEY_STEPS[index - 1].end) < 0.000001);
+    assert.ok(Math.abs(VILLA_JOURNEY_STEPS[index]!.start - VILLA_JOURNEY_STEPS[index - 1]!.end) < 0.000001);
   }
   assert.ok((VILLA_JOURNEY_STEPS.at(-1)?.end ?? 0) >= 1);
 });

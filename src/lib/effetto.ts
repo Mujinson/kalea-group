@@ -44,7 +44,7 @@ export function spessoreFromFormats(
   // Cerca pattern "X mm" dentro le voci
   for (const f of formats) {
     const m = f.match(/(\d+([.,]\d+)?\s*mm)/i);
-    if (m) return m[1];
+    if (m) return m[1]!;
   }
   return defaultLabel;
 }

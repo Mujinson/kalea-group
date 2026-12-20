@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { HardHat, Plus, Search, MapPin, Eye, Trash2, Edit, Upload, X, Image, Film, FileText, CalendarClock, Activity, CheckCircle2, PauseCircle } from "lucide-react";
 import { toast } from "sonner";
-import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "@/lib/router-compat";
 import SiteAutomationRules from "@/components/admin/cantieri/SiteAutomationRules";
 import SitesBoard from "@/components/admin/cantieri/SitesBoard";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -221,7 +221,7 @@ const AdminCantieri = () => {
       <div className="flex flex-wrap items-center gap-2">
         {[["kanban", "Kanban"], ["elenco", "Elenco"]].map(([v, l]) => (
           <Button key={v} size="sm" variant={view === v ? "default" : "outline"} className="min-h-[40px]"
-            onClick={() => setParams((prev) => { const n = new URLSearchParams(prev); n.set("vista", v); return n; })}>{l}</Button>
+            onClick={() => setParams((prev) => { const n = new URLSearchParams(prev); n.set("vista", v!); return n; })}>{l}</Button>
         ))}
         <Button asChild size="sm" variant="outline" className="min-h-[40px]"><Link to="/admin/mappa">Mappa</Link></Button>
         <Button size="sm" variant={showArchived ? "default" : "ghost"} className="min-h-[40px] ml-auto"
@@ -390,7 +390,7 @@ const AdminCantieri = () => {
                 {pendingFiles.length > 0 && (
                   <div className="mt-2 space-y-1 max-h-32 overflow-y-auto">
                     {pendingFiles.map((file, idx) => (
-                      <div key={idx} className="flex items-center gap-2 text-xs bg-background rounded px-2 py-1">
+                      <div key={idx} className="flex items-center gap-2 text-xs bg-background rounded-[0.25rem] px-2 py-1">
                         {getFileIcon(file)}
                         <span className="truncate flex-1">{file.name}</span>
                         <button onClick={() => removeFile(idx)} className="text-destructive hover:text-destructive/80">

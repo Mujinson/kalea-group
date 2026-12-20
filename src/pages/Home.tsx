@@ -10,7 +10,7 @@ import VillaJourney from "@/components/home/VillaJourney";
 import IndoorOutdoorSection from "@/components/IndoorOutdoorSection";
 import SEOHead from "@/components/SEOHead";
 import { Leaf, Clock, Wrench, Home as HomeIcon, Building2, ShoppingBag, Briefcase, Heart, ShoppingCart } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import logo from "@/assets/logo-new.png";
 
 import bgManifesto from "@/assets/bg-manifesto.jpg";

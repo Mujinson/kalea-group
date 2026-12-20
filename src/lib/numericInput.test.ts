@@ -30,7 +30,7 @@ describe("clearZeroOnFocus", () => {
 
   test("leaves empty and non-numeric inputs unchanged", () => {
     for (const [type, value] of [["number", ""], ["text", "0"]]) {
-      const event = input(type, value);
+      const event = input(type!, value!);
       clearZeroOnFocus(event);
       assert.equal(event.currentTarget.value, value);
     }

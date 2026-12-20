@@ -149,7 +149,7 @@ export default function AdminContabilita() {
   const toggleRata = async (r: Rata, isPaid: boolean) => {
     const { error } = await supabase
       .from('payment_schedules')
-      .update({ is_paid: isPaid, paid_date: isPaid ? new Date().toISOString().split('T')[0] : null })
+      .update({ is_paid: isPaid, paid_date: isPaid ? new Date().toISOString().split('T')[0]! : null })
       .eq('id', r.id);
     if (error) { toast.error(error.message); return; }
     toast.success(isPaid ? 'Rata segnata come pagata' : 'Rata segnata come da incassare');

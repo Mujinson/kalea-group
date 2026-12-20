@@ -47,7 +47,7 @@ export default function CatalogPriceLists() {
   const grouped = useMemo(() => {
     const g: Record<string, any[]> = { new: [], updated: [], price_changed: [], deleted: [], unchanged: [] };
     items.forEach((i: any) => {
-      (g[i.diff_type] || g.unchanged).push(i);
+      (g[i.diff_type] || g["unchanged"])!.push(i);
     });
     return g;
   }, [items]);
@@ -75,7 +75,7 @@ export default function CatalogPriceLists() {
             cell: (l: any) =>
               l.catalog_brands ? (
                 <span className="inline-flex items-center gap-2 text-sm">
-                  <span className="w-3 h-3 rounded" style={{ background: l.catalog_brands.color || "#ccc" }} />
+                  <span className="w-3 h-3 rounded-[0.25rem]" style={{ background: l.catalog_brands.color || "#ccc" }} />
                   {l.catalog_brands.name}
                 </span>
               ) : (
@@ -123,10 +123,10 @@ export default function CatalogPriceLists() {
                     {type === "updated" && "Aggiornati"}
                     {type === "price_changed" && "Prezzi cambiati"}
                     {type === "deleted" && "Eliminati"}
-                    <Badge variant="outline" className="ml-2">{grouped[type].length}</Badge>
+                    <Badge variant="outline" className="ml-2">{grouped[type]!.length}</Badge>
                   </div>
-                  {grouped[type].length > 0 && (
-                    <div className="border rounded text-xs overflow-hidden">
+                  {grouped[type]!.length > 0 && (
+                    <div className="border rounded-[0.25rem] text-xs overflow-hidden">
                       <table className="w-full">
                         <thead className="bg-muted">
                           <tr>
@@ -137,7 +137,7 @@ export default function CatalogPriceLists() {
                           </tr>
                         </thead>
                         <tbody>
-                          {grouped[type].slice(0, 50).map((i: any) => (
+                          {grouped[type]!.slice(0, 50).map((i: any) => (
                             <tr key={i.id} className="border-t">
                               <td className="p-2 font-mono">{i.product_code}</td>
                               <td className="p-2">{i.name}</td>
@@ -152,9 +152,9 @@ export default function CatalogPriceLists() {
 
                         </tbody>
                       </table>
-                      {grouped[type].length > 50 && (
+                      {grouped[type]!.length > 50 && (
                         <div className="p-2 text-center text-muted-foreground text-xs bg-muted">
-                          … e altre {grouped[type].length - 50} righe
+                          … e altre {grouped[type]!.length - 50} righe
                         </div>
                       )}
                     </div>

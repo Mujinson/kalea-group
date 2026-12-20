@@ -121,10 +121,11 @@ const ListinoPubblico = () => {
     } finally {
       setSaving(false);
     }
-  };
+    return undefined;
+};
 
   const remove = async (idx: number) => {
-    const row = rows[idx];
+    const row = rows[idx]!;
     if (!row.id) return setRows((prev) => prev.filter((_, i) => i !== idx));
     if (!confirm(`Eliminare "${row.name}" dal listino pubblico?`)) return;
     const { error } = await supabase.from("public_quote_items").delete().eq("id", row.id);
@@ -146,7 +147,7 @@ const ListinoPubblico = () => {
         <div className="flex gap-2">
           <Button
             variant="outline"
-            onClick={() => setRows((prev) => [...prev, emptyRow((prev.length ? prev[prev.length - 1].sort_order : 0) + 10)])}
+            onClick={() => setRows((prev) => [...prev, emptyRow((prev.length ? prev[prev.length - 1]!.sort_order : 0) + 10)])}
           >
             <Plus className="w-4 h-4 mr-2" /> Nuova voce
           </Button>

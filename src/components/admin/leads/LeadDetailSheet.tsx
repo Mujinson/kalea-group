@@ -37,7 +37,7 @@ export default function LeadDetailSheet({ open, onClose, leadId, onEdit, onArchi
   const [lead, setLead] = useState<any | null>(null);
   const [loading, setLoading] = useState(false);
   const [activities, setActivities] = useState<any[]>([]);
-  const [files, setFiles] = useState<{ id: string; file_name: string; mime_type: string | null; url?: string }[]>([]);
+  const [files, setFiles] = useState<{ id: string; file_name: string; mime_type: string | null; url?: string | null | undefined }[]>([]);
   const [newNote, setNewNote] = useState('');
   const [noteType, setNoteType] = useState<'note' | 'call' | 'email' | 'meeting' | 'whatsapp'>('note');
   const [activeTab, setActiveTab] = useState('overview');
@@ -238,7 +238,7 @@ export default function LeadDetailSheet({ open, onClose, leadId, onEdit, onArchi
                       <div className="text-[11px] uppercase tracking-widest text-[#64748B] mb-2">Allegati ({files.length})</div>
                       <div className="grid grid-cols-2 gap-2">
                         {files.map((f) => (
-                          <a key={f.id} href={f.url} target="_blank" rel="noreferrer" className="block rounded-lg border border-[#E5E7EB] overflow-hidden hover:opacity-90">
+                          <a key={f.id} href={f.url ?? undefined} target="_blank" rel="noreferrer" className="block rounded-lg border border-[#E5E7EB] overflow-hidden hover:opacity-90">
                             {f.mime_type?.startsWith('image/') && f.url ? <img src={f.url} alt={f.file_name} className="w-full h-28 object-cover" /> : null}
                             <div className="px-2 py-1 text-[12px] text-[#0F172A] truncate">{f.file_name}</div>
                           </a>
@@ -318,10 +318,10 @@ export default function LeadDetailSheet({ open, onClose, leadId, onEdit, onArchi
                               <span className="uppercase tracking-wider font-medium flex items-center gap-1.5">
                                 {a.type}
                                 {a.metadata?.direction === 'inbound' && (
-                                  <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 normal-case">Dal cliente</span>
+                                  <span className="px-1.5 py-0.5 rounded-[0.25rem] bg-blue-50 text-blue-700 normal-case">Dal cliente</span>
                                 )}
                                 {a.metadata?.direction === 'outbound' && (
-                                  <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 normal-case">Inviata</span>
+                                  <span className="px-1.5 py-0.5 rounded-[0.25rem] bg-emerald-50 text-emerald-700 normal-case">Inviata</span>
                                 )}
                               </span>
                               <span>{format(new Date(a.occurred_at), 'dd MMM yyyy · HH:mm', { locale: it })}</span>

@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -95,7 +96,8 @@ const AdminTimbrature = () => {
     toast.success('Timbratura eliminata');
     setEditing(null);
     setReloadKey((k) => k + 1);
-  };
+    return undefined;
+};
 
 
   useEffect(() => {
@@ -120,7 +122,7 @@ const AdminTimbrature = () => {
       } else {
         const [year, m] = month.split('-').map(Number);
         start = `${year}-${String(m).padStart(2, '0')}-01`;
-        const endDate = new Date(year, m, 0);
+        const endDate = new Date(year!, m!, 0);
         end = `${year}-${String(m).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
       }
 
@@ -164,9 +166,9 @@ const AdminTimbrature = () => {
       map.get(key)!.push(e);
     });
     return Array.from(map.entries()).map(([key, ev]) => {
-      const [uid, date] = key.split('|');
+      const [uid, date] = key.split('|') as [string, string];
       return { userId: uid, date, entries: ev, summary: summarizeDay(ev), stages: dayStages(ev) };
-    }).sort((a, b) => (a.date === b.date ? a.userId.localeCompare(b.userId) : b.date.localeCompare(a.date)));
+    }).sort((a, b) => (a.date === b.date ? a.userId!.localeCompare(b.userId) : b.date!.localeCompare(a.date)));
   }, [entries]);
 
   const periodLabel = () => {
@@ -385,12 +387,12 @@ const AdminTimbrature = () => {
                         <TableCell className="font-medium whitespace-nowrap">{name}</TableCell>
                         <TableCell>
                           {g.stages.isComplete ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] text-green-700 bg-green-50 border border-green-200 px-2 py-0.5 rounded">
+                            <span className="inline-flex items-center gap-1 text-[11px] text-green-700 bg-green-50 border border-green-200 px-2 py-0.5 rounded-[0.25rem]">
                               <CheckCircle2 className="w-3 h-3" /> Completato
                             </span>
                           ) : (
                             <span
-                              className="inline-flex items-center gap-1 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded"
+                              className="inline-flex items-center gap-1 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-[0.25rem]"
                               title={`Mancano: ${g.stages.missing.map((t) => EVENT_LABELS[t].short).join(', ')}`}
                             >
                               <AlertTriangle className="w-3 h-3" /> Incompleto
@@ -431,7 +433,7 @@ const AdminTimbrature = () => {
             const alerts = g.entries.filter((e) => e.site_id && e.is_at_site === false).length;
             const dateLabel = new Date(g.date).toLocaleDateString('it-IT', { weekday: 'short', day: '2-digit', month: 'short' });
             return (
-              <Card key={g.userId + g.date}>
+              <Card key={g.userId! + g.date!}>
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center justify-between text-base">
                     <span>{name} <span className="text-muted-foreground font-normal">· {dateLabel}</span></span>
@@ -441,7 +443,7 @@ const AdminTimbrature = () => {
                       <span className="text-muted-foreground">Totale (guida inclusa) {formatHM(g.summary.workMinutes)}</span>
                       <span className="text-muted-foreground">Pausa {formatHM(g.summary.pauseMinutes)}</span>
                       {alerts > 0 && (
-                        <span className="inline-flex items-center gap-1 text-red-600 text-xs bg-red-50 px-2 py-0.5 rounded">
+                        <span className="inline-flex items-center gap-1 text-red-600 text-xs bg-red-50 px-2 py-0.5 rounded-[0.25rem]">
                           <AlertTriangle className="w-3 h-3" /> {alerts} fuori cantiere
                         </span>
                       )}
@@ -466,7 +468,7 @@ const AdminTimbrature = () => {
                       const address = addresses[e.id];
                       const isOpen = !!openMap[e.id];
 
-                      let confirmBadge: { icon: JSX.Element; text: string; cls: string } | null = null;
+                      let confirmBadge: { icon: React.JSX.Element; text: string; cls: string } | null = null;
                       if (e.site_id && e.is_at_site === true) {
                         confirmBadge = { icon: <CheckCircle2 className="w-3 h-3" />, text: `Vicino cantiere${e.distance_from_site_m != null ? ` (${e.distance_from_site_m}m)` : ''}`, cls: 'text-green-700 bg-green-50 border-green-200' };
                       } else if (e.site_id && e.is_at_site === false) {
@@ -481,7 +483,7 @@ const AdminTimbrature = () => {
                         : null;
 
                       return (
-                        <div key={e.id} className={`text-xs p-2 rounded border ${bad ? 'border-red-300 bg-red-50' : 'border-[#E5E7EB] bg-[#F8FAFC]'}`}>
+                        <div key={e.id} className={`text-xs p-2 rounded-[0.25rem] border ${bad ? 'border-red-300 bg-red-50' : 'border-[#E5E7EB] bg-[#F8FAFC]'}`}>
                           <div className="flex items-center gap-1">
                             <span>{meta.icon}</span>
                             <span className="font-medium">{meta.short}</span>
@@ -519,7 +521,7 @@ const AdminTimbrature = () => {
                             </div>
                           )}
                           {confirmBadge && (
-                            <div className={`inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded border text-[10px] ${confirmBadge.cls}`}>
+                            <div className={`inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-[0.25rem] border text-[10px] ${confirmBadge.cls}`}>
                               {confirmBadge.icon}
                               <span>{confirmBadge.text}</span>
                             </div>
@@ -536,7 +538,7 @@ const AdminTimbrature = () => {
                                 <iframe
                                   loading="lazy"
                                   title={`map-${e.id}`}
-                                  className="w-full h-32 mt-1 rounded border border-[#E5E7EB]"
+                                  className="w-full h-32 mt-1 rounded-[0.25rem] border border-[#E5E7EB]"
                                   src={`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${e.latitude},${e.longitude}`}
                                 />
                               )}

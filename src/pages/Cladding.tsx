@@ -65,7 +65,7 @@ const Cladding = () => {
 
       <StickyStory
         eyebrow={c.story.eyebrow} title={c.story.title}
-        steps={c.story.steps.map((s, i) => ({ ...s, ...storyImages[i], alt: c.story.alts[i] }))}
+        steps={c.story.steps.map((s, i) => ({ ...s, ...storyImages[i]!, alt: c.story.alts[i]! }))}
       />
 
       <OutdoorWoodCollections kind="cladding" id="essenze" />

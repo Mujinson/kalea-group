@@ -61,8 +61,8 @@ export default function QuoteAttachments({ quoteId, attachments, onChange }: {
       <Paperclip className="h-4 w-4 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 break-words text-sm text-foreground">{item.name} · {item.pages} {item.pages === 1 ? 'pagina' : 'pagine'}</span>
       <Button size="icon" variant="ghost" title="Apri scheda" aria-label={`Apri ${item.name}`} onClick={() => preview(item)}><Eye /></Button>
-      <Button size="icon" variant="ghost" title="Sposta prima" aria-label={`Sposta prima ${item.name}`} disabled={busy || index === 0} onClick={() => { const next = [...attachments]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; change(next); }}><ArrowUp /></Button>
-      <Button size="icon" variant="ghost" title="Sposta dopo" aria-label={`Sposta dopo ${item.name}`} disabled={busy || index === attachments.length - 1} onClick={() => { const next = [...attachments]; [next[index + 1], next[index]] = [next[index], next[index + 1]]; change(next); }}><ArrowDown /></Button>
+      <Button size="icon" variant="ghost" title="Sposta prima" aria-label={`Sposta prima ${item.name}`} disabled={busy || index === 0} onClick={() => { const next = [...attachments]; [next[index - 1]!, next[index]!] = [next[index]!, next[index - 1]!]; change(next); }}><ArrowUp /></Button>
+      <Button size="icon" variant="ghost" title="Sposta dopo" aria-label={`Sposta dopo ${item.name}`} disabled={busy || index === attachments.length - 1} onClick={() => { const next = [...attachments]; [next[index + 1]!, next[index]!] = [next[index]!, next[index + 1]!]; change(next); }}><ArrowDown /></Button>
       <Button size="icon" variant="ghost" title="Rimuovi dal preventivo" aria-label={`Rimuovi ${item.name}`} disabled={busy} onClick={() => change(attachments.filter((row) => row.id !== item.id))}><X /></Button>
     </div>)}
   </section>;

@@ -59,7 +59,7 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
         decision: decision ?? 'ammessa',
         decided_by: authData.user?.id ?? null,
       };
-      if (overnightStay !== undefined) payload.overnight_stay = overnightStay;
+      if (overnightStay !== undefined) payload['overnight_stay'] = overnightStay;
       const { error } = await supabase
         .from('site_attendance_overrides')
         .upsert(payload as any, { onConflict: 'site_id,worker_id,work_date' });
@@ -97,7 +97,7 @@ export function SiteAttendancePanel({ siteId, days, allWorkerDays, hasSiteCoords
       </div>
 
       {!hasSiteCoords && (
-        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2.5 py-1.5">
+        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-[0.25rem] px-2.5 py-1.5">
           Il cantiere non ha coordinate GPS: le giornate non possono essere rilevate automaticamente entro 3 km, puoi ammetterle manualmente.
         </p>
       )}

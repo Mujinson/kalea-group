@@ -169,7 +169,7 @@ export async function importCostInvoice(file: File): Promise<SavedCostInvoice> {
     .insert({
       supplier_id: supplierId,
       invoice_number: f.numero_fattura,
-      invoice_date: isoDate(f.data_fattura) || new Date().toISOString().split("T")[0],
+      invoice_date: isoDate(f.data_fattura) || new Date().toISOString().split("T")[0]!,
       due_date: isoDate(f.data_scadenza),
       subtotal,
       vat_rate: vatRate,

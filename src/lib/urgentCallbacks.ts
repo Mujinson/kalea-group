@@ -22,7 +22,7 @@ const noteLine = (lead: CallbackLead, label: string) =>
 
 /** What the visitor asked for, in their words (older leads kept it as the first line of the notes). */
 export function callbackRequest(lead: CallbackLead): string {
-  return (lead.message || '').trim() || (lead.notes || '').split('\n')[0].trim();
+  return (lead.message || '').trim() || (lead.notes || '').split('\n')[0]!.trim();
 }
 export const callbackInterest = (lead: CallbackLead) => noteLine(lead, 'Interesse');
 export const callbackTiming = (lead: CallbackLead) => noteLine(lead, 'Quando richiamare');

@@ -30,7 +30,7 @@ export function SupplierDetailSheet({ supplierId, onOpenChange }: Props) {
   const [invoiceDialog, setInvoiceDialog] = useState(false);
   const [editingInvoice, setEditingInvoice] = useState<any | null>(null);
   const [payFor, setPayFor] = useState<any | null>(null);
-  const [payForm, setPayForm] = useState({ payment_amount: '', payment_date: new Date().toISOString().split('T')[0], notes: '' });
+  const [payForm, setPayForm] = useState({ payment_amount: '', payment_date: new Date().toISOString().split('T')[0]!, notes: '' });
 
   const { data: supplier } = useQuery({
     queryKey: ['supplier', supplierId],
@@ -84,7 +84,7 @@ export function SupplierDetailSheet({ supplierId, onOpenChange }: Props) {
     if (error) { toast({ title: 'Errore', description: error.message, variant: 'destructive' }); return; }
     toast({ title: 'Pagamento registrato' });
     setPayFor(null);
-    setPayForm({ payment_amount: '', payment_date: new Date().toISOString().split('T')[0], notes: '' });
+    setPayForm({ payment_amount: '', payment_date: new Date().toISOString().split('T')[0]!, notes: '' });
     qc.invalidateQueries({ queryKey: ['supplier-invoices'] });
     qc.invalidateQueries({ queryKey: ['suppliers-list'] });
     qc.invalidateQueries({ queryKey: ['scadenzario'] });

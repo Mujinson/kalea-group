@@ -13,7 +13,7 @@ interface LeadCaptureDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
-  pendingDownloadUrl?: string;
+  pendingDownloadUrl?: string | undefined;
 }
 
 const LEAD_STORAGE_KEY = "kalea_lead_captured";
@@ -58,7 +58,7 @@ const LeadCaptureDialog = ({ open, onOpenChange, onSuccess, pendingDownloadUrl }
         _name: formData.name.trim(),
         _email: formData.email.trim(),
         _phone: formData.phone.trim(),
-        _company_name: formData.companyName.trim() || null,
+        ...(formData.companyName.trim() ? { _company_name: formData.companyName.trim() } : {}),
         _source: "area_tecnica",
       });
 

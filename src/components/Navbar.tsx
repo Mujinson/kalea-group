@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { Menu, X, ChevronDown, ChevronRight, Clock, Instagram, Facebook, Linkedin } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { motion, AnimatePresence } from "framer-motion";
@@ -382,7 +382,7 @@ const Navbar = () => {
                                 }
                               }}
                               onClick={() => {
-                                const path = envPaths[index];
+                                const path = envPaths[index]!;
                                 setIsDropdownOpen(false);
                                 setIsIndoorExpanded(false);
                                 setIsOutdoorExpanded(false);
@@ -411,7 +411,7 @@ const Navbar = () => {
                                 exit={{ opacity: 0, x: -10 }}
                                 transition={{ duration: 0.15 }}
                               >
-                                {productStructure[isIndoorExpanded ? 0 : 1].categories.map((category, catIndex) => (
+                                {productStructure[isIndoorExpanded ? 0 : 1]!.categories.map((category, catIndex) => (
                                   <div key={category.label} className={`${catIndex > 0 ? 'mt-3 pt-3 border-t border-[#EBE2D8]' : ''}`}>
                                     <div className="px-4 py-1 text-xs font-semibold uppercase tracking-wider text-[#1a1a1a]/60">
                                       {category.label}
@@ -561,7 +561,7 @@ const Navbar = () => {
                               setIsMobileMenuOpen(false);
                               setIsMobileProductsExpanded(false);
                               setMobileIndoorExpanded(false);
-                              window.location.href = envPaths[0];
+                              window.location.href = envPaths[0]!;
                             } else {
                               setMobileIndoorExpanded(!mobileIndoorExpanded);
                             }
@@ -584,7 +584,7 @@ const Navbar = () => {
                               transition={{ duration: 0.15 }}
                               className="pl-3 space-y-2"
                             >
-                              {productStructure[0].categories.map((category) => (
+                              {productStructure[0]!.categories.map((category) => (
                                 <div key={category.label}>
                                   <div className="text-xs font-semibold uppercase tracking-wider py-1 text-[#3F3B33]/50">
                                     {category.label}
@@ -635,7 +635,7 @@ const Navbar = () => {
                               setIsMobileMenuOpen(false);
                               setIsMobileProductsExpanded(false);
                               setMobileOutdoorExpanded(false);
-                              window.location.href = envPaths[1];
+                              window.location.href = envPaths[1]!;
                             } else {
                               setMobileOutdoorExpanded(!mobileOutdoorExpanded);
                             }
@@ -658,7 +658,7 @@ const Navbar = () => {
                               transition={{ duration: 0.15 }}
                               className="pl-3 space-y-2"
                             >
-                              {productStructure[1].categories.map((category) => (
+                              {productStructure[1]!.categories.map((category) => (
                                 <div key={category.label}>
                                   <div className="text-xs font-semibold uppercase tracking-wider py-1 text-[#3F3B33]/50">
                                     {category.label}

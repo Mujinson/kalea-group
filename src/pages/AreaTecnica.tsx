@@ -3,7 +3,7 @@ import { FileText, Download, Layers, ShieldCheck, Leaf, Home, Building2, Wrench,
 import { Button } from "@/components/ui/button";
 import FeatureCard from "@/components/FeatureCard";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/useTranslation";
 import { downloadableCertifications } from "@/data/downloadableCertifications";
 import LeadCaptureDialog, { checkLeadCaptured, setLeadCaptured } from "@/components/LeadCaptureDialog";
@@ -194,7 +194,7 @@ const AreaTecnica = () => {
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-xs text-muted-foreground">{doc.category}</p>
                       {doc.standard && (
-                        <span className="text-xs font-medium text-primary/80 bg-primary/10 px-1.5 py-0.5 rounded">
+                        <span className="text-xs font-medium text-primary/80 bg-primary/10 px-1.5 py-0.5 rounded-[0.25rem]">
                           {doc.standard}
                         </span>
                       )}

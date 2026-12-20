@@ -39,7 +39,7 @@ export function ToolbarSearch({ value, onChange, placeholder = "Cerca…", class
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full h-9 pl-9 pr-3 rounded-crm-sm border border-crm-border bg-white text-[13px] placeholder:text-crm-ink-subtle focus:outline-none focus:border-crm-primary focus:shadow-[0_0_0_3px_var(--crm-primary-glow)] transition"
+        className="w-full h-9 pl-9 pr-3 rounded-crm-sm border border-crm-border bg-white text-[13px] placeholder:text-crm-ink-subtle focus:outline-hidden focus:border-crm-primary focus:shadow-[0_0_0_3px_var(--crm-primary-glow)] transition"
       />
     </div>
   );

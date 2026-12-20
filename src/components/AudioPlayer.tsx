@@ -68,7 +68,8 @@ const AudioPlayer = () => {
       const timer = setTimeout(tryRestore, 100);
       return () => clearTimeout(timer);
     }
-  }, []);
+    return undefined;
+}, []);
 
   return (
     <>

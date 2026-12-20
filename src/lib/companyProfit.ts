@@ -33,7 +33,7 @@ export function legacyEstimate(q: any, products: any[], settings: any): Estimate
  delete s.capturedAt;
  return s;
 }
-export type CostSource={ key:string; label:string; amount:number; date:string; jobKey?:string; category:string; verified:boolean; frequency?:string; scope?:string; labor?:number };
+export type CostSource={ key:string; label:string; amount:number; date:string; jobKey?:string | undefined; category:string; verified:boolean; frequency?:string | undefined; scope?:string | undefined; labor?:number | undefined };
 export type Allocation={id?:string;source_key:string;scope:string;quote_id?:string|null;sale_id?:string|null;category:string;amount:number;replaced_estimate:number;competence_date:string;duplicate_of?:string|null;net_verified:boolean;note?:string|null};
 export type ProfitJob={key:string;quoteId?:string;saleId?:string;label:string;date:string;revenue:number;estimate:Estimate;complete:boolean;actual:number;replacement:number;forecastCost:number;profit:number;warnings:string[]};
 export function buildJobs(quotes:any[],sales:any[],products:any[],settings:any,closures:any[]):ProfitJob[]{
@@ -63,7 +63,7 @@ export function costOccurrences(source:CostSource,from:string,to:string):{date:s
  return result;
 }
 export function calculateProfit(jobs:ProfitJob[],sources:CostSource[],allocations:Allocation[],from:string,to:string){
- const rows=jobs.map(j=>({...j,warnings:[...j.warnings]})); const costs:{key:string;label:string;amount:number;date:string;scope:string;jobKey?:string;category:string;verified:boolean;replacement:number;labor:number}[]=[];
+ const rows=jobs.map(j=>({...j,warnings:[...j.warnings]})); const costs:{key:string;label:string;amount:number;date:string;scope:string;jobKey?:string | undefined;category:string;verified:boolean;replacement:number;labor:number}[]=[];
  const sourceKeys=new Set(sources.map(s=>s.key)); const warnings:string[]=[];
  for(const source of sources){
  const alloc=allocations.filter(a=>a.source_key===source.key);

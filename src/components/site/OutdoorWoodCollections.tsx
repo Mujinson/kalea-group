@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/useTranslation";
 import i_decking_legno_6 from "@/assets/outdoor-wood/decking_legno_6.webp.asset.json";
 import i_rv_01_x_treme from "@/assets/outdoor-wood/rv-01-x-treme.webp.asset.json";

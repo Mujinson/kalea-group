@@ -198,7 +198,7 @@ export function computeConflicts(
   workerAssignments.forEach((list, workerId) => {
     for (let i = 0; i < list.length; i++) {
       for (let j = i + 1; j < list.length; j++) {
-        if (list[i].site_id !== list[j].site_id && assignmentsOverlap(list[i], list[j])) {
+        if (list[i]!.site_id !== list[j]!.site_id && assignmentsOverlap(list[i]!, list[j]!)) {
           out.push({
             level: 'red',
             kind: 'worker_double_booked',

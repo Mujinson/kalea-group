@@ -242,7 +242,7 @@ function Section({
     if (from < 0 || to < 0) return;
     const next = [...lines];
     const [moved] = next.splice(from, 1);
-    next.splice(to, 0, moved);
+    next.splice(to, 0, moved!);
     setLines(next);
   };
 

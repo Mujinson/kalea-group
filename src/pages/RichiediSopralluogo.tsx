@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { PageHero } from "@/components/kit";
 import SEOHead from "@/components/SEOHead";
 import SopralluogoForm from "@/components/site/SopralluogoForm";

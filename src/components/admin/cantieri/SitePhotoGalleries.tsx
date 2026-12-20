@@ -82,8 +82,8 @@ const SitePhotoGalleries = ({ siteId }: { siteId: string }) => {
                     {m.file_type === 'video' ? <video src={m.file_url} className="h-full w-full object-cover" /> :
                       <a href={m.file_url} target="_blank" rel="noreferrer"><img src={m.file_url} alt={m.file_name} loading="lazy" className="h-full w-full object-cover" /></a>}
                     <div className="absolute inset-x-0 bottom-0 flex justify-between p-1">
-                      <button type="button" aria-label="Copertina" onClick={() => setCover(m.id)} className={`rounded bg-black/50 p-1.5 ${m.is_cover ? 'text-yellow-300' : 'text-white'}`}><Star className="w-4 h-4" /></button>
-                      <button type="button" aria-label="Archivia" onClick={() => archive(m.id)} className="rounded bg-black/50 p-1.5 text-white"><Archive className="w-4 h-4" /></button>
+                      <button type="button" aria-label="Copertina" onClick={() => setCover(m.id)} className={`rounded-[0.25rem] bg-black/50 p-1.5 ${m.is_cover ? 'text-yellow-300' : 'text-white'}`}><Star className="w-4 h-4" /></button>
+                      <button type="button" aria-label="Archivia" onClick={() => archive(m.id)} className="rounded-[0.25rem] bg-black/50 p-1.5 text-white"><Archive className="w-4 h-4" /></button>
                     </div>
                   </div>
                 ))}

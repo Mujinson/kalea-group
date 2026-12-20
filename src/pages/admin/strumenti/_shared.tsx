@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Slider } from '@/components/ui/slider';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -280,7 +280,7 @@ export function useBrandPricingRule<
       if (data) {
         const coeff = data.supplier_discount_pct != null
           ? Number(data.supplier_discount_pct) / 100
-          : scontoTable[defaults.scontoIdx].coeff;
+          : scontoTable[defaults.scontoIdx]!.coeff;
         setSettings((prev) => ({
           ...prev,
           scontoIdx: nearestScontoIdx(scontoTable, coeff),
@@ -297,7 +297,7 @@ export function useBrandPricingRule<
     const next = { ...settings, ...partial } as S;
     setSettings(next);
     if (!brandId) return;
-    const coeff = scontoTable[next.scontoIdx]?.coeff ?? scontoTable[0].coeff;
+    const coeff = scontoTable[next.scontoIdx]?.coeff ?? scontoTable[0]!.coeff;
     await supabase.from('pricing_rules').upsert({
       brand_id: brandId,
       supplier_discount_pct: Math.round(coeff * 1000) / 10, // 0.45 → 45.0
@@ -520,7 +520,7 @@ export function SliderRow({
         min={min}
         max={max}
         step={step}
-        onValueChange={(v) => onChange(v[0])}
+        onValueChange={(v) => onChange(v[0]!)}
       />
     </div>
   );

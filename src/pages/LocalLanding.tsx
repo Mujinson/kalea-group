@@ -1,4 +1,4 @@
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "@/lib/router-compat";
 import { ArrowRight, Check, MapPin, Phone } from "lucide-react";
 import HeroSection from "@/components/HeroSection";
 import SEOHead from "@/components/SEOHead";

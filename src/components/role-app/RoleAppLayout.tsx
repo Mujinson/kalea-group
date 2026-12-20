@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from '@/lib/router-compat';
 import { useAdminAuth, routeForRole } from '@/hooks/useAdminAuth';
 import { Loader2, LogOut } from 'lucide-react';
 import { useEffect } from 'react';
@@ -26,7 +26,8 @@ const RoleAppLayout = ({ allowedRoles, navItems, title }: RoleAppLayoutProps) =>
       const t = setTimeout(() => navigate(routeForRole(role)), 1200);
       return () => clearTimeout(t);
     }
-  }, [user, role, loading, navigate, allowedRoles]);
+    return undefined;
+}, [user, role, loading, navigate, allowedRoles]);
 
   if (loading || !user) {
     return (

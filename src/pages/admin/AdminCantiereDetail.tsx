@@ -2,7 +2,7 @@ import { useState, useRef, useMemo } from "react";
 import SiteEconomics from "@/components/admin/cantieri/SiteEconomics";
 import { isAutoCoveredExpense, isMaterialExpense, isPlannedExpense, sumSiteMaterials } from "@/lib/siteEconomics";
 import { WON_QUOTE_STATUSES } from "@/lib/quoteStatus";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, Link } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,7 +63,7 @@ const AdminCantiereDetail = () => {
   // Material form
   const [materialForm, setMaterialForm] = useState({ material_name: "", quantity: "", unit: "pz", unit_cost: "", notes: "" });
   // Expense form
-  const [expenseForm, setExpenseForm] = useState({ expense_type: "Materiali", description: "", amount: "", expense_date: new Date().toISOString().split("T")[0], notes: "" });
+  const [expenseForm, setExpenseForm] = useState({ expense_type: "Materiali", description: "", amount: "", expense_date: new Date().toISOString().split("T")[0]!, notes: "" });
 
   // Queries
   const { data: site } = useQuery({
@@ -71,7 +71,7 @@ const AdminCantiereDetail = () => {
     queryFn: async () => {
       const { data, error } = await supabase.from("construction_sites").select("*").eq("id", id!).single();
       if (error) throw error;
-      return data;
+      return data as any[];
     },
     enabled: !!id,
   });
@@ -349,7 +349,7 @@ const AdminCantiereDetail = () => {
 
   const handleToggleExpensePaid = async (expId: string, currentPaid: boolean) => {
     await supabase.from("site_expenses" as any).update({
-      is_paid: !currentPaid, paid_date: !currentPaid ? new Date().toISOString().split("T")[0] : null
+      is_paid: !currentPaid, paid_date: !currentPaid ? new Date().toISOString().split("T")[0]! : null
     }).eq("id", expId);
     queryClient.invalidateQueries({ queryKey: ["site-expenses", id] });
   };

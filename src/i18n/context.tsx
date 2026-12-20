@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from '@/lib/router-compat';
 import { Language, translations } from './translations';
 
 interface I18nContextType {
@@ -66,8 +66,10 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children }) => {
 
   const [language, setLanguageState] = useState<Language>(() => {
     // 1. URL prefix wins (so /en/... always renders English)
-    const fromUrl = getLangFromPath(window.location.pathname);
+    const fromUrl = getLangFromPath(location.pathname);
     if (fromUrl) return fromUrl;
+    // On the server there is no saved preference to read.
+    if (typeof window === 'undefined') return 'en';
     // Check localStorage first
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
     if (saved && ['it', 'en', 'de', 'fr'].includes(saved)) {

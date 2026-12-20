@@ -71,7 +71,7 @@ export function nextWorkingDays(start: string, count: number) {
 }
 /** Costo giornaliero operaio: costo mensile / giorni lavorativi reali del mese (se data nota), altrimenti media impostata. */
 export const workerDailyCost = (s: CrewSettings, date?: string | null) => {
-  if (date) { const [y, m] = date.split("-").map(Number); const wd = workingDaysInMonth(y, m); if (wd > 0) return workerMonthlyCost(s) / wd; }
+  if (date) { const [y, m] = date.split("-").map(Number); const wd = workingDaysInMonth(y!, m!); if (wd > 0) return workerMonthlyCost(s) / wd; }
   return n(s.work_days_month) > 0 ? workerMonthlyCost(s) / n(s.work_days_month) : 0;
 };
 

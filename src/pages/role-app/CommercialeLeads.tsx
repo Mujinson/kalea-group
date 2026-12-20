@@ -68,7 +68,7 @@ const CommercialeLeads = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cerca…"
-            className="w-full h-11 pl-10 pr-3 rounded-lg border border-[#E5E2DD] bg-white text-[14px] text-[#1E1B4B] focus:outline-none focus:border-[#1E1B4B]"
+            className="w-full h-11 pl-10 pr-3 rounded-lg border border-[#E5E2DD] bg-white text-[14px] text-[#1E1B4B] focus:outline-hidden focus:border-[#1E1B4B]"
           />
         </div>
         <button

@@ -82,7 +82,7 @@ const TimbratureCard = () => {
     })();
   }, [user, load]);
 
-  const lastType: TimbratureEventType | null = entries.length ? entries[entries.length - 1].event_type : null;
+  const lastType: TimbratureEventType | null = entries.length ? entries[entries.length - 1]!.event_type : null;
   const next = nextEvents(lastType, entries);
   const summary = summarizeDay(entries);
   const missing = missingRequired(entries);

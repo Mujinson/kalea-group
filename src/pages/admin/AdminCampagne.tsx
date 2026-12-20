@@ -29,7 +29,7 @@ export default function AdminCampagne() {
   const loadCamps = async () => {
     const { data } = await supabase.from('email_campaigns').select('*').order('created_at', { ascending: false });
     setCamps(data || []);
-    if (!selId && data?.length) setSelId(data[0].id);
+    if (!selId && data?.length) setSelId(data[0]!.id);
   };
   const loadRecs = async (id: string) => {
     const all: any[] = [];
@@ -54,7 +54,8 @@ export default function AdminCampagne() {
     if (error) return toast.error(error.message);
     setNewName(''); setSelId(data.id); loadCamps();
     toast.success(`Campagna creata (in pausa). ID: ${data.id}`);
-  };
+    return undefined;
+};
 
   return (
     <div className="p-2 sm:p-6 space-y-6">
@@ -130,12 +131,14 @@ function CampaignDetail({ c, recs, reload }: { c: Campaign; recs: any[]; reload:
     if (error) return toast.error(error.message);
     toast.success(status === 'active' ? 'Campagna avviata: partirà al prossimo orario di invio.' : 'Campagna in pausa.');
     reload();
-  };
+    return undefined;
+};
   const save = async () => {
     const { error } = await supabase.from('email_campaigns').update({ ...form, daily_limit: Number(form.daily_limit), follow_up_after_days: Number(form.follow_up_after_days) }).eq('id', c.id);
     if (error) return toast.error(error.message);
     toast.success('Impostazioni salvate'); reload();
-  };
+    return undefined;
+};
   const sendTest = async () => {
     setSending(true);
     const { data, error } = await supabase.functions.invoke('campaign-sender', { body: { mode: 'test', campaign_id: c.id, to: testTo } });
@@ -146,7 +149,8 @@ function CampaignDetail({ c, recs, reload }: { c: Campaign; recs: any[]; reload:
     }
     const bad = (data.results || []).filter((r: any) => !r.ok);
     bad.length ? toast.error(`${bad.length} email di prova non partite: ${bad[0].error}`) : toast.success(`4 email di prova inviate a ${testTo}`);
-  };
+    return undefined;
+};
   const markReplied = async (r: any) => {
     await supabase.from('email_campaign_recipients').update({ status: 'replied', replied_at: new Date().toISOString() }).eq('id', r.id);
     if (r.lead_id) await supabase.from('lead_activities').insert({ lead_id: r.lead_id, type: 'email', title: `Ha risposto alla campagna ${c.name}` });
@@ -246,7 +250,8 @@ function TemplatesEditor({ tpls, setTpls }: { tpls: any[]; setTpls: (t: any[]) =
     const { data, error } = await supabase.from('email_templates').update({ subject, html_body: html }).eq('id', t.id).select().single();
     if (error) return toast.error(error.message);
     setTpls(tpls.map((x) => (x.id === t.id ? data : x))); toast.success('Testo salvato');
-  };
+    return undefined;
+};
   return (
     <div className="space-y-3">
       <h2 className="text-lg font-semibold text-crm-ink">Testi delle email</h2>

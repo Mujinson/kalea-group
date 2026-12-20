@@ -71,7 +71,7 @@ const KaleaElements = () => {
         <div className="mx-auto max-w-7xl space-y-20 md:space-y-32">
           {t.items.map((it, i) => (
             <article key={it.name} className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
-              <ImageReveal src={imgs[i]} alt={it.name} className={`aspect-[4/3] w-full rounded-[28px] ${i % 2 ? "lg:order-2" : ""}`} />
+              <ImageReveal src={imgs[i]!} alt={it.name} className={`aspect-[4/3] w-full rounded-[28px] ${i % 2 ? "lg:order-2" : ""}`} />
               <div>
                 <p className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-foreground/60 md:text-xs">
                   <span aria-hidden className="h-px w-8 bg-kalea-tan" />{String(i + 1).padStart(2, "0")} · {t.soon}

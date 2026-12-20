@@ -2,15 +2,15 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/useTranslation";
 
 interface ProductLightboxProps {
   open: boolean;
-  image?: string;
-  name?: string;
+  image?: string | undefined;
+  name?: string | undefined;
   onOpenChange: (open: boolean) => void;
-  visualizerSlug?: string;
+  visualizerSlug?: string | undefined;
 }
 
 const ProductLightbox = ({ open, image, name, onOpenChange, visualizerSlug }: ProductLightboxProps) => {

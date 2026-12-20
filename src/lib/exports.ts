@@ -6,7 +6,7 @@ export type ExportRow = Record<string, string | number | null | undefined>;
 
 export const exportCSV = (rows: ExportRow[], filename: string) => {
   if (!rows.length) return false;
-  const headers = Object.keys(rows[0]);
+  const headers = Object.keys(rows[0]!);
   const sep = ";"; // Italian Excel default
   const escape = (v: unknown) => {
     const s = String(v ?? "").replace(/"/g, '""');
@@ -36,7 +36,7 @@ export const exportPDF = (rows: ExportRow[], filename: string, title: string) =>
   doc.setFontSize(9);
   doc.text(new Date().toLocaleDateString("it-IT"), 14, 22);
   if (rows.length) {
-    const headers = Object.keys(rows[0]);
+    const headers = Object.keys(rows[0]!);
     autoTable(doc, {
       startY: 28,
       head: [headers],

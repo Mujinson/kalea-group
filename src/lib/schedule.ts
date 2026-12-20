@@ -34,7 +34,7 @@ export function crewConflicts(assignments: Assignment[]): Set<string> {
   const out = new Set<string>();
   for (let i = 0; i < assignments.length; i++)
     for (let j = i + 1; j < assignments.length; j++) {
-      const a = assignments[i], b = assignments[j];
+      const a = assignments[i]!, b = assignments[j]!;
       if (a.crew_id === b.crew_id && a.site_id !== b.site_id &&
         overlaps({ start: a.start_date, end: a.end_date }, { start: b.start_date, end: b.end_date })) { out.add(a.id); out.add(b.id); }
     }

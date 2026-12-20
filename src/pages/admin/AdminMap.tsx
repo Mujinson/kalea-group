@@ -53,7 +53,7 @@ interface MapPoint {
   region: string | null;
   lat: number;
   lng: number;
-  extra?: string;
+  extra?: string | undefined;
 }
 
 const NOMINATIM_CACHE_KEY = 'kalea_geocode_cache';
@@ -210,7 +210,7 @@ const AdminMap = () => {
 
       for (let i = 0; i < selectedItems.length; i++) {
         if (controller.signal.aborted) return;
-        const item = selectedItems[i];
+        const item = selectedItems[i]!;
         const coords = item.coords || await geocodeAddress(item.address || '', item.city, item.province, item.region, controller.signal);
         if (controller.signal.aborted) return;
         if (coords) {

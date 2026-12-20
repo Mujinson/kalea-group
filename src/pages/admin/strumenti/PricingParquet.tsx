@@ -103,7 +103,7 @@ export default function PricingParquet() {
     [catProdotti]
   );
 
-  const coeff = SCONTI[settings.scontoIdx].coeff;
+  const coeff = SCONTI[settings.scontoIdx]!.coeff;
   const mkCoeff = settings.markup / 100;
 
 

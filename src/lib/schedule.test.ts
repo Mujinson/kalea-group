@@ -10,8 +10,8 @@ describe('cronoprogramma', () => {
       { id: 'b', site_id: 's', name: 'Posa', start_date: '2026-12-17', end_date: '2026-12-20', depends_on: 'a', sort: 1 },
       { id: 'c', site_id: 's', name: 'Finiture', start_date: '2026-12-21', end_date: '2026-12-21', depends_on: 'b', sort: 2 },
     ]);
-    assert.equal(r[1].start_date, '2026-12-19'); assert.equal(r[1].end_date, '2026-12-22');
-    assert.equal(r[2].start_date, '2026-12-23');
+    assert.equal(r[1]!.start_date, '2026-12-19'); assert.equal(r[1]!.end_date, '2026-12-22');
+    assert.equal(r[2]!.start_date, '2026-12-23');
   });
   it('squadra su due cantieri nello stesso periodo è un conflitto', () => {
     const c = crewConflicts([

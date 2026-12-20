@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
@@ -29,9 +29,10 @@ const AdminResetPassword = () => {
     if (error) return toast.error(error.message);
     toast.success('Password impostata');
     navigate('/admin');
-  };
+    return undefined;
+};
 
-  const field = 'w-full h-12 px-4 bg-white border border-[#231811]/15 rounded-xl text-[15px] text-[#231811] outline-none focus:border-[#3a2a18]';
+  const field = 'w-full h-12 px-4 bg-white border border-[#231811]/15 rounded-xl text-[15px] text-[#231811] outline-hidden focus:border-[#3a2a18]';
 
   return (
     <div className="min-h-screen flex items-center justify-center px-6 bg-[#F7F1E7]">

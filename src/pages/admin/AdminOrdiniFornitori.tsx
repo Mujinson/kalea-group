@@ -112,7 +112,7 @@ function OrderEditor({ order, suppliers, sites, onBack }: { order: Order; suppli
   }, [o.supplier_id, suppliers]);
 
   const setLine = (i: number, patch: Partial<OrderLine>) => setO((p) => ({ ...p, lines: p.lines.map((l, k) => (k === i ? { ...l, ...patch } : l)) }));
-  const move = (i: number, d: number) => setO((p) => { const a = [...p.lines]; const j = i + d; if (j < 0 || j >= a.length) return p; [a[i], a[j]] = [a[j], a[i]]; return { ...p, lines: a }; });
+  const move = (i: number, d: number) => setO((p) => { const a = [...p.lines]; const j = i + d; if (j < 0 || j >= a.length) return p; [a[i]!, a[j]!] = [a[j]!, a[i]!]; return { ...p, lines: a }; });
   const addProduct = (p: any) => setO((s) => ({
     ...s,
     lines: [...s.lines.filter((l) => l.description.trim()), {
@@ -138,21 +138,24 @@ function OrderEditor({ order, suppliers, sites, onBack }: { order: Order; suppli
     if (res.error) return toast.error(res.error.message);
     setO(res.data as any);
     toast.success("Ordine salvato");
-  };
+    return undefined;
+};
 
   const pdf = async () => {
     if (!validLines.length) return toast.error("Aggiungi almeno un articolo");
     const doc = await buildSupplierOrderPdf({ ...o, supplier: o.supplier_snapshot || {}, site_label: siteLabel, lines: validLines });
     const name = `Ordine-${o.order_number}-${(o.supplier_snapshot?.name || "fornitore").replace(/[^a-z0-9]+/gi, "-")}.pdf`;
     doc.save(name);
-  };
+    return undefined;
+};
 
   const remove = async () => {
     if (!o.id || !confirm("Eliminare questo ordine?")) return;
     const { error } = await supabase.from("supplier_orders").delete().eq("id", o.id);
     if (error) return toast.error(error.message);
     onBack();
-  };
+    return undefined;
+};
 
   const t = orderTotals(validLines);
 

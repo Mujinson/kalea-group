@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { Button } from '@/components/ui/button';
@@ -135,13 +135,15 @@ export default function AdminLeads() {
     if (error) return toast.error(error.message);
     toast.success(restore ? 'Ripristinato' : 'Archiviato');
     qc.invalidateQueries({ queryKey: ['admin-leads'] });
-  };
+    return undefined;
+};
   const softDelete = async (id: string, restore = false) => {
     const { error } = await supabase.from('leads').update({ deleted_at: restore ? null : new Date().toISOString() } as any).eq('id', id);
     if (error) return toast.error(error.message);
     toast.success(restore ? 'Ripristinato' : 'Eliminato');
     qc.invalidateQueries({ queryKey: ['admin-leads'] });
-  };
+    return undefined;
+};
 
   const goCreateQuote = (l: any) => {
     const p = new URLSearchParams();
@@ -169,12 +171,13 @@ export default function AdminLeads() {
     link.download = `leads_${format(new Date(), 'yyyy-MM-dd')}.csv`;
     link.click();
     toast.success('Export CSV completato');
-  };
+    return undefined;
+};
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { total: filtered.length };
     LEAD_STATUSES.forEach((s) => (c[s.value] = 0));
-    filtered.forEach((l: any) => { if (c[l.status] !== undefined) c[l.status]++; });
+    filtered.forEach((l: any) => { if (c[l.status] !== undefined) c[l.status]!++; });
     return c;
   }, [filtered]);
 
@@ -204,11 +207,11 @@ export default function AdminLeads() {
       />
 
       <CrmKpiRow cols={5}>
-        <CrmKpiTile label="Totale" value={counts.total} color="indigo" />
-        <CrmKpiTile label="Nuovi" value={counts.nuovo} color="blue" />
-        <CrmKpiTile label="Contattati" value={counts.contattato} color="orange" />
-        <CrmKpiTile label="Qualificati" value={counts.qualificato} color="green" />
-        <CrmKpiTile label="Proposta" value={counts.proposta} color="amber" />
+        <CrmKpiTile label="Totale" value={counts['total']} color="indigo" />
+        <CrmKpiTile label="Nuovi" value={counts['nuovo']} color="blue" />
+        <CrmKpiTile label="Contattati" value={counts['contattato']} color="orange" />
+        <CrmKpiTile label="Qualificati" value={counts['qualificato']} color="green" />
+        <CrmKpiTile label="Proposta" value={counts['proposta']} color="amber" />
       </CrmKpiRow>
 
       <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -218,7 +221,7 @@ export default function AdminLeads() {
           const on = filters.status === 'nuovo' && filters.source === src;
           return (
             <Button key={src} size="sm" variant={on ? 'default' : 'outline'} disabled={!n && !on}
-              onClick={() => setFilters((f) => on ? { ...f, status: '', source: '' } : { ...f, status: 'nuovo', source: src })}>
+              onClick={() => setFilters((f) => on ? { ...f, status: '', source: '' } : { ...f, status: 'nuovo', source: String(src) })}>
               {label} ({n})
             </Button>
           );
@@ -318,7 +321,7 @@ export default function AdminLeads() {
               <div className="text-[13px] font-semibold text-[#0F172A] mb-2">Colonne visibili</div>
               <div className="space-y-1.5 max-h-[320px] overflow-y-auto">
                 {ALL_COLUMNS.map((c) => (
-                  <label key={c.key} className="flex items-center gap-2 py-1 px-2 rounded hover:bg-[#F1F5F9] cursor-pointer">
+                  <label key={c.key} className="flex items-center gap-2 py-1 px-2 rounded-[0.25rem] hover:bg-[#F1F5F9] cursor-pointer">
                     <Checkbox checked={visibleCols.includes(c.key)} onCheckedChange={() => toggleCol(c.key)} disabled={c.sticky} />
                     <span className="text-[13px] text-[#0F172A]">{c.label}</span>
                   </label>
@@ -352,7 +355,7 @@ export default function AdminLeads() {
                   : l.name;
                 return (
                   <tr key={l.id} className="border-b border-[#F1F5F9] hover:bg-[#F8FAFC] cursor-pointer" onClick={() => setDetailId(l.id)}>
-                    {visibleCols.includes('code') && <td className="px-4 py-3"><span className="inline-flex items-center px-2 py-0.5 rounded bg-[#F1F5F9] text-[11px] font-mono text-[#0F172A]">{l.code || '—'}</span></td>}
+                    {visibleCols.includes('code') && <td className="px-4 py-3"><span className="inline-flex items-center px-2 py-0.5 rounded-[0.25rem] bg-[#F1F5F9] text-[11px] font-mono text-[#0F172A]">{l.code || '—'}</span></td>}
                     {visibleCols.includes('name') && <td className="px-4 py-3 font-medium text-[#0F172A]">{display}</td>}
                     {visibleCols.includes('company_name') && <td className="px-4 py-3 text-[#475569]">{l.company_name || '—'}</td>}
                     {visibleCols.includes('status') && (

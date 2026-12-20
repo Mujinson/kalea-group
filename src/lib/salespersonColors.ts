@@ -27,7 +27,7 @@ export function getSalespersonColor(id: string): { bg: string; text: string; bor
     hash = ((hash << 5) - hash + id.charCodeAt(i)) | 0;
   }
   const index = Math.abs(hash) % SALESPERSON_COLORS.length;
-  return SALESPERSON_COLORS[index];
+  return SALESPERSON_COLORS[index]!;
 }
 
 /**

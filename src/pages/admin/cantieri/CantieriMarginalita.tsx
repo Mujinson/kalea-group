@@ -1,6 +1,6 @@
 import { loadSitesFinancials } from '@/lib/siteFinancials';
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { CrmPageHeader, CrmKpiTile, CrmKpiRow } from '@/components/admin/CrmShell';
@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { fmtEur } from '@/lib/finance';
 import { marginColor } from '@/components/admin/cantieri/SiteEconomics';
 import { fetchAllRows } from '@/lib/fetchAllRows';
-import { OUTCOME_META } from '@/lib/siteEconomics';
+import { OUTCOME_META, type EconomicsOutcome } from '@/lib/siteEconomics';
 import { Percent, TrendingDown, TrendingUp } from 'lucide-react';
 import { fixedMonthlyTotal } from '@/lib/fixedCosts';
 
@@ -98,17 +98,17 @@ const CantieriMarginalita = () => {
           { key: 'plannedExpenses', header: 'Previste', sortable: true, className: 'text-right text-muted-foreground', accessor: (r) => r.plannedExpenses, cell: (r) => (r.plannedExpenses > 0 ? fmtEur(r.plannedExpenses) : '—') },
           {
             key: 'margin', header: 'Margine attuale', sortable: true, className: 'text-right font-semibold', accessor: (r) => r.margin,
-            cell: (r) => <span className={OUTCOME_META[r.outcome].textClass}>{fmtEur(r.margin)}</span>,
+            cell: (r) => <span className={OUTCOME_META[r.outcome as EconomicsOutcome].textClass}>{fmtEur(r.margin)}</span>,
           },
           {
             key: 'marginWithPlanned', header: 'Margine previsto', sortable: true, className: 'text-right font-semibold', accessor: (r) => r.marginWithPlanned,
-            cell: (r) => <span className={OUTCOME_META[r.outcomeWithPlanned].textClass}>{fmtEur(r.marginWithPlanned)}</span>,
+            cell: (r) => <span className={OUTCOME_META[r.outcomeWithPlanned as EconomicsOutcome].textClass}>{fmtEur(r.marginWithPlanned)}</span>,
           },
           {
             key: 'outcome', header: 'Esito', sortable: true, accessor: (r) => r.outcome,
             cell: (r) => (
               <div className="flex items-center gap-2">
-                <Badge className={OUTCOME_META[r.outcome].badgeClass}>{OUTCOME_META[r.outcome].label}</Badge>
+                <Badge className={OUTCOME_META[r.outcome as EconomicsOutcome].badgeClass}>{OUTCOME_META[r.outcome as EconomicsOutcome].label}</Badge>
                 <span className={`inline-block w-2 h-2 rounded-full ${marginColor(r.marginPct)}`} title={`${r.marginPct.toFixed(1)}%`} />
               </div>
             ),

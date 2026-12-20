@@ -16,7 +16,7 @@ import {
 import { format, startOfMonth, endOfMonth, isSameMonth, isSameDay } from "date-fns";
 import { it } from "date-fns/locale";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WorkerFormDrawer, type Worker } from "@/components/admin/workers/WorkerFormDrawer";
 import { WorkLogFormDrawer } from "@/components/admin/workers/WorkLogFormDrawer";
@@ -183,14 +183,16 @@ const CantieriOperaiOre = () => {
     if (error) return toast.error(error.message);
     toast.success("Operaio archiviato");
     refresh();
-  };
+    return undefined;
+};
 
   const deleteLog = async (id: string) => {
     const { error } = await supabase.from("site_work_logs").delete().eq("id", id);
     if (error) return toast.error(error.message);
     toast.success("Registro eliminato");
     refresh();
-  };
+    return undefined;
+};
 
   const exportLogs = (fmt: "csv" | "xlsx" | "pdf") => {
     const rows = filteredLogs.map((l) => {
@@ -212,7 +214,8 @@ const CantieriOperaiOre = () => {
     if (fmt === "csv") exportCSV(rows, name);
     if (fmt === "xlsx") exportXLSX(rows, name, "Registro Ore");
     if (fmt === "pdf") exportPDF(rows, name, "Registro Ore Kalēa");
-  };
+    return undefined;
+};
 
   // calendar logs by selected day
   const dayLogs = calDate ? logs.filter((l) => isSameDay(new Date(l.work_date), calDate)) : [];

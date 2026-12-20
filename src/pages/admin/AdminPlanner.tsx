@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { WON_QUOTE_STATUSES } from '@/lib/quoteStatus';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { DB_ACTIVE_STATUSES, DB_DONE_STATUSES, isSiteActive, isSiteDone, normalizeSiteStatus, siteStatusColor, siteStatusLabel } from "@/lib/siteStatus";
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
@@ -58,13 +58,13 @@ const KPI = ({ icon: Icon, label, value, color = '#1A1A2E' }: any) => (
   </div>
 );
 
-const StatusPill = ({ status }: { status?: string | null }) => {
+const StatusPill = ({ status }: { status?: string | null | undefined }) => {
   const s = normalizeSiteStatus(status);
   const color = siteStatusColor(s);
-  return <span className="text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded" style={{ background: color + '20', color }}>{siteStatusLabel(s)}</span>;
+  return <span className="text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded-[0.25rem]" style={{ background: color + '20', color }}>{siteStatusLabel(s)}</span>;
 };
 
-const PriorityDot = ({ priority }: { priority?: string | null }) => {
+const PriorityDot = ({ priority }: { priority?: string | null | undefined }) => {
   const p = (priority || 'media').toLowerCase();
   return <span className="inline-block w-2 h-2 rounded-full" style={{ background: PRIORITY_COLORS[p] || '#9CA3AF' }} />;
 };
@@ -85,7 +85,7 @@ function DraggableAssignment({ assignment, crew, members, workers, compact }: {
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className={`cursor-grab active:cursor-grabbing rounded px-1.5 py-1 select-none ${isDragging ? 'opacity-40' : ''}`}
+      className={`cursor-grab active:cursor-grabbing rounded-[0.25rem] px-1.5 py-1 select-none ${isDragging ? 'opacity-40' : ''}`}
       style={{ background: crew.color + '20', borderLeft: `3px solid ${crew.color}` }}
       title={crew.name}
     >
@@ -455,7 +455,7 @@ export default function AdminPlanner() {
             <button
               key={a.id}
               onClick={(e) => { e.stopPropagation(); s && setSelectedSite(s); }}
-              className="absolute rounded px-1.5 py-1 text-left overflow-hidden shadow-sm hover:shadow-md transition-shadow z-10"
+              className="absolute rounded-[0.25rem] px-1.5 py-1 text-left overflow-hidden shadow-sm hover:shadow-md transition-shadow z-10"
               style={{ top, height, left, width, background: c.color + 'E6', color: 'white', borderLeft: `3px solid ${c.color}` }}
             >
               <div className="text-[10px] font-bold uppercase truncate">{c.name}</div>
@@ -585,14 +585,14 @@ export default function AdminPlanner() {
                     const s = sites.find((x) => x.id === a.site_id);
                     if (!c) return null;
                     return (
-                       <div key={a.id} onClick={(e) => { e.stopPropagation(); s && setSelectedSite(s); }} className="text-[9px] truncate cursor-pointer px-1 rounded" style={{ background: c.color + '20', borderLeft: `2px solid ${c.color}` }} title={`${c.name} → ${(s as any)?.title || s?.name || s?.city}`}>
+                       <div key={a.id} onClick={(e) => { e.stopPropagation(); s && setSelectedSite(s); }} className="text-[9px] truncate cursor-pointer px-1 rounded-[0.25rem]" style={{ background: c.color + '20', borderLeft: `2px solid ${c.color}` }} title={`${c.name} → ${(s as any)?.title || s?.name || s?.city}`}>
                          {c.name} · {(s as any)?.title || s?.name || s?.city}
                       </div>
                     );
                   })}
                   {dayAssigns.length > 3 && <div className="text-[9px] text-muted-foreground">+{dayAssigns.length - 3}</div>}
                   {apptsForDay(d).slice(0, 2).map((ap) => (
-                    <div key={ap.id} className="text-[9px] truncate px-1 rounded bg-purple-100 text-purple-800 border-l-2 border-purple-500" title={`${ap.title} · ${format(new Date(ap.appointment_date), 'HH:mm')}`}>
+                    <div key={ap.id} className="text-[9px] truncate px-1 rounded-[0.25rem] bg-purple-100 text-purple-800 border-l-2 border-purple-500" title={`${ap.title} · ${format(new Date(ap.appointment_date), 'HH:mm')}`}>
                       {APPT_ICON[ap.appointment_type] || '📅'} {format(new Date(ap.appointment_date), 'HH:mm')} {ap.title}
                     </div>
                   ))}
@@ -662,7 +662,7 @@ export default function AdminPlanner() {
                     const offset = differenceInCalendarDays(startD, ms) * dayW;
                     const width = (differenceInCalendarDays(endD, startD) + 1) * dayW;
                     return (
-                      <div key={a.id} className="absolute text-[10px] font-bold text-white rounded cursor-pointer px-1.5 flex items-center"
+                      <div key={a.id} className="absolute text-[10px] font-bold text-white rounded-[0.25rem] cursor-pointer px-1.5 flex items-center"
                         style={{ left: offset, width: width - 2, top: 6 + idx * 18, height: 16, background: c.color }}
                         title={`${c.name}: ${a.start_date} → ${a.end_date}`}
                         onClick={() => { if (String(a.id).startsWith('direct:')) return; if (confirm(`Eliminare ${c.name}?`)) deleteAssignment(a.id); }}
@@ -693,7 +693,7 @@ export default function AdminPlanner() {
             <div key={c.id} className="bg-white border rounded-md p-4">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded" style={{ background: c.color }} />
+                  <span className="w-3 h-3 rounded-[0.25rem]" style={{ background: c.color }} />
                   <span className="font-bold">{c.name}</span>
                   <Badge variant="outline">{members.length} operai</Badge>
                 </div>
@@ -746,7 +746,7 @@ export default function AdminPlanner() {
           <div className="flex items-center gap-1 overflow-x-auto max-w-full">
             {(Object.keys(VIEW_LABELS) as ViewMode[]).map((v) => (
               <button key={v} onClick={() => setView(v)}
-                className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded transition-colors ${view === v ? 'bg-foreground text-background' : 'hover:bg-muted'}`}>
+                className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-[0.25rem] transition-colors ${view === v ? 'bg-foreground text-background' : 'hover:bg-muted'}`}>
                 {VIEW_LABELS[v]}
               </button>
             ))}
@@ -760,7 +760,7 @@ export default function AdminPlanner() {
             >Oggi</Button>
             <Popover>
               <PopoverTrigger asChild>
-                <button className="text-sm font-semibold capitalize min-w-0 sm:min-w-[180px] text-center px-2 py-1 rounded hover:bg-muted transition-colors">
+                <button className="text-sm font-semibold capitalize min-w-0 sm:min-w-[180px] text-center px-2 py-1 rounded-[0.25rem] hover:bg-muted transition-colors">
                   {periodLabel}
                 </button>
               </PopoverTrigger>
@@ -771,15 +771,15 @@ export default function AdminPlanner() {
             <Button size="sm" variant="ghost" onClick={() => shift(1)}><ChevronRight className="w-4 h-4" /></Button>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs max-w-full">
-            <select value={filterCrew} onChange={(e) => setFilterCrew(e.target.value)} className="border rounded px-2 py-1 bg-background">
+            <select value={filterCrew} onChange={(e) => setFilterCrew(e.target.value)} className="border rounded-[0.25rem] px-2 py-1 bg-background">
               <option value="">Tutte squadre</option>
               {crews.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
-            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="border rounded px-2 py-1 bg-background">
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="border rounded-[0.25rem] px-2 py-1 bg-background">
               <option value="">Tutti stati</option>
               {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
-            <select value={filterPriority} onChange={(e) => setFilterPriority(e.target.value)} className="border rounded px-2 py-1 bg-background">
+            <select value={filterPriority} onChange={(e) => setFilterPriority(e.target.value)} className="border rounded-[0.25rem] px-2 py-1 bg-background">
               <option value="">Priorità</option>
               <option value="bassa">Bassa</option><option value="media">Media</option>
               <option value="alta">Alta</option><option value="urgente">Urgente</option>
@@ -836,7 +836,7 @@ export default function AdminPlanner() {
                     if (!c) return null;
                     const isDirect = String(a.id).startsWith('direct:');
                     return (
-                      <div key={a.id} className="flex items-center justify-between p-2 rounded" style={{ background: c.color + '15' }}>
+                      <div key={a.id} className="flex items-center justify-between p-2 rounded-[0.25rem]" style={{ background: c.color + '15' }}>
                         <div>
                           <div className="font-semibold text-xs flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ background: c.color }} />{c.name}</div>
                           <div className="text-[10px] text-muted-foreground">{a.start_date} → {a.end_date} ({durationDays(a)}gg · {a.hours_per_day}h/g)</div>
@@ -884,7 +884,7 @@ function SiteRow({ site, days, customerName, assignments, crews, crewMembers, wo
               return c ? <DraggableAssignment key={a.id} assignment={a} crew={c} members={crewMembers} workers={workers} compact /> : null;
             })}
             {!dayAssigns.length && (
-              <button onClick={() => onAddAssignment(dayStr)} className="w-full h-full opacity-0 hover:opacity-100 text-[10px] text-muted-foreground hover:bg-muted/30 rounded transition-opacity">+</button>
+              <button onClick={() => onAddAssignment(dayStr)} className="w-full h-full opacity-0 hover:opacity-100 text-[10px] text-muted-foreground hover:bg-muted/30 rounded-[0.25rem] transition-opacity">+</button>
             )}
           </DroppableCell>
         );

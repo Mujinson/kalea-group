@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -62,7 +62,7 @@ export function FinanceOverviewBlock() {
     const lastMonth = costsInMonth(prevDate.getFullYear(), prevDate.getMonth());
     const variation = lastMonth > 0 ? ((thisMonth - lastMonth) / lastMonth) * 100 : null;
 
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toISOString().split('T')[0]!;
     const openSup = d.supInv.filter((r: any) => r.status !== 'pagata');
     const supToPay = openSup.reduce((s, r: any) => s + Math.max(0, Number(r.total || 0) - Number(r.paid_amount || 0)), 0);
     const supOverdue = openSup.filter((r: any) => r.due_date && r.due_date < today)

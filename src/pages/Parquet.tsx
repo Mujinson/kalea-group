@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowUpRight } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import SEOHead from "@/components/SEOHead";
@@ -88,7 +88,7 @@ const Parquet = () => {
 
       <StickyStory
         eyebrow={c.story.eyebrow} title={c.story.title}
-        steps={c.story.steps.map((s, i) => ({ ...s, image: storyImages[i], alt: c.story.alts[i] }))}
+        steps={c.story.steps.map((s, i) => ({ ...s, image: storyImages[i]!, alt: c.story.alts[i]! }))}
       />
 
       {/* Material close-up: the same photograph, zoomed into the grain. */}

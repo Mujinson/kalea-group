@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, Outlet, useLocation } from 'react-router-dom';
+import { useNavigate, Outlet, useLocation } from '@/lib/router-compat';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import AdminSidebar from '@/components/admin/AdminSidebar';
@@ -109,7 +109,7 @@ const AdminLayout = () => {
           >
             <Search className="w-3.5 h-3.5" />
             <span>Cerca clienti, lead, prodotti…</span>
-            <kbd className="ml-auto px-1.5 py-0.5 text-[10px] rounded bg-white border border-crm-border text-crm-ink-subtle font-medium">⌘⇧K</kbd>
+            <kbd className="ml-auto px-1.5 py-0.5 text-[10px] rounded-[0.25rem] bg-white border border-crm-border text-crm-ink-subtle font-medium">⌘⇧K</kbd>
           </button>
 
           <div className="flex-1" />

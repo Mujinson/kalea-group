@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowLeft } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import AnimatedTitle from "@/components/AnimatedTitle";
@@ -11,22 +11,22 @@ import { kitCopy } from "./kitCopy";
 interface Cta { text: string; link: string }
 interface Props {
   title: string;
-  eyebrow?: string;
-  subtitle?: string;
+  eyebrow?: string | undefined;
+  subtitle?: string | undefined;
   image: string;
-  imageAlt?: string;
-  imagePosition?: string;
+  imageAlt?: string | undefined;
+  imagePosition?: string | undefined;
   /** Optional muted looping video; the image is its poster and the mobile fallback. */
-  video?: string;
-  primary?: Cta;
-  secondary?: Cta;
-  back?: Cta;
+  video?: string | undefined;
+  primary?: Cta | undefined;
+  secondary?: Cta | undefined;
+  back?: Cta | undefined;
   /** Extra content under the subtitle (e.g. usage badges). */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
   /** Id of the section the scroll indicator leads to. */
-  nextId?: string;
+  nextId?: string | undefined;
   /** "long" keeps titles of more than one short word inside a phone screen; "sentence" is for a full phrase. */
-  titleSize?: "display" | "long" | "sentence";
+  titleSize?: "display" | "long" | "sentence" | undefined;
 }
 
 /** Immersive first screen: full-bleed media that scales into a rounded card while the page scrolls. */
@@ -43,7 +43,7 @@ const PageHero = ({ title, eyebrow, subtitle, image, imageAlt = "", imagePositio
 
   return (
     <section ref={ref} className="relative h-[100svh] min-h-[560px] w-full bg-background">
-      <motion.div style={still ? undefined : { scale, borderRadius }} className="absolute inset-0 origin-bottom overflow-hidden bg-foreground">
+      <motion.div {...(still ? {} : { style: { scale, borderRadius } })} className="absolute inset-0 origin-bottom overflow-hidden bg-foreground">
         {video && !isMobile && !still ? (
           <video src={video} poster={image} autoPlay muted loop playsInline preload="metadata" aria-hidden className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: imagePosition }} />
         ) : (
@@ -57,7 +57,7 @@ const PageHero = ({ title, eyebrow, subtitle, image, imageAlt = "", imagePositio
         {/* Desktop copy sits bottom-left: darken that side so the title reads on bright photographs. */}
         <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-r from-foreground/60 via-foreground/15 to-transparent md:block" />
 
-        <motion.div style={still ? undefined : { opacity: contentOpacity, y: contentY }} className="relative z-10 mx-auto flex h-full max-w-7xl flex-col px-6 pb-16 pt-28 md:px-12 md:pb-20">
+        <motion.div {...(still ? {} : { style: { opacity: contentOpacity, y: contentY } })} className="relative z-10 mx-auto flex h-full max-w-7xl flex-col px-6 pb-16 pt-28 md:px-12 md:pb-20">
           {back && (
             <Link to={back.link} className="inline-flex w-fit items-center gap-2 text-sm text-kalea-cream/90 hover:text-kalea-tan focus-visible:outline focus-visible:outline-2 focus-visible:outline-kalea-tan">
               <ArrowLeft size={16} aria-hidden /> {back.text}

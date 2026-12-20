@@ -19,10 +19,10 @@ describe("impaginazione PDF preventivo", () => {
       blocks: textLines,
     });
 
-    assert.equal(slices[0][1], 283);
-    assert.equal(slices[1][0], 283);
-    assert.ok(slices[0][1] <= textLines[0].top - 2);
-    assert.ok(slices[1][1] >= textLines[0].bottom + 2);
+    assert.equal(slices[0]![1], 283);
+    assert.equal(slices[1]![0], 283);
+    assert.ok(slices[0]![1] <= textLines[0]!.top - 2);
+    assert.ok(slices[1]![1] >= textLines[0]!.bottom + 2);
   });
 
   test("nessuna riga dei termini lunghi viene mai tagliata tra due pagine", () => {
@@ -56,9 +56,9 @@ describe("impaginazione PDF preventivo", () => {
       blocks: [{ top: 250, bottom: 460 }],
     });
 
-    assert.equal(slices[0][1], 248);
-    assert.equal(slices[1][0], 248);
-    assert.ok(slices[1][1] >= 460);
+    assert.equal(slices[0]![1], 248);
+    assert.equal(slices[1]![0], 248);
+    assert.ok(slices[1]![1] >= 460);
   });
 
   test("le pagine successive rispettano l’altezza ridotta per il margine superiore", () => {
@@ -82,6 +82,6 @@ fillTest("a near-page-tall row does not leave an almost empty page", () => {
     totalHeight: 1900, firstPageHeight: 1000, followingPageHeight: 1000,
     blocks: [{ top: 100, bottom: 118 }, { top: 120, bottom: 1050 }, ...lines],
   });
-  fillExpect(slices[0][1]).toBeGreaterThan(750);
+  fillExpect(slices[0]![1]).toBeGreaterThan(750);
   fillExpect(slices.length).toBe(2);
 });

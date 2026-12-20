@@ -122,7 +122,7 @@ const AdminCosts = () => {
     category: '',
     amount: '',
     frequency: 'mensile',
-    cost_date: new Date().toISOString().split('T')[0],
+    cost_date: new Date().toISOString().split('T')[0]!,
     is_paid: false,
     paid_date: '',
     notes: '',
@@ -138,7 +138,7 @@ const AdminCosts = () => {
     category: '',
     amount: '',
     frequency: 'una_tantum',
-    cost_date: new Date().toISOString().split('T')[0],
+    cost_date: new Date().toISOString().split('T')[0]!,
     is_paid: false,
     paid_date: '',
     notes: '',
@@ -199,7 +199,7 @@ const AdminCosts = () => {
       .from('fixed_costs')
       .select('*')
       .order('cost_date', { ascending: false });
-    if (!error) setFixedCosts(data || []);
+    if (!error) setFixedCosts((data || []) as FixedCost[]);
   };
 
   const fetchVariableCosts = async () => {
@@ -207,7 +207,7 @@ const AdminCosts = () => {
       .from('variable_costs')
       .select('*')
       .order('cost_date', { ascending: false });
-    if (!error) setVariableCosts(data || []);
+    if (!error) setVariableCosts((data || []) as VariableCost[]);
   };
 
   const fetchStockValuation = async () => {
@@ -217,7 +217,7 @@ const AdminCosts = () => {
       .limit(1)
       .maybeSingle();
     if (data) {
-      setStockValuation(data);
+      setStockValuation(data as StockValuation);
       setStockForm({ total_value: data.total_value?.toString() || '', notes: data.notes || '' });
     }
   };
@@ -267,7 +267,7 @@ const AdminCosts = () => {
   const resetFixedCostForm = () => {
     setFixedCostForm({
       description: '', category: '', amount: '', frequency: 'mensile',
-      cost_date: new Date().toISOString().split('T')[0], is_paid: false,
+      cost_date: new Date().toISOString().split('T')[0]!, is_paid: false,
       paid_date: '', notes: '', person_name: '',
     });
     setEditingFixedCost(null);
@@ -319,7 +319,7 @@ const AdminCosts = () => {
   const resetVariableCostForm = () => {
     setVariableCostForm({
       description: '', category: '', amount: '', frequency: 'una_tantum',
-      cost_date: new Date().toISOString().split('T')[0], is_paid: false, paid_date: '', notes: '',
+      cost_date: new Date().toISOString().split('T')[0]!, is_paid: false, paid_date: '', notes: '',
     });
     setEditingVariableCost(null);
   };
@@ -339,7 +339,7 @@ const AdminCosts = () => {
     if (!stockValuation) return;
     const { error } = await supabase
       .from('stock_valuation')
-      .update({ total_value: parseFloat(stockForm.total_value), notes: stockForm.notes || null, last_updated: new Date().toISOString().split('T')[0] })
+      .update({ total_value: parseFloat(stockForm.total_value), notes: stockForm.notes || null, last_updated: new Date().toISOString().split('T')[0]! })
       .eq('id', stockValuation.id);
     if (!error) {
       toast({ title: 'Successo', description: 'Valore stock aggiornato' });
@@ -402,7 +402,7 @@ const AdminCosts = () => {
   const togglePaid = async (table: 'fixed_costs' | 'variable_costs', id: string, isPaid: boolean) => {
     const { error } = await supabase
       .from(table)
-      .update({ is_paid: isPaid, paid_date: isPaid ? new Date().toISOString().split('T')[0] : null })
+      .update({ is_paid: isPaid, paid_date: isPaid ? new Date().toISOString().split('T')[0]! : null })
       .eq('id', id);
     if (error) {
       toast({ title: 'Errore', description: error.message, variant: 'destructive' });

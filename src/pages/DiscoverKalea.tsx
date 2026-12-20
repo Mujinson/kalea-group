@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight, Check, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import HeroSection from "@/components/HeroSection";
@@ -245,7 +245,7 @@ const DiscoverKalea = () => {
                 whileHover={{ y: -4 }}
               >
                 <Link
-                  to={m.link}
+                  to={m.link ?? "#"}
                   className="kalea-card group rounded-2xl overflow-hidden border border-border/60 bg-card flex flex-col h-full"
                 >
                   <div className="aspect-[4/3] overflow-hidden bg-muted">

@@ -1,6 +1,6 @@
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import cardExternoAmbient from "@/assets/card-externo-ambient.jpg";
@@ -98,7 +98,7 @@ export function surfaceCards(language: string): Surface[] {
     { link: `/${language}/servizi/levigatura-verniciatura-oliatura`, image: serviziImg, indoor: true },
     { link: `/${language}/kalea-elements`, image: elementsImg, indoor: true },
   ];
-  return meta.map((m, i) => ({ ...m, title: c[i][0], description: c[i][1] }));
+  return meta.map((m, i) => ({ ...m, title: c[i]![0], description: c[i]![1] }));
 }
 
 const IndoorOutdoorSection = () => {

@@ -11,8 +11,8 @@ describe("homography", () => {
   test("maps corners onto corners", () => {
     src.forEach((p, i) => {
       const q = applyHomography(H, p);
-      assert.ok(Math.abs((q.x) - (dst[i].x)) < 1e-6);
-      assert.ok(Math.abs((q.y) - (dst[i].y)) < 1e-6);
+      assert.ok(Math.abs((q.x) - (dst[i]!.x)) < 1e-6);
+      assert.ok(Math.abs((q.y) - (dst[i]!.y)) < 1e-6);
     });
   });
   test("inverse round-trips", () => {

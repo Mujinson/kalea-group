@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ReactNode, useEffect, useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 
 interface AnimatedTitleProps {
   text: string;
@@ -41,10 +41,10 @@ const AnimatedTitle = ({
     const result: string[] = [];
     const stickyChars = new Set(["®", ".", ",", ";", ":", "!", "?"]);
     for (let i = 0; i < chars.length; i++) {
-      if (stickyChars.has(chars[i]) && result.length > 0 && result[result.length - 1] !== " ") {
-        result[result.length - 1] += chars[i];
+      if (stickyChars.has(chars[i]!) && result.length > 0 && result[result.length - 1] !== " ") {
+        result[result.length - 1]! += chars[i]!;
       } else {
-        result.push(chars[i]);
+        result.push(chars[i]!);
       }
     }
     return result;

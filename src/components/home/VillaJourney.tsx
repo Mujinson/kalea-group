@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import {
@@ -300,7 +300,7 @@ const VillaJourney = () => {
     });
   };
 
-  const activeStep = VILLA_JOURNEY_STEPS[activeIndex] ?? VILLA_JOURNEY_STEPS[0];
+  const activeStep = VILLA_JOURNEY_STEPS[activeIndex] ?? VILLA_JOURNEY_STEPS[0]!;
   const activeLocale = activeStep.locales[language] ?? activeStep.locales.it;
   const totalSteps = VILLA_JOURNEY_STEPS.length;
 

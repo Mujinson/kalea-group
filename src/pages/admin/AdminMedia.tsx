@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, Folder, Image, Film, FileText, ChevronRight } from "lucide-react";
 import { CrmPageHeader } from "@/components/admin/CrmShell";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const AdminMedia = () => {
   const navigate = useNavigate();

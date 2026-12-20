@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import SEOHead from "@/components/SEOHead";
 import { FinalCTA } from "@/components/kit";
 import { localCities, localProducts, localSlug } from "@/data/localPages";

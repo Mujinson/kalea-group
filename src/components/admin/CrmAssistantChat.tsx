@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { useQueryClient } from '@tanstack/react-query';
 import { MessageSquare, Check, Send, Plus, AlertCircle, RefreshCw, Sparkles, X, Move } from 'lucide-react';
 

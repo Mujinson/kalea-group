@@ -133,7 +133,7 @@ export default function CatalogAuditLog() {
           </DialogHeader>
           {detail && (
             <div className="space-y-3 text-sm">
-              <div className="grid grid-cols-2 gap-2 text-xs bg-muted p-3 rounded">
+              <div className="grid grid-cols-2 gap-2 text-xs bg-muted p-3 rounded-[0.25rem]">
                 <div><strong>Data:</strong> {format(new Date(detail.created_at), "dd/MM/yyyy HH:mm:ss")}</div>
                 <div><strong>Azione:</strong> {ACTION_LABEL[detail.action]}</div>
                 <div><strong>Entità:</strong> {ENTITY_LABEL[detail.entity_type]}</div>
@@ -143,7 +143,7 @@ export default function CatalogAuditLog() {
               {detail.action === "update" && (
                 <div>
                   <div className="font-semibold mb-2">Campi modificati ({diffFields.length})</div>
-                  <div className="border rounded overflow-hidden">
+                  <div className="border rounded-[0.25rem] overflow-hidden">
                     <table className="w-full text-xs">
                       <thead className="bg-muted">
                         <tr>
@@ -166,7 +166,7 @@ export default function CatalogAuditLog() {
                 </div>
               )}
               {detail.action !== "update" && (
-                <pre className="text-xs bg-muted p-3 rounded overflow-auto max-h-96">
+                <pre className="text-xs bg-muted p-3 rounded-[0.25rem] overflow-auto max-h-96">
                   {JSON.stringify(detail.new_value || detail.old_value, null, 2)}
                 </pre>
               )}

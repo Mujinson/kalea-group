@@ -5,7 +5,7 @@ import ProductCard from "@/components/ProductCard";
 import FinishCard from "@/components/FinishCard";
 import { Sparkles, Shield, Ruler } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import heroImage from "@/assets/hero-edgeline.jpg";
 import bgEdgeLine from "@/assets/bg-edgeline.jpg";
 import profiloTerminaleImage from "@/assets/edgeline-profilo-terminale-2.png";

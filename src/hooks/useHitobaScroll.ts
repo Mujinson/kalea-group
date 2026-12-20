@@ -36,7 +36,7 @@ interface HitobaScrollResult {
 }
 
 export function useHitobaScroll(
-  ref: RefObject<HTMLElement>,
+  ref: RefObject<HTMLElement | null>,
   options: HitobaScrollOptions = {}
 ): HitobaScrollResult {
   const isMobile = useIsMobile();

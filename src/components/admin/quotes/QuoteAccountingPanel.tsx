@@ -106,7 +106,7 @@ export default function QuoteAccountingPanel({ baseRows, catalogLines, globalDis
     });
     const last = start + acc.lines.length - 1;
     const tot = last + 2;
-    acc.lines.forEach((_, i) => { aoa[start - 1 + i][11] = { f: `IF($J$${tot}=0,0,J${start + i}/$J$${tot})` }; });
+    acc.lines.forEach((_, i) => { aoa[start - 1 + i]![11] = { f: `IF($J$${tot}=0,0,J${start + i}/$J$${tot})` }; });
     aoa.push([]);
     aoa.push(["TOTALE VOCI", "", "", "", "", "", { f: `SUM(G${start}:G${last})` }, "", "", { f: `SUM(J${start}:J${last})` }, { f: `SUM(K${start}:K${last})` }, ""]);
     const ex = tot + 1;

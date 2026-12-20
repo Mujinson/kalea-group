@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { buildWorkedHours, groupHoursBySite, sumWorkedHours } from "@/lib/workedHours";
 import { fetchAllRows } from "@/lib/fetchAllRows";
 
@@ -102,7 +102,7 @@ const CantieriDashboard = () => {
   });
 
   // Today's activity
-  const today = new Date().toISOString().split("T")[0];
+  const today = new Date().toISOString().split("T")[0]!;
   const todayHours = sumWorkedHours(unifiedLogs.filter(l => l.work_date === today));
 
   // Alerts

@@ -7,7 +7,7 @@ import MonthlyHoursCard from '@/components/role-app/MonthlyHoursCard';
 
 const RoleProfile = () => {
   const { user, role } = useAdminAuth();
-  const [info, setInfo] = useState<{ first?: string; last?: string; phone?: string }>({});
+  const [info, setInfo] = useState<{ first?: string | null; last?: string | null; phone?: string | null }>({});
   const [timeOffOpen, setTimeOffOpen] = useState(false);
 
   useEffect(() => {

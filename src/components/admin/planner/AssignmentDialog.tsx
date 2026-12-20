@@ -15,7 +15,7 @@ interface Props {
   onOpenChange: (v: boolean) => void;
   crews: Crew[];
   sites: Site[];
-  initial?: { crew_id?: string; site_id?: string; start_date?: string; end_date?: string };
+  initial?: { crew_id?: string | undefined; site_id?: string | undefined; start_date?: string | undefined; end_date?: string | undefined } | undefined;
   onSaved: () => void;
 }
 
@@ -49,7 +49,8 @@ export default function AssignmentDialog({ open, onOpenChange, crews, sites, ini
     if (error) return toast({ title: 'Errore', description: error.message, variant: 'destructive' });
     toast({ title: 'Assegnazione creata' });
     onSaved(); onOpenChange(false);
-  };
+    return undefined;
+};
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -58,14 +59,14 @@ export default function AssignmentDialog({ open, onOpenChange, crews, sites, ini
         <div className="space-y-3">
           <div>
             <Label>Squadra</Label>
-            <select className="w-full border rounded px-2 py-2 bg-background" value={crewId} onChange={(e) => setCrewId(e.target.value)}>
+            <select className="w-full border rounded-[0.25rem] px-2 py-2 bg-background" value={crewId} onChange={(e) => setCrewId(e.target.value)}>
               <option value="">—</option>
               {crews.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div>
             <Label>Cantiere</Label>
-            <select className="w-full border rounded px-2 py-2 bg-background" value={siteId} onChange={(e) => setSiteId(e.target.value)}>
+            <select className="w-full border rounded-[0.25rem] px-2 py-2 bg-background" value={siteId} onChange={(e) => setSiteId(e.target.value)}>
               <option value="">—</option>
               {sites.map((s) => <option key={s.id} value={s.id}>{s.name || s.city || s.id.slice(0, 8)}</option>)}
             </select>

@@ -89,9 +89,9 @@ const DiventaPartner = () => {
     ].join("\n");
     const [leadRes, mailRes] = await Promise.all([
       supabase.rpc("submit_public_lead", {
-        _name: formData.contactName, _email: formData.email, _phone: formData.phone || null,
-        _message: details, _company_name: formData.companyName || null, _source: "diventa_partner",
-        _interest: interests.join(", ") || "partner", _city: formData.city || null,
+        _name: formData.contactName, _email: formData.email, ...(formData.phone ? { _phone: formData.phone } : {}),
+        _message: details, ...(formData.companyName ? { _company_name: formData.companyName } : {}), _source: "diventa_partner",
+        _interest: interests.join(", ") || "partner", ...(formData.city ? { _city: formData.city } : {}),
       }),
       supabase.functions.invoke("send-contact-email", {
         body: { name: formData.contactName, surname: formData.companyName ? `(${formData.companyName})` : "",

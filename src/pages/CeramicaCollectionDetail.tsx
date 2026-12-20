@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, Link, Navigate } from "@/lib/router-compat";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Navigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, Navigate, useSearchParams } from '@/lib/router-compat';
 import { useAdminAuth, routeForRole, AppRole } from '@/hooks/useAdminAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -178,7 +178,7 @@ const AdminLogin = () => {
                 placeholder="nome@azienda.com"
                 autoComplete="email"
                 disabled={isLoading}
-                className="w-full h-12 px-4 bg-white border border-[#231811]/15 rounded-xl text-[15px] text-[#231811] placeholder:text-[#231811]/35 outline-none transition-all focus:border-[#3a2a18] focus:ring-4 focus:ring-[#3a2a18]/10 disabled:opacity-60"
+                className="w-full h-12 px-4 bg-white border border-[#231811]/15 rounded-xl text-[15px] text-[#231811] placeholder:text-[#231811]/35 outline-hidden transition-all focus:border-[#3a2a18] focus:ring-4 focus:ring-[#3a2a18]/10 disabled:opacity-60"
               />
             </div>
 
@@ -206,7 +206,7 @@ const AdminLogin = () => {
                   placeholder="••••••••"
                   autoComplete="current-password"
                   disabled={isLoading}
-                  className="w-full h-12 pl-4 pr-12 bg-white border border-[#231811]/15 rounded-xl text-[15px] text-[#231811] placeholder:text-[#231811]/35 outline-none transition-all focus:border-[#3a2a18] focus:ring-4 focus:ring-[#3a2a18]/10 disabled:opacity-60"
+                  className="w-full h-12 pl-4 pr-12 bg-white border border-[#231811]/15 rounded-xl text-[15px] text-[#231811] placeholder:text-[#231811]/35 outline-hidden transition-all focus:border-[#3a2a18] focus:ring-4 focus:ring-[#3a2a18]/10 disabled:opacity-60"
                 />
                 <button
                   type="button"

@@ -1,6 +1,6 @@
 import { DB_ACTIVE_STATUSES } from "@/lib/siteStatus";
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -71,7 +71,7 @@ const WorkerApp = () => {
   const { data: todayLogs } = useQuery({
     queryKey: ["worker-today-logs", user?.id],
     queryFn: async () => {
-      const today = new Date().toISOString().split("T")[0];
+      const today = new Date().toISOString().split("T")[0]!;
       const { data, error } = await supabase
         .from("site_work_logs")
         .select("*, construction_sites(title)")
@@ -104,7 +104,7 @@ const WorkerApp = () => {
   };
 
   const removePhoto = (index: number) => {
-    URL.revokeObjectURL(photoPreviewUrls[index]);
+    URL.revokeObjectURL(photoPreviewUrls[index]!);
     setPhotos((prev) => prev.filter((_, i) => i !== index));
     setPhotoPreviewUrls((prev) => prev.filter((_, i) => i !== index));
   };

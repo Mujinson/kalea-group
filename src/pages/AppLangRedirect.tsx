@@ -1,4 +1,4 @@
-import { Navigate, useLocation, useParams } from "react-router-dom";
+import { Navigate, useLocation, useParams } from "@/lib/router-compat";
 
 const supportedLangs = new Set(["it", "en", "de", "fr"]);
 

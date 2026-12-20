@@ -1,0 +1,1414 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * Keep every @import in this top block. Remote CSS (Typekit, Google Fonts) is linked from
+ * head() in src/routes/__root.tsx, never @imported here.
+ * Colour tokens stay HSL triplets (as in the original design system) and are mapped to
+ * Tailwind utilities through hsl(var(--token)) in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: 'new-order', 'New Order', sans-serif;
+  --font-heading: 'new-order', 'New Order', sans-serif;
+  --text-hero-xl: clamp(1.75rem, 5.5vw, 3.75rem);
+  --text-hero-xl--line-height: 1.1;
+  --text-hero-xl--letter-spacing: -0.02em;
+  --text-hero-xl--font-weight: 600;
+  --text-hero-lg: clamp(1.75rem, 5vw, 3.25rem);
+  --text-hero-lg--line-height: 1.1;
+  --text-hero-lg--letter-spacing: -0.02em;
+  --text-hero-lg--font-weight: 600;
+  --text-hero-md: clamp(1.625rem, 7vw, 2.5rem);
+  --text-hero-md--line-height: 1.15;
+  --text-hero-md--letter-spacing: -0.02em;
+  --text-hero-md--font-weight: 600;
+  --text-subtitle: 1.375rem;
+  --text-subtitle--line-height: 1.5;
+  --text-subtitle--font-weight: 300;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.6;
+  --text-body-lg--font-weight: 400;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-body--font-weight: 300;
+  --text-nav: 1rem;
+  --text-nav--line-height: 1.5;
+  --text-nav--font-weight: 400;
+  --text-button: 1.0625rem;
+  --text-button--line-height: 1.4;
+  --text-button--font-weight: 500;
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-ring-offset-background: hsl(var(--background));
+  --color-accent-warm: hsl(var(--accent-warm));
+  --color-accent-gold: hsl(var(--accent-gold));
+  --color-card-surface: hsl(var(--card-surface));
+  --color-bg-dark: hsl(var(--bg-dark));
+  --color-kalea-logo: hsl(var(--kalea-logo));
+  --color-kalea-dark: hsl(var(--kalea-dark));
+  --color-kalea-tan: hsl(var(--kalea-tan));
+  --color-kalea-cream: hsl(var(--kalea-cream));
+  --color-kalea-grey: hsl(var(--kalea-grey));
+  --color-status-excellent: hsl(var(--status-excellent));
+  --color-status-good: hsl(var(--status-good));
+  --color-status-poor: hsl(var(--status-poor));
+  --color-crm-bg: var(--crm-bg);
+  --color-crm-bg-soft: var(--crm-bg-soft);
+  --color-crm-surface: var(--crm-surface);
+  --color-crm-surface-2: var(--crm-surface-2);
+  --color-crm-hover: var(--crm-surface-hover);
+  --color-crm-ink: var(--crm-ink);
+  --color-crm-ink-strong: var(--crm-ink-strong);
+  --color-crm-ink-muted: var(--crm-ink-muted);
+  --color-crm-ink-subtle: var(--crm-ink-subtle);
+  --color-crm-ink-label: var(--crm-ink-label);
+  --color-crm-border: var(--crm-border);
+  --color-crm-border-strong: var(--crm-border-strong);
+  --color-crm-primary: var(--crm-primary);
+  --color-crm-primary-600: var(--crm-primary-600);
+  --color-crm-primary-700: var(--crm-primary-700);
+  --color-crm-primary-soft: var(--crm-primary-soft);
+  --color-crm-success: var(--crm-success);
+  --color-crm-success-soft: var(--crm-success-soft);
+  --color-crm-warning: var(--crm-warning);
+  --color-crm-warning-soft: var(--crm-warning-soft);
+  --color-crm-danger: var(--crm-danger);
+  --color-crm-danger-soft: var(--crm-danger-soft);
+  --color-crm-info: var(--crm-info);
+  --color-crm-info-soft: var(--crm-info-soft);
+  --color-crm-purple: var(--crm-purple);
+  --color-crm-purple-soft: var(--crm-purple-soft);
+  --color-crm-teal: var(--crm-teal);
+  --color-crm-teal-soft: var(--crm-teal-soft);
+
+  /* Radius: same scale as the previous Tailwind config. */
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-crm: var(--crm-radius);
+  --radius-crm-sm: var(--crm-radius-sm);
+  --radius-crm-lg: var(--crm-radius-lg);
+  --radius-crm-xl: var(--crm-radius-xl);
+  --radius-crm-2xl: var(--crm-radius-2xl);
+
+  /* Shadow / blur scales kept at their previous (Tailwind 3) sizes so existing classes look the same. */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --drop-shadow-sm: 0 1px 1px rgb(0 0 0 / 0.05);
+  --blur-sm: 4px;
+  --shadow-crm-xs: var(--crm-shadow-xs);
+  --shadow-crm-sm: var(--crm-shadow-sm);
+  --shadow-crm-md: var(--crm-shadow-md);
+  --shadow-crm-lg: var(--crm-shadow-lg);
+  --shadow-crm-xl: var(--crm-shadow-xl);
+
+  --animate-nudge-x: nudge-x 4.5s ease-in-out infinite;
+  --animate-marquee: marquee 45s linear infinite;
+  --animate-crm-fade-up: crm-fade-up 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-crm-scale-in: crm-scale-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-crm-slide-in: crm-slide-in-right 240ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  @keyframes nudge-x { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+  @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  @keyframes crm-fade-up { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+  @keyframes crm-scale-in { 0% { opacity: 0; transform: scale(0.96); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes crm-slide-in-right { 0% { opacity: 0; transform: translateX(12px); } 100% { opacity: 1; transform: translateX(0); } }
+}
+
+/* Container: centred, 2rem padding, single 1400px cap (as in the previous config). */
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  max-width: none;
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
+
+/* Tailwind 3 behaviours the existing markup relies on. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+}
+
+/* ---- Brand macron (Ē / ē) ----
+   Il font new-order servito da Typekit non contiene Ē (U+0112) né ē (U+0113):
+   senza queste righe il browser le disegna con un font di sistema, visibilmente
+   più grasso. I glifi qui sotto sono costruiti sul trattino dello stesso
+   new-order, quindi il macron ha il tratto del brand in ogni peso. */
+@font-face {
+  font-family: 'new-order';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/new-order-macron-300.woff2') format('woff2');
+  unicode-range: U+0112, U+0113;
+}
+@font-face {
+  font-family: 'new-order';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/new-order-macron-400.woff2') format('woff2');
+  unicode-range: U+0112, U+0113;
+}
+@font-face {
+  font-family: 'new-order';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/new-order-macron-500.woff2') format('woff2');
+  unicode-range: U+0112, U+0113;
+}
+@font-face {
+  font-family: 'new-order';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/new-order-macron-600.woff2') format('woff2');
+  unicode-range: U+0112, U+0113;
+}
+@font-face {
+  font-family: 'new-order';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/new-order-macron-700.woff2') format('woff2');
+  unicode-range: U+0112, U+0113;
+}
+
+/* Fixed-format quote preview, independent from the editor and website. */
+#pdf-preview {
+  color: hsl(var(--quote-ink));
+  font-weight: 400;
+  border-radius: 0 !important;
+  border: none !important;
+  padding: 0 48px 40px !important;
+  box-shadow: none !important;
+  line-height: 1.5;
+}
+#pdf-preview > .quote-cover {
+  width: 800px;
+  min-height: 1131px;
+  margin: 0 -48px 40px;
+  display: grid;
+  grid-template-columns: 32px 418px 1fr;
+  grid-template-rows: 264px 510px 36px 152px 169px;
+  background: hsl(var(--quote-paper));
+  overflow: hidden;
+}
+.quote-cover-photo { grid-area: 1 / 1 / 6 / 4; width: 100%; height: 100%; object-fit: cover; }
+.quote-cover-brand { grid-area: 1 / 1 / 2 / 4; align-self: start; display: flex; align-items: flex-start; gap: 36px; padding: 44px 60px; color: hsl(var(--quote-ink)); font-size: 15px; line-height: 1.4; }
+.quote-cover-brand img { width: 215px; height: 100px; object-fit: contain; mix-blend-mode: multiply; }
+.quote-cover-brand > div { border-left: 2px solid hsl(var(--quote-bronze)); padding-left: 38px; }
+.quote-cover-brand strong { display: block; margin-top: 10px; font-weight: 400; }
+.quote-cover-brand aside { margin-left: auto; color: hsl(var(--quote-white)); font-size: 20px; }
+.quote-cover-panel { grid-area: 2 / 2; padding: 24px 30px; background: hsl(var(--quote-white) / .89); border-radius: 16px; color: hsl(var(--quote-ink)); }
+.quote-cover-panel h1 { font-size: 32px; font-weight: 500; margin: 0 0 2px; }
+.quote-cover-panel > p { font-size: 14px; margin-bottom: 16px; }
+.quote-cover-panel > div { margin-top: 16px; font-size: 14px; overflow-wrap: anywhere; }
+.quote-cover-panel [data-cover-text="number"] { color: hsl(var(--quote-white)); background: hsl(var(--quote-ink)); clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); padding: 5px 16px; width: 80%; font-size: 20px; }
+.quote-cover-panel [data-cover-text="client"], .quote-cover-panel [data-cover-text="project"] { border-left: 2px solid hsl(var(--quote-bronze)); padding-left: 26px; }
+.quote-cover-boxes { grid-area: 4 / 1 / 5 / 4; display: grid; grid-template-columns: 52% 48%; color: hsl(var(--quote-ink)); }
+.quote-cover-boxes > div { padding: 22px 54px; font-size: 14px; background: hsl(var(--quote-paper)); clip-path: polygon(18% 0,100% 0,82% 100%,0 100%); }
+.quote-cover-boxes > div:first-child { background: hsl(var(--quote-ink)); color: hsl(var(--quote-white)); clip-path: polygon(0 0,100% 0,82% 100%,0 100%); padding-left: 64px; }
+.quote-cover-boxes > div:last-child { padding-left: 88px; }
+.quote-cover-boxes strong { display: block; margin-bottom: 10px; }
+.quote-cover-footer { grid-area: 5 / 1 / 6 / 4; padding: 42px 80px; background: hsl(var(--quote-paper) / .94); color: hsl(var(--quote-ink)); font-size: 15px; }
+#pdf-preview > div:not(.quote-cover) { border-radius: 0 !important; }
+#pdf-preview [data-quote-terms] { border-top-color: hsl(var(--quote-bronze)) !important; }
+#pdf-preview .preventivo-table td { border-bottom: 1px solid hsl(var(--quote-taupe)); }
+
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* Brand colors from Kalea Brand Manual 2025 */
+    /* Light cream background: #F7F1E7 (RGB 247, 241, 231) */
+    --background: 39 47% 94%;
+    --foreground: 22 59% 18%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 22 59% 18%;
+
+    --popover: 39 47% 94%;
+    --popover-foreground: 22 59% 18%;
+
+    --primary: 22 59% 18%;
+    --primary-foreground: 39 47% 94%;
+
+    --secondary: 30 25% 68%;
+    --secondary-foreground: 22 59% 18%;
+
+    --muted: 39 30% 88%;
+    --muted-foreground: 22 22% 36%;
+
+    --accent: 30 25% 68%;
+    --accent-foreground: 22 59% 18%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 30 15% 82%;
+    --input: 30 15% 82%;
+    --ring: 22 59% 18%;
+
+    --radius: 1rem;
+    
+    /* Custom Kalēa tokens from Brand Manual 2025 */
+    /* Dark brown: #4A2A13 (RGB 74, 42, 19) */
+    --kalea-dark: 25 59% 18%;
+    /* Medium tan/beige: #C6B195 (RGB 198, 177, 149) - for cards */
+    --kalea-tan: 34 32% 68%;
+    /* Light cream: #F7F1E7 (RGB 247, 241, 231) */
+    --kalea-cream: 39 47% 94%;
+    /* Grey: #706F6F (RGB 111, 111, 111) */
+    --kalea-grey: 0 0% 44%;
+    /* Print palette scoped to quotes, not the public website. */
+    --quote-ink: 0 0% 19%;
+    --quote-muted: 0 0% 44%;
+    --quote-paper: 38 33% 95%;
+    --quote-taupe: 29 21% 81%;
+    --quote-bronze: 34 40% 52%;
+    --quote-white: 0 0% 100%;
+    
+    /* Card surface color - warm beige for feature cards */
+    --card-surface: 36 24% 58%;
+    
+    --bg-primary: 39 47% 94%;
+    --bg-secondary: 0 0% 100%;
+    --bg-dark: 25 59% 18%;
+    --accent-warm: 34 32% 68%;
+    --accent-gold: 34 32% 68%;
+    --text-main: 22 59% 18%;
+    --text-muted: 0 0% 44%;
+    --border-soft: 30 15% 82%;
+    
+    /* Kalēa Logo Color */
+    --kalea-logo: 34 33% 68%;
+    
+    /* Comparison Table Status Colors */
+    --status-excellent: 145 45% 50%;
+    --status-good: 35 85% 55%;
+    --status-poor: 0 65% 55%;
+    
+    /* Transitions */
+    --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* Shadows */
+    --shadow-soft: 0 8px 32px -8px hsla(0, 0%, 0%, 0.3);
+    --shadow-medium: 0 12px 48px -12px hsla(0, 0%, 0%, 0.4);
+    --shadow-large: 0 20px 64px -16px hsla(0, 0%, 0%, 0.5);
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 22 59% 18%;
+    --sidebar-primary: 22 59% 18%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 39 47% 96%;
+    --sidebar-accent-foreground: 22 59% 18%;
+    --sidebar-border: 30 15% 90%;
+    --sidebar-ring: 22 59% 18%;
+  }
+
+  .dark {
+    --background: 30 10% 20%;
+    --foreground: 0 0% 98%;
+
+    --card: 30 10% 25%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 30 10% 25%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 0 0% 98%;
+    --primary-foreground: 30 10% 20%;
+
+    --secondary: 30 12% 30%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 30 8% 30%;
+    --muted-foreground: 0 0% 70%;
+
+    --accent: 30 12% 30%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 30 8% 35%;
+    --input: 30 8% 35%;
+    --ring: 0 0% 98%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+/* ==========================================================================
+   Admin / CRM Theme v2 — Monday/Linear premium SaaS
+   Bright off-white background, white cards with soft shadows,
+   indigo primary, vivid status colors. Scoped to .admin-theme
+   so the public Kalēa site is completely unaffected.
+   ========================================================================== */
+.admin-theme {
+  /* ---- CRM Design Tokens (public, use directly) ---- */
+  /* Surfaces */
+  --crm-bg:            #F6F7FB;  /* page background: cool lavender-white */
+  --crm-bg-soft:       #F9FAFC;
+  --crm-surface:       #FFFFFF;
+  --crm-surface-2:     #FAFBFD;
+  --crm-surface-hover: #F4F5F9;
+
+  /* Text */
+  --crm-ink:           #0F172A;  /* slate-900 */
+  --crm-ink-strong:    #0B1220;
+  --crm-ink-muted:     #64748B;  /* slate-500 */
+  --crm-ink-subtle:    #94A3B8;  /* slate-400 */
+  --crm-ink-label:     #94A3B8;
+
+  /* Borders */
+  --crm-border:        #EEF0F4;
+  --crm-border-strong: #E2E6EE;
+  --crm-border-focus:  #C7D2FE;  /* indigo-200 */
+
+  /* Brand */
+  --crm-primary:       #4F46E5;  /* indigo-600 */
+  --crm-primary-600:   #4338CA;
+  --crm-primary-700:   #3730A3;
+  --crm-primary-soft:  #EEF2FF;
+  --crm-primary-glow:  rgba(79, 70, 229, 0.14);
+
+  /* Semantic Monday-style */
+  --crm-success:       #00C875;
+  --crm-success-soft:  #D6F5E5;
+  --crm-warning:       #FDAB3D;
+  --crm-warning-soft:  #FFE9CB;
+  --crm-danger:        #E44258;
+  --crm-danger-soft:   #FCD9DE;
+  --crm-info:          #0086C0;
+  --crm-info-soft:     #CFEBF7;
+  --crm-purple:        #A25DDC;
+  --crm-purple-soft:   #EEDCFB;
+  --crm-teal:          #00A3BF;
+  --crm-teal-soft:     #CFEEF3;
+
+  /* Shadows */
+  --crm-shadow-xs:  0 1px 2px rgba(15, 23, 42, 0.04);
+  --crm-shadow-sm:  0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --crm-shadow-md:  0 4px 20px -8px rgba(15, 23, 42, 0.10), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  --crm-shadow-lg:  0 20px 40px -12px rgba(15, 23, 42, 0.18), 0 6px 12px -4px rgba(15, 23, 42, 0.06);
+  --crm-shadow-xl:  0 30px 60px -12px rgba(15, 23, 42, 0.25);
+  --crm-shadow-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  /* Radius */
+  --crm-radius-sm:  8px;
+  --crm-radius:     12px;
+  --crm-radius-lg:  16px;
+  --crm-radius-xl:  20px;
+  --crm-radius-2xl: 24px;
+
+  /* Motion */
+  --crm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --crm-dur-fast: 140ms;
+  --crm-dur:      200ms;
+  --crm-dur-slow: 320ms;
+
+  /* --- Legacy aliases (kept so existing components don't break) --- */
+  --crm-bg-main:            var(--crm-bg);
+  --crm-bg-card:            var(--crm-surface);
+  --crm-text-primary:       var(--crm-ink);
+  --crm-text-secondary:     var(--crm-ink-muted);
+  --crm-text-label:         var(--crm-ink-label);
+  --crm-accent-gold:        var(--crm-primary);
+  --crm-accent-gold-soft:   var(--crm-primary-soft);
+  --crm-accent-gold-hover:  #F4F5F9;
+  --crm-accent-brown:       var(--crm-primary);
+  --crm-accent-brown-hover: var(--crm-primary-600);
+
+  /* Override shadcn HSL tokens to match the Monday palette */
+  --background: 220 25% 97%;                /* #F6F7FB */
+  --foreground: 222 47% 11%;                 /* slate-900 */
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --muted: 220 25% 97%;
+  --muted-foreground: 215 16% 47%;
+  --border: 220 20% 94%;
+  --input: 220 20% 90%;
+  --ring: 239 84% 67%;                       /* indigo-500 */
+  --primary: 239 84% 60%;                    /* indigo-600 */
+  --primary-foreground: 0 0% 100%;
+  --accent: 226 100% 96%;                    /* indigo-50 */
+  --accent-foreground: 239 84% 60%;
+  --secondary: 220 25% 97%;
+  --secondary-foreground: 222 47% 11%;
+  --destructive: 350 76% 58%;
+  --destructive-foreground: 0 0% 100%;
+  --radius: 0.75rem;                         /* 12px */
+
+  --sidebar-background: 0 0% 100%;
+  --sidebar-foreground: 215 16% 47%;
+  --sidebar-accent: 220 25% 97%;
+  --sidebar-accent-foreground: 222 47% 11%;
+  --sidebar-border: 220 20% 94%;
+  --sidebar-ring: 239 84% 67%;
+
+  color: var(--crm-ink);
+  background: var(--crm-bg);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+}
+
+/* ---- Admin Dark Mode ---- */
+.admin-theme.dark {
+  --crm-bg:            #0B1220;
+  --crm-bg-soft:       #111A2E;
+  --crm-surface:       #131C31;
+  --crm-surface-2:     #172038;
+  --crm-surface-hover: #1B2540;
+
+  --crm-ink:           #F1F5F9;
+  --crm-ink-strong:    #FFFFFF;
+  --crm-ink-muted:     #94A3B8;
+  --crm-ink-subtle:    #64748B;
+  --crm-ink-label:     #64748B;
+
+  --crm-border:        #1F2A44;
+  --crm-border-strong: #2A3757;
+  --crm-border-focus:  #4F46E5;
+
+  --crm-primary-soft:  #1E1B4B;
+  --crm-primary-glow:  rgba(129, 140, 248, 0.22);
+
+  --crm-success-soft:  #052E1B;
+  --crm-warning-soft:  #3A2708;
+  --crm-danger-soft:   #3A0F17;
+  --crm-info-soft:     #062A3A;
+  --crm-purple-soft:   #2A1247;
+  --crm-teal-soft:     #052A31;
+
+  --crm-shadow-xs:  0 1px 2px rgba(0, 0, 0, 0.4);
+  --crm-shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --crm-shadow-md:  0 4px 20px -8px rgba(0, 0, 0, 0.55), 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+  --crm-shadow-lg:  0 20px 40px -12px rgba(0, 0, 0, 0.7), 0 6px 12px -4px rgba(0, 0, 0, 0.4);
+  --crm-shadow-xl:  0 30px 60px -12px rgba(0, 0, 0, 0.75);
+
+  --background: 222 45% 8%;
+  --foreground: 210 40% 96%;
+  --card: 222 40% 13%;
+  --card-foreground: 210 40% 96%;
+  --popover: 222 40% 13%;
+  --popover-foreground: 210 40% 96%;
+  --muted: 222 35% 16%;
+  --muted-foreground: 215 20% 65%;
+  --border: 222 30% 20%;
+  --input: 222 30% 22%;
+  --ring: 239 84% 67%;
+  --primary: 239 84% 67%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 239 45% 22%;
+  --accent-foreground: 210 40% 96%;
+  --secondary: 222 35% 16%;
+  --secondary-foreground: 210 40% 96%;
+  --destructive: 350 76% 58%;
+  --destructive-foreground: 0 0% 100%;
+
+  --sidebar-background: 222 42% 11%;
+  --sidebar-foreground: 215 20% 65%;
+  --sidebar-accent: 222 35% 16%;
+  --sidebar-accent-foreground: 210 40% 96%;
+  --sidebar-border: 222 30% 20%;
+  --sidebar-ring: 239 84% 67%;
+}
+
+body:has(.admin-theme.dark) [data-radix-popper-content-wrapper],
+body:has(.admin-theme.dark) [role="dialog"] {
+  --crm-bg: #0B1220;
+  --crm-surface: #131C31;
+  --crm-ink: #F1F5F9;
+  --crm-ink-muted: #94A3B8;
+  --crm-border: #1F2A44;
+  --background: 222 40% 13%;
+  --popover: 222 40% 13%;
+  --card: 222 40% 13%;
+  --foreground: 210 40% 96%;
+  --popover-foreground: 210 40% 96%;
+  --card-foreground: 210 40% 96%;
+  --muted: 222 35% 16%;
+  --muted-foreground: 215 20% 65%;
+  --border: 222 30% 20%;
+  --input: 222 30% 22%;
+  color: var(--crm-ink);
+}
+
+/* ---- Dark-mode blanket overrides for hardcoded utility colors ---- */
+/* Surfaces / cards */
+.admin-theme.dark .bg-white,
+.admin-theme.dark .\[bg-white\],
+.admin-theme.dark .bg-\[\#FFFFFF\],
+.admin-theme.dark .bg-\[\#F6F7FB\],
+.admin-theme.dark .bg-\[\#F8FAFC\],
+.admin-theme.dark .bg-\[\#F1F5F9\],
+.admin-theme.dark .bg-\[\#FAF9F6\],
+.admin-theme.dark .bg-\[\#FAF6EF\],
+.admin-theme.dark .bg-\[\#FEFCF6\],
+.admin-theme.dark .bg-\[\#F7F1E7\],
+.admin-theme.dark .bg-\[\#f0f2f5\],
+.admin-theme.dark .bg-\[\#e0e3e7\] {
+  background-color: var(--crm-surface) !important;
+}
+
+.admin-theme.dark .bg-crm-bg,
+.admin-theme.dark .bg-crm-bg-soft,
+.admin-theme.dark .bg-crm-surface,
+.admin-theme.dark .bg-crm-surface-2 {
+  background-color: var(--crm-bg-soft) !important;
+}
+
+/* Dark-on-light pills become soft dark surfaces */
+.admin-theme.dark .bg-\[\#0F172A\],
+.admin-theme.dark .bg-\[\#0E0B08\],
+.admin-theme.dark .bg-\[\#1A1008\],
+.admin-theme.dark .bg-\[\#1a110a\],
+.admin-theme.dark .bg-\[\#231811\],
+.admin-theme.dark .bg-\[\#3B2314\],
+.admin-theme.dark .bg-\[\#3a2a18\] {
+  background-color: var(--crm-surface-2) !important;
+}
+
+/* Dark text on light bg → light text */
+.admin-theme.dark .text-\[\#0F172A\],
+.admin-theme.dark .text-\[\#1A1008\],
+.admin-theme.dark .text-\[\#1a1a1a\],
+.admin-theme.dark .text-\[\#231811\],
+.admin-theme.dark .text-\[\#3a2a18\],
+.admin-theme.dark .text-\[\#8B6F4E\],
+.admin-theme.dark .text-\[\#8b6a2a\],
+.admin-theme.dark .text-\[\#8A7060\],
+.admin-theme.dark .text-\[\#B0998A\] {
+  color: var(--crm-ink) !important;
+}
+.admin-theme.dark .text-\[\#475569\],
+.admin-theme.dark .text-\[\#64748B\],
+.admin-theme.dark .text-\[\#667781\] {
+  color: var(--crm-ink-muted) !important;
+}
+.admin-theme.dark .text-\[\#F7F1E7\],
+.admin-theme.dark .text-\[\#F4ECDD\] {
+  color: var(--crm-ink) !important;
+}
+
+/* Borders */
+.admin-theme.dark .border-\[\#E5E7EB\],
+.admin-theme.dark .border-\[\#E7E3DA\],
+.admin-theme.dark .border-\[\#F0EBE0\],
+.admin-theme.dark .border-\[\#F1F5F9\],
+.admin-theme.dark .border-\[\#0F172A\],
+.admin-theme.dark .border-\[\#231811\],
+.admin-theme.dark .border-\[\#3a2a18\] {
+  border-color: var(--crm-border) !important;
+}
+.admin-theme.dark .border-crm-border,
+.admin-theme.dark .border-crm-border-strong {
+  border-color: var(--crm-border) !important;
+}
+
+/* Gradients: neutralize warm/light gradients */
+.admin-theme.dark .from-\[\#0E0B08\],
+.admin-theme.dark .from-\[\#0F172A\] { --tw-gradient-from: var(--crm-surface) !important; }
+.admin-theme.dark .to-\[\#0E0B08\],
+.admin-theme.dark .to-\[\#312E81\] { --tw-gradient-to: var(--crm-surface-2) !important; }
+
+/* Sidebar white background */
+.admin-theme.dark [data-sidebar="sidebar"],
+.admin-theme.dark aside[class*="sidebar"] {
+  background-color: var(--crm-surface) !important;
+  border-color: var(--crm-border) !important;
+}
+
+/* Portals: cover any bg-white/bg-popover inside popovers, dialogs, sheets */
+body:has(.admin-theme.dark) [data-radix-popper-content-wrapper] .bg-white,
+body:has(.admin-theme.dark) [data-radix-popper-content-wrapper] .bg-popover,
+body:has(.admin-theme.dark) [role="dialog"] .bg-white,
+body:has(.admin-theme.dark) [role="dialog"] .bg-popover,
+body:has(.admin-theme.dark) [data-radix-popper-content-wrapper],
+body:has(.admin-theme.dark) [role="dialog"] {
+  background-color: var(--crm-surface) !important;
+  color: var(--crm-ink);
+}
+
+body:has(.admin-theme.dark) [data-radix-popper-content-wrapper] *,
+body:has(.admin-theme.dark) [role="dialog"] * {
+  border-color: var(--crm-border);
+}
+
+/* Broader dark text mapping — swap only near-black/near-white text, keep colored text (green/red/blue/etc.) */
+.admin-theme.dark .text-black,
+.admin-theme.dark .text-slate-900,
+.admin-theme.dark .text-slate-800,
+.admin-theme.dark .text-gray-900,
+.admin-theme.dark .text-gray-800,
+.admin-theme.dark .text-neutral-900,
+.admin-theme.dark .text-neutral-800,
+.admin-theme.dark .text-zinc-900,
+.admin-theme.dark .text-zinc-800,
+.admin-theme.dark .text-stone-900,
+.admin-theme.dark .text-stone-800,
+.admin-theme.dark .text-foreground {
+  color: var(--crm-ink) !important;
+}
+.admin-theme.dark .text-slate-700,
+.admin-theme.dark .text-slate-600,
+.admin-theme.dark .text-gray-700,
+.admin-theme.dark .text-gray-600,
+.admin-theme.dark .text-neutral-700,
+.admin-theme.dark .text-neutral-600,
+.admin-theme.dark .text-zinc-700,
+.admin-theme.dark .text-zinc-600,
+.admin-theme.dark .text-muted-foreground {
+  color: var(--crm-ink-muted) !important;
+}
+
+/* Broader dark surface mapping — light neutral backgrounds → dark surfaces */
+.admin-theme.dark .bg-slate-50,
+.admin-theme.dark .bg-slate-100,
+.admin-theme.dark .bg-gray-50,
+.admin-theme.dark .bg-gray-100,
+.admin-theme.dark .bg-neutral-50,
+.admin-theme.dark .bg-neutral-100,
+.admin-theme.dark .bg-zinc-50,
+.admin-theme.dark .bg-zinc-100,
+.admin-theme.dark .bg-stone-50,
+.admin-theme.dark .bg-stone-100,
+.admin-theme.dark .bg-background,
+.admin-theme.dark .bg-card,
+.admin-theme.dark .bg-popover,
+.admin-theme.dark .bg-muted {
+  background-color: var(--crm-surface) !important;
+}
+
+/* Broader dark border mapping */
+.admin-theme.dark .border-slate-200,
+.admin-theme.dark .border-slate-100,
+.admin-theme.dark .border-gray-200,
+.admin-theme.dark .border-gray-100,
+.admin-theme.dark .border-neutral-200,
+.admin-theme.dark .border-neutral-100,
+.admin-theme.dark .border-border,
+.admin-theme.dark .border-input {
+  border-color: var(--crm-border) !important;
+}
+
+/* Sidebar footer/content force */
+.admin-theme.dark [data-sidebar],
+.admin-theme.dark [data-sidebar="content"],
+.admin-theme.dark [data-sidebar="footer"],
+.admin-theme.dark [data-sidebar="header"] {
+  background-color: var(--crm-surface) !important;
+}
+
+/* Attribute-selector catch-all for arbitrary Tailwind color utilities with opacity
+   (e.g. bg-[#F1F5F9]/60, bg-[#F6F7FB]/40 that our escaped class selectors miss). */
+.admin-theme.dark [class*="bg-[#FFFFFF"],
+.admin-theme.dark [class*="bg-[#F6F7FB"],
+.admin-theme.dark [class*="bg-[#F8FAFC"],
+.admin-theme.dark [class*="bg-[#F1F5F9"],
+.admin-theme.dark [class*="bg-[#FAF"],
+.admin-theme.dark [class*="bg-[#FEF"],
+.admin-theme.dark [class*="bg-[#F7F1E7"],
+.admin-theme.dark [class*="bg-[#E5E7EB"],
+.admin-theme.dark [class*="bg-[#f0f2f5"],
+.admin-theme.dark [class*="bg-[#e0e3e7"] {
+  background-color: var(--crm-surface) !important;
+}
+.admin-theme.dark [class*="bg-[#0F172A"],
+.admin-theme.dark [class*="bg-[#0E0B08"],
+.admin-theme.dark [class*="bg-[#1A1008"],
+.admin-theme.dark [class*="bg-[#1a110a"],
+.admin-theme.dark [class*="bg-[#231811"],
+.admin-theme.dark [class*="bg-[#3B2314"],
+.admin-theme.dark [class*="bg-[#3a2a18"] {
+  background-color: var(--crm-surface-2) !important;
+}
+.admin-theme.dark [class*="text-[#0F172A"],
+.admin-theme.dark [class*="text-[#1A1008"],
+.admin-theme.dark [class*="text-[#1a1a1a"],
+.admin-theme.dark [class*="text-[#231811"],
+.admin-theme.dark [class*="text-[#3a2a18"],
+.admin-theme.dark [class*="text-[#8B6F4E"],
+.admin-theme.dark [class*="text-[#8b6a2a"],
+.admin-theme.dark [class*="text-[#8A7060"],
+.admin-theme.dark [class*="text-[#B0998A"] {
+  color: var(--crm-ink) !important;
+}
+.admin-theme.dark [class*="text-[#475569"],
+.admin-theme.dark [class*="text-[#64748B"],
+.admin-theme.dark [class*="text-[#667781"] {
+  color: var(--crm-ink-muted) !important;
+}
+
+/* Tables — force transparent rows/cells so the .crm-card surface shows through.
+   Rows and cells never carry a background themselves; leave header/cell text on ink token. */
+.admin-theme.dark table,
+.admin-theme.dark thead,
+.admin-theme.dark tbody,
+.admin-theme.dark tfoot,
+.admin-theme.dark tr,
+.admin-theme.dark td,
+.admin-theme.dark th {
+  background-color: transparent !important;
+  color: var(--crm-ink);
+  border-color: var(--crm-border);
+}
+.admin-theme.dark th {
+  color: var(--crm-ink-muted);
+}
+.admin-theme.dark tr:hover > td {
+  background-color: var(--crm-surface-hover) !important;
+}
+
+/* Inputs / selects in dark should not be pure white */
+.admin-theme.dark input,
+.admin-theme.dark textarea,
+.admin-theme.dark select,
+.admin-theme.dark [data-radix-select-trigger] {
+  background-color: var(--crm-bg-soft) !important;
+  color: var(--crm-ink) !important;
+  border-color: var(--crm-border) !important;
+}
+.admin-theme.dark input::placeholder,
+.admin-theme.dark textarea::placeholder {
+  color: var(--crm-ink-subtle) !important;
+}
+
+/* Skeletons */
+.admin-theme.dark .crm-shimmer,
+.admin-theme.dark [class*="skeleton"] {
+  background: linear-gradient(90deg, var(--crm-surface-2) 0%, var(--crm-surface-hover) 50%, var(--crm-surface-2) 100%) !important;
+}
+
+
+/* Inherit tokens inside portals (popovers, sheets, dialogs) opened from admin */
+body:has(.admin-theme) [data-radix-popper-content-wrapper],
+body:has(.admin-theme) [role="dialog"] {
+  --crm-bg: #F6F7FB;
+  --crm-surface: #FFFFFF;
+  --crm-ink: #0F172A;
+  --crm-ink-muted: #64748B;
+  --crm-border: #EEF0F4;
+  --crm-primary: #4F46E5;
+  --crm-radius: 12px;
+  --crm-radius-lg: 16px;
+  --crm-radius-xl: 20px;
+  --crm-shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.18);
+  --background: 0 0% 100%;
+  --popover: 0 0% 100%;
+  --border: 220 20% 94%;
+  --ring: 239 84% 67%;
+  --primary: 239 84% 60%;
+  --primary-foreground: 0 0% 100%;
+  color: var(--crm-ink);
+}
+
+/* ---- Typography ---- */
+.admin-theme {
+  font-family: 'new-order', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.admin-theme h1 {
+  color: var(--crm-ink);
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+.admin-theme h2 {
+  color: var(--crm-ink);
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+.admin-theme h3 {
+  color: var(--crm-ink);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* ---- Buttons: subtle refinements (Button component owns full variants) ---- */
+.admin-theme button,
+.admin-theme [role="button"],
+.admin-theme a.button,
+.admin-theme .btn {
+  font-family: inherit;
+}
+
+/* Primary shadcn buttons → indigo, no more brown */
+.admin-theme button[class*="bg-primary"]:not([class*="bg-primary/"]) {
+  background: var(--crm-primary);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(79, 70, 229, 0.24), inset 0 1px 0 rgba(255,255,255,0.14);
+  transition: background var(--crm-dur) var(--crm-ease), transform var(--crm-dur-fast) var(--crm-ease), box-shadow var(--crm-dur) var(--crm-ease);
+}
+.admin-theme button[class*="bg-primary"]:not([class*="bg-primary/"]):hover {
+  background: var(--crm-primary-600);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.30), inset 0 1px 0 rgba(255,255,255,0.14);
+}
+.admin-theme button[class*="bg-primary"]:not([class*="bg-primary/"]):active {
+  transform: translateY(0);
+}
+
+/* ---- Inputs: crisp, indigo focus ring ---- */
+.admin-theme input,
+.admin-theme textarea,
+.admin-theme select,
+.admin-theme [data-radix-select-trigger] {
+  border-radius: var(--crm-radius-sm);
+  border-color: var(--crm-border-strong);
+  background: #fff;
+  color: var(--crm-ink);
+  transition: border-color var(--crm-dur) var(--crm-ease), box-shadow var(--crm-dur) var(--crm-ease);
+}
+.admin-theme input::placeholder,
+.admin-theme textarea::placeholder {
+  color: var(--crm-ink-subtle);
+}
+.admin-theme input:focus,
+.admin-theme input:focus-visible,
+.admin-theme textarea:focus,
+.admin-theme textarea:focus-visible,
+.admin-theme select:focus,
+.admin-theme [data-radix-select-trigger]:focus,
+.admin-theme [data-radix-select-trigger]:focus-visible {
+  border-color: var(--crm-primary) !important;
+  box-shadow: 0 0 0 3px var(--crm-primary-glow) !important;
+  outline: none !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 0 transparent !important;
+}
+.admin-theme *:focus-visible {
+  outline: none;
+  --tw-ring-color: var(--crm-primary-glow) !important;
+}
+
+/* ---- Tables: clean, roomy, hover ---- */
+.admin-theme table thead tr,
+.admin-theme table thead th {
+  background: var(--crm-bg-soft);
+  color: var(--crm-ink-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  border-color: var(--crm-border);
+  height: 40px;
+}
+.admin-theme table tbody tr {
+  background: #fff;
+  border-bottom: 1px solid var(--crm-border);
+  transition: background-color var(--crm-dur-fast) var(--crm-ease);
+}
+.admin-theme table tbody tr:hover {
+  background: var(--crm-surface-hover);
+}
+.admin-theme table tbody tr[data-state="selected"] {
+  background: var(--crm-primary-soft);
+  box-shadow: inset 3px 0 0 0 var(--crm-primary);
+}
+.admin-theme table tbody td {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+/* Card surfaces: keep default Tailwind bg-white intact, add soft border */
+.admin-theme [data-card] {
+  background: #fff;
+  border: 1px solid var(--crm-border);
+  border-radius: var(--crm-radius-lg);
+  box-shadow: var(--crm-shadow-sm);
+}
+
+/* Page background */
+.admin-theme .bg-muted\/30,
+.admin-theme .bg-muted\/40,
+.admin-theme .bg-muted\/50 {
+  background: var(--crm-bg) !important;
+}
+
+/* Sidebar shell */
+.admin-theme [data-sidebar="sidebar"] {
+  background: #FFFFFF !important;
+  border-right: 1px solid var(--crm-border) !important;
+}
+.admin-theme [data-sidebar="footer"] {
+  border-top: 1px solid var(--crm-border) !important;
+  background: #FFFFFF;
+}
+
+/* ---- Dialog styling ---- */
+body:has(.admin-theme) [role="dialog"] {
+  border-radius: var(--crm-radius-xl);
+  border: 1px solid var(--crm-border);
+  box-shadow: var(--crm-shadow-xl);
+}
+body:has(.admin-theme) [role="dialog"] input,
+body:has(.admin-theme) [role="dialog"] textarea,
+body:has(.admin-theme) [role="dialog"] [data-radix-select-trigger] {
+  border-radius: var(--crm-radius-sm);
+  border-color: var(--crm-border-strong);
+  background: #fff;
+  transition: border-color var(--crm-dur) var(--crm-ease), box-shadow var(--crm-dur) var(--crm-ease);
+}
+body:has(.admin-theme) [role="dialog"] input:focus,
+body:has(.admin-theme) [role="dialog"] textarea:focus,
+body:has(.admin-theme) [role="dialog"] [data-radix-select-trigger]:focus {
+  border-color: var(--crm-primary);
+  box-shadow: 0 0 0 3px var(--crm-primary-glow);
+}
+body:has(.admin-theme) [data-radix-select-content],
+body:has(.admin-theme) [data-radix-popover-content],
+body:has(.admin-theme) [data-radix-dropdown-menu-content] {
+  border-radius: var(--crm-radius);
+  border: 1px solid var(--crm-border);
+  box-shadow: var(--crm-shadow-lg);
+  background: #fff;
+}
+
+/* Section title with indigo left-accent — opt-in via .crm-section-title */
+.admin-theme .crm-section-title {
+  display: inline-block;
+  padding-left: 10px;
+  border-left: 2px solid var(--crm-primary);
+  font-size: 11px;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--crm-ink-muted);
+  font-weight: 600;
+}
+
+/* Utility classes for the design system */
+.crm-card {
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-border);
+  border-radius: var(--crm-radius-lg);
+  box-shadow: var(--crm-shadow-sm);
+  color: var(--crm-ink);
+  transition: box-shadow var(--crm-dur) var(--crm-ease), transform var(--crm-dur) var(--crm-ease);
+}
+.crm-card-hover:hover {
+  box-shadow: var(--crm-shadow-md);
+  transform: translateY(-2px);
+}
+.crm-glass {
+  background: color-mix(in srgb, var(--crm-surface) 72%, transparent);
+  backdrop-filter: saturate(140%) blur(12px);
+  -webkit-backdrop-filter: saturate(140%) blur(12px);
+  border: 1px solid var(--crm-border);
+}
+
+/* Shimmer for skeletons */
+@keyframes crm-shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.admin-theme .crm-shimmer {
+  background: linear-gradient(90deg, #EEF0F4 0%, #F8F9FC 50%, #EEF0F4 100%);
+  background-size: 800px 100%;
+  animation: crm-shimmer 1.4s linear infinite;
+}
+
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'new-order', sans-serif;
+    font-weight: 300;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'new-order', sans-serif;
+  }
+  
+  /* H1 - Hero titles */
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+  
+  /* H2 - Section titles */
+  h2 {
+    font-size: clamp(1.875rem, 4vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+  }
+  
+  /* H3 - Card titles, subsection titles */
+  h3 {
+    font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+  }
+  
+  /* H4 - Small headings */
+  h4 {
+    font-size: clamp(1.125rem, 2vw, 1.25rem);
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  
+  /* H5 - Labels, small titles */
+  h5 {
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    line-height: 1.4;
+    font-weight: 500;
+  }
+  
+  /* H6 - Smallest headings */
+  h6 {
+    font-size: clamp(0.875rem, 1.25vw, 1rem);
+    line-height: 1.4;
+    font-weight: 500;
+  }
+  
+  /* Paragraph body text - consistent across site */
+  p {
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+}
+
+@layer components {
+  .container-custom {
+    @apply max-w-[1200px] mx-auto px-6 md:px-12 lg:px-16;
+  }
+  
+  .section-spacing {
+    @apply py-12 md:py-20 lg:py-24;
+  }
+  
+  .section-dark {
+    background: hsl(var(--bg-dark));
+  }
+  
+  .hover-lift {
+    @apply transition-transform duration-300 hover:scale-[1.02] hover:-translate-y-1;
+  }
+  
+  .smooth-transition {
+    transition: var(--transition-smooth);
+  }
+  
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .section-overlap {
+    position: relative;
+    margin-top: -40px;
+    box-shadow: 0 -4px 12px hsla(0, 0%, 0%, 0.05);
+  }
+  
+  @media (max-width: 768px) {
+    .section-overlap {
+      margin-top: -20px;
+    }
+  }
+  
+  /* Navbar adaptive sizing for longer languages (DE/FR) */
+  body.navbar-compact .text-nav {
+    font-size: 0.85em !important;
+    white-space: nowrap !important;
+  }
+  
+  /* Keep CTA button unchanged */
+  body.navbar-compact .text-button {
+    font-size: 0.875rem !important;
+  }
+  
+  /* Kalēa premium card hover effect */
+  .kalea-card {
+    cursor: pointer;
+    will-change: transform;
+  }
+  
+  /* Image fade-in effect on hover */
+  .kalea-card img {
+    transition: opacity 0.4s cubic-bezier(0.22, 0.61, 0.36, 1), 
+                transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  
+  /* Overlay gradient fade effect */
+  .kalea-card .bg-gradient-to-b {
+    transition: opacity 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  
+  @media (hover: hover) {
+    .kalea-card:hover {
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.20);
+    }
+    
+    .kalea-card:hover::before {
+      opacity: 1;
+    }
+    
+    /* Lighten overlay to reveal image more on hover */
+    .kalea-card:hover .bg-gradient-to-b {
+      opacity: 0.6;
+    }
+    
+    /* Slight zoom on image */
+    .kalea-card:hover img {
+      transform: scale(1.05);
+    }
+  }
+  
+  .kalea-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.26));
+    opacity: 0;
+    transition: opacity 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+    pointer-events: none;
+    border-radius: inherit;
+    z-index: 1;
+  }
+  
+  /* Infinite scroll animation for product gallery */
+  @keyframes scroll {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(calc(-360px * 7 - 32px * 7));
+    }
+  }
+  
+  @keyframes scroll-reverse {
+    0% {
+      transform: translateX(calc(-280px * 7 - 48px * 7));
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+  
+  @media (max-width: 1024px) {
+    @keyframes scroll {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(calc(-320px * 7 - 32px * 7));
+      }
+    }
+    
+    @keyframes scroll-reverse {
+      0% {
+        transform: translateX(calc(-240px * 7 - 40px * 7));
+      }
+      100% {
+        transform: translateX(0);
+      }
+    }
+  }
+  
+  @media (max-width: 768px) {
+    @keyframes scroll {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(calc(-280px * 7 - 24px * 7));
+      }
+    }
+    
+    @keyframes scroll-reverse {
+      0% {
+        transform: translateX(calc(-160px * 7 - 32px * 7));
+      }
+      100% {
+        transform: translateX(0);
+      }
+    }
+  }
+  
+  .animate-scroll {
+    animation: scroll 40s linear infinite;
+  }
+  
+  .animate-scroll-reverse {
+    animation: scroll-reverse 40s linear infinite;
+  }
+  
+  /* Hide scrollbar for drag scroll carousels */
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;  /* Chrome, Safari and Opera */
+  }
+}
+
+/* Leaflet custom markers */
+.custom-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px !important;
+  padding: 0 !important;
+}
+
+.leaflet-popup-content {
+  margin: 12px !important;
+}
+
+/* ==========================================================================
+   CRM "Glow & Soft" layer — light, futuristic, high legibility.
+   Scoped to .admin-theme so the public site is untouched.
+   Upgrades legacy inline-styled cards / inputs in the strumenti pages.
+   ========================================================================== */
+
+/* --- Cards: bigger radius, soft floating shadow, hairline border --- */
+.admin-theme div[style*="border-radius: 12px"][style*="border: 1px solid rgb(230, 233, 240)"] {
+  border-radius: 24px !important;
+  border-color: rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05) !important;
+  position: relative;
+}
+/* soft neon status dot in the card corner */
+.admin-theme div[style*="border-radius: 12px"][style*="border: 1px solid rgb(230, 233, 240)"]::after {
+  content: "";
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #10b981;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.9);
+  pointer-events: none;
+}
+
+/* --- Inputs / selects / textareas: readable, rounded, glow on focus --- */
+.admin-theme input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([class*="crm-"]):not([class*="flex"]),
+.admin-theme textarea:not([class*="flex"]) {
+  border-radius: 14px !important;
+  border: 1.5px solid #E6E9F0 !important;
+  background: #F9FAFB !important;
+  color: #0F172A !important;
+  font-weight: 500;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+.admin-theme input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+.admin-theme textarea:focus {
+  border-color: #34D399 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12) !important;
+  outline: none !important;
+}
+.admin-theme input::placeholder,
+.admin-theme textarea::placeholder {
+  color: #94A3B8 !important;
+  font-weight: 400;
+}
+
+/* --- Section labels: small caps, spaced, but readable --- */
+.admin-theme div[style*="letter-spacing: 0.07em"] {
+  color: #475569 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.16em !important;
+}
+
+/* --- Tables inside the tools: stronger rows, easier scanning --- */
+.admin-theme table th {
+  color: #475569 !important;
+  letter-spacing: 0.1em !important;
+  font-weight: 700 !important;
+  background: #F8FAFC;
+}
+.admin-theme table tbody tr:hover {
+  background: rgba(16, 185, 129, 0.05) !important;
+}
+
+/* Global rule: words never break mid-word on any device; whole words wrap. */
+h1, h2, h3, h4, h5, h6, p, a, button, span, li, label {
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+
+/* Tabelle che su telefono diventano righe impilate (etichetta: data-label). */
+@media (max-width: 767px) {
+  .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; }
+  .stack-table thead { display: none; }
+  .stack-table tr { border: 1px solid hsl(var(--border)); border-radius: 0.75rem; padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; }
+  .stack-table td { display: flex; justify-content: space-between; gap: 1rem; padding: 0.25rem 0; text-align: right; }
+  .stack-table td[data-label]::before { content: attr(data-label); color: hsl(var(--muted-foreground)); font-size: 0.75rem; text-align: left; }
+}
+
+/* Page kit (src/components/kit): marquee, scroll hint and hidden scrollbar; all still with reduced motion. */
+@layer utilities {
+  .kit-no-scrollbar { scrollbar-width: none; }
+  .kit-no-scrollbar::-webkit-scrollbar { display: none; }
+  .kit-marquee { animation: kit-marquee 50s linear infinite; }
+  .kit-scroll-line { animation: kit-scroll-line 2.2s ease-in-out infinite; }
+  @keyframes kit-marquee { to { transform: translateX(-50%); } }
+  @keyframes kit-scroll-line { 0% { transform: translateY(-100%); } 100% { transform: translateY(200%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .kit-marquee, .kit-scroll-line { animation: none; }
+  }
+}

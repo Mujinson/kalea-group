@@ -118,7 +118,7 @@ async function spreadsheetToText(file: File): Promise<string> {
   const buf = await file.arrayBuffer();
   const wb = XLSX.read(buf, { type: "array" });
   return wb.SheetNames.map((name) => {
-    const csv = XLSX.utils.sheet_to_csv(wb.Sheets[name], { blankrows: false });
+    const csv = XLSX.utils.sheet_to_csv(wb.Sheets[name]!, { blankrows: false });
     return `--- Foglio: ${name} ---\n${csv}`;
   }).join("\n\n").slice(0, 120_000);
 }
@@ -132,9 +132,9 @@ export async function parseQuoteFile(file: File): Promise<ImportedQuote> {
   if (isSpreadsheet(file)) {
     const text = await spreadsheetToText(file);
     if (!text.trim()) throw new Error("Il foglio di calcolo sembra vuoto.");
-    payload.text = text;
+    payload["text"] = text;
   } else {
-    payload.file_data = await fileToDataUrl(file);
+    payload["file_data"] = await fileToDataUrl(file);
   }
 
   return callQuoteImport(payload);

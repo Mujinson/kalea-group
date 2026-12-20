@@ -17,7 +17,8 @@ const SiteAutomationRules = () => {
     const { error } = await (supabase as any).from('site_automation_rules').update({ enabled: v }).eq('id', r.id);
     if (error) return toast.error(error.message);
     qc.invalidateQueries({ queryKey: ['site-automation-rules'] });
-  };
+    return undefined;
+};
   return (
     <details className="rounded-xl border bg-white p-3">
       <summary className="cursor-pointer text-sm font-semibold">Automazioni delle fasi</summary>

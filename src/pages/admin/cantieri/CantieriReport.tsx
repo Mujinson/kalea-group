@@ -153,7 +153,7 @@ const CantieriReport = () => {
           <div className="space-y-3">
             <div>
               <div className="flex justify-between text-sm mb-1">
-                <span className="flex items-center gap-2"><div className="w-3 h-3 rounded bg-blue-500" /> Materiali</span>
+                <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-[0.25rem] bg-blue-500" /> Materiali</span>
                 <span className="font-medium">€{totalMatCost.toLocaleString("it-IT")} ({matPct}%)</span>
               </div>
               <div className="h-3 bg-muted rounded-full overflow-hidden">
@@ -162,7 +162,7 @@ const CantieriReport = () => {
             </div>
             <div>
               <div className="flex justify-between text-sm mb-1">
-                <span className="flex items-center gap-2"><div className="w-3 h-3 rounded bg-green-500" /> Manodopera</span>
+                <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-[0.25rem] bg-green-500" /> Manodopera</span>
                 <span className="font-medium">€{totalLaborCost.toLocaleString("it-IT")} ({laborPct}%)</span>
               </div>
               <div className="h-3 bg-muted rounded-full overflow-hidden">
@@ -171,7 +171,7 @@ const CantieriReport = () => {
             </div>
             <div>
               <div className="flex justify-between text-sm mb-1">
-                <span className="flex items-center gap-2"><div className="w-3 h-3 rounded bg-orange-500" /> Altre spese</span>
+                <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-[0.25rem] bg-orange-500" /> Altre spese</span>
                 <span className="font-medium">€{totalExpCost.toLocaleString("it-IT")} ({expPct}%)</span>
               </div>
               <div className="h-3 bg-muted rounded-full overflow-hidden">

@@ -1,4 +1,4 @@
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "@/lib/router-compat";
 import { ArrowUpRight } from "lucide-react";
 import HeroSection from "@/components/HeroSection";
 import SEOHead from "@/components/SEOHead";
@@ -35,7 +35,7 @@ const ServizioDetail = () => {
 
       <section className="bg-background px-6 pb-20 text-foreground md:px-12 md:pb-32">
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-24">
-          <ImageReveal src={servizio.gallery[0]} alt={c.title} className="aspect-[4/5] rounded-[28px]" />
+          <ImageReveal src={servizio.gallery[0]!} alt={c.title} className="aspect-[4/5] rounded-[28px]" />
           <div>
             <p className="text-xl font-light leading-relaxed text-foreground/80 md:text-2xl md:leading-relaxed">{c.intro}</p>
             <div className="mt-10"><UsageBadges indoor /></div>
@@ -45,7 +45,7 @@ const ServizioDetail = () => {
 
       <StickyStory
         eyebrow={k.method} title={c.stepsTitle}
-        steps={c.steps.map((s, i) => ({ title: s.title, text: s.text, image: pictures[i % pictures.length], alt: `${c.title} — ${s.title}` }))}
+        steps={c.steps.map((s, i) => ({ title: s.title, text: s.text, image: pictures[i % pictures.length]!, alt: `${c.title} — ${s.title}` }))}
       />
 
       <section className="bg-background px-6 py-20 text-foreground md:px-12 md:py-32">

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import html2canvas from "html2canvas";
@@ -171,7 +171,7 @@ function defaultModulo(tipo: TipoModulo): Modulo {
       return {
         ...base,
         titolo: "Levigatura",
-        confLevigatura: { mq: 0, tipo: "fine", passate: 3, costoInternoMq: COSTO_LEVIGATURA["fine"], ricarico: 80 },
+        confLevigatura: { mq: 0, tipo: "fine", passate: 3, costoInternoMq: COSTO_LEVIGATURA["fine"]!, ricarico: 80 },
       };
     case "verniciatura_pulizia":
       return {
@@ -578,7 +578,7 @@ export default function CreaContabilita() {
                 type="text"
                 value={cantiere}
                 onChange={(e) => setCantiere(e.target.value)}
-                className="w-full border border-gray-200 rounded px-3 py-2 text-sm"
+                className="w-full border border-gray-200 rounded-[0.25rem] px-3 py-2 text-sm"
                 placeholder="Es. Villa Rossi — Assisi"
               />
             </div>
@@ -590,14 +590,14 @@ export default function CreaContabilita() {
                 type="text"
                 value={cliente.nome}
                 onChange={(e) => setCliente({ ...cliente, nome: e.target.value })}
-                className="w-full border border-gray-200 rounded px-3 py-2 text-sm"
+                className="w-full border border-gray-200 rounded-[0.25rem] px-3 py-2 text-sm"
                 placeholder="Es. Mario Rossi"
               />
             </div>
             <button
               onClick={creaPreventivo}
               disabled={tipiSelezionati.length === 0}
-              className="w-full bg-blue-600 text-white rounded py-3 font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-700 transition"
+              className="w-full bg-blue-600 text-white rounded-[0.25rem] py-3 font-medium disabled:opacity-40 disabled:cursor-not-allowed hover:bg-blue-700 transition"
             >
               Crea preventivo →
             </button>
@@ -624,12 +624,12 @@ export default function CreaContabilita() {
             value={numPrev}
             onChange={(e) => setNumPrev(e.target.value)}
             placeholder="N° preventivo"
-            className="border border-gray-200 rounded px-2 py-1 text-sm w-40"
+            className="border border-gray-200 rounded-[0.25rem] px-2 py-1 text-sm w-40"
           />
           <select
             value={stato}
             onChange={(e) => setStato(e.target.value as any)}
-            className="border border-gray-200 rounded px-2 py-1 text-sm"
+            className="border border-gray-200 rounded-[0.25rem] px-2 py-1 text-sm"
           >
             <option value="bozza">Bozza</option>
             <option value="inviato">Inviato</option>
@@ -640,7 +640,7 @@ export default function CreaContabilita() {
         <button
           onClick={salva}
           disabled={saving}
-          className="bg-blue-600 text-white rounded px-4 py-2 text-sm disabled:opacity-50 hover:bg-blue-700 transition"
+          className="bg-blue-600 text-white rounded-[0.25rem] px-4 py-2 text-sm disabled:opacity-50 hover:bg-blue-700 transition"
         >
           {saving ? "Salvataggio…" : "Salva"}
         </button>
@@ -654,14 +654,14 @@ export default function CreaContabilita() {
           value={cantiere}
           onChange={(e) => setCantiere(e.target.value)}
           placeholder="Cantiere"
-          className="border border-gray-200 rounded px-2 py-1.5 text-sm bg-white"
+          className="border border-gray-200 rounded-[0.25rem] px-2 py-1.5 text-sm bg-white"
         />
         <input
           type="text"
           value={cliente.nome}
           onChange={(e) => setCliente({ ...cliente, nome: e.target.value })}
           placeholder="Cliente"
-          className="border border-gray-200 rounded px-2 py-1.5 text-sm bg-white"
+          className="border border-gray-200 rounded-[0.25rem] px-2 py-1.5 text-sm bg-white"
         />
         <div className="flex items-center gap-2">
           <label className="text-xs text-gray-600">IVA %</label>
@@ -669,7 +669,7 @@ export default function CreaContabilita() {
             type="number"
             value={ivaRate}
             onChange={(e) => setIvaRate(Number(e.target.value) || 0)}
-            className="border border-gray-200 rounded px-2 py-1.5 text-sm bg-white flex-1"
+            className="border border-gray-200 rounded-[0.25rem] px-2 py-1.5 text-sm bg-white flex-1"
           />
         </div>
         <div className="flex items-center gap-2">
@@ -678,7 +678,7 @@ export default function CreaContabilita() {
             type="number"
             value={sconto}
             onChange={(e) => setSconto(Number(e.target.value) || 0)}
-            className="border border-gray-200 rounded px-2 py-1.5 text-sm bg-white flex-1"
+            className="border border-gray-200 rounded-[0.25rem] px-2 py-1.5 text-sm bg-white flex-1"
           />
         </div>
       </div>
@@ -784,7 +784,7 @@ export default function CreaContabilita() {
               type="number"
               value={acconto}
               onChange={(e) => setAcconto(Number(e.target.value) || 0)}
-              className="w-full border border-gray-200 rounded px-2 py-1 text-sm"
+              className="w-full border border-gray-200 rounded-[0.25rem] px-2 py-1 text-sm"
               placeholder="0"
             />
           </div>
@@ -849,7 +849,7 @@ function ModuloFornituraSection({ modulo, onChange, onDelete, catalogProdotti }:
           type="text"
           value={modulo.titolo}
           onChange={(e) => onChange({ ...modulo, titolo: e.target.value })}
-          className="flex-1 min-w-[200px] border-0 border-b border-transparent hover:border-gray-200 focus:border-blue-400 focus:outline-none text-base font-medium py-1 bg-transparent"
+          className="flex-1 min-w-[200px] border-0 border-b border-transparent hover:border-gray-200 focus:border-blue-400 focus:outline-hidden text-base font-medium py-1 bg-transparent"
           style={{ color: "#3B2314" }}
         />
         {isFP && (
@@ -860,7 +860,7 @@ function ModuloFornituraSection({ modulo, onChange, onDelete, catalogProdotti }:
                 type="number"
                 value={conf.mqRiferimento || ""}
                 onChange={(e) => onChange({ ...modulo, confFornitura: { ...conf, mqRiferimento: Number(e.target.value) || 0 } })}
-                className="w-20 border border-gray-200 rounded px-2 py-1 text-sm"
+                className="w-20 border border-gray-200 rounded-[0.25rem] px-2 py-1 text-sm"
                 placeholder="0"
                 step="0.1"
               />
@@ -871,13 +871,13 @@ function ModuloFornituraSection({ modulo, onChange, onDelete, catalogProdotti }:
                 type="number"
                 value={conf.sfrido}
                 onChange={(e) => onChange({ ...modulo, confFornitura: { ...conf, sfrido: Number(e.target.value) || 0 } })}
-                className="w-16 border border-gray-200 rounded px-2 py-1 text-sm"
+                className="w-16 border border-gray-200 rounded-[0.25rem] px-2 py-1 text-sm"
               />
             </label>
           </>
         )}
         {isFP && conf.mqRiferimento > 0 && (
-          <span className="text-xs bg-blue-50 text-blue-700 rounded px-2 py-1 font-medium">
+          <span className="text-xs bg-blue-50 text-blue-700 rounded-[0.25rem] px-2 py-1 font-medium">
             Incidenza: {eur(incidenza)}/mq
           </span>
         )}
@@ -941,7 +941,7 @@ function ModuloFornituraSection({ modulo, onChange, onDelete, catalogProdotti }:
                       <td className="py-1 pr-2">
                         <div className="flex items-center gap-1">
                           <span
-                            className="text-[9px] px-1.5 py-0.5 rounded font-medium flex-shrink-0"
+                            className="text-[9px] px-1.5 py-0.5 rounded-[0.25rem] font-medium flex-shrink-0"
                             style={{ background: bs.bg, color: bs.fg }}
                           >
                             {r.badge}
@@ -950,7 +950,7 @@ function ModuloFornituraSection({ modulo, onChange, onDelete, catalogProdotti }:
                             type="text"
                             value={r.desc}
                             onChange={(e) => updateRiga(idx, { desc: e.target.value })}
-                            className="flex-1 min-w-0 border border-gray-200 rounded px-2 py-1 text-xs"
+                            className="flex-1 min-w-0 border border-gray-200 rounded-[0.25rem] px-2 py-1 text-xs"
                           />
                         </div>
                       </td>
@@ -958,7 +958,7 @@ function ModuloFornituraSection({ modulo, onChange, onDelete, catalogProdotti }:
                         <select
                           value={r.um}
                           onChange={(e) => updateRiga(idx, { um: e.target.value })}
-                          className="w-full border border-gray-200 rounded px-1 py-1 text-xs"
+                          className="w-full border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs"
                         >
                           {["Mq", "Ml", "Kg", "N", "Km", "Ora", "Giorno"].map(u => (
                             <option key={u} value={u}>{u}</option>
@@ -972,7 +972,7 @@ function ModuloFornituraSection({ modulo, onChange, onDelete, catalogProdotti }:
                           min={0}
                           step={0.1}
                           onChange={(e) => updateRiga(idx, { qt: Number(e.target.value) || 0 })}
-                          className="w-full border border-gray-200 rounded px-1 py-1 text-xs text-right"
+                          className="w-full border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right"
                         />
                       </td>
                       <td className="py-1 px-1">
@@ -982,7 +982,7 @@ function ModuloFornituraSection({ modulo, onChange, onDelete, catalogProdotti }:
                           min={0}
                           step={0.01}
                           onChange={(e) => updateRiga(idx, { listino: Number(e.target.value) || 0 })}
-                          className="w-full border border-gray-200 rounded px-1 py-1 text-xs text-right"
+                          className="w-full border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right"
                         />
                       </td>
                       <td className="py-1 px-1">
@@ -992,16 +992,16 @@ function ModuloFornituraSection({ modulo, onChange, onDelete, catalogProdotti }:
                           min={0}
                           max={100}
                           onChange={(e) => updateRiga(idx, { sconto: Number(e.target.value) || 0 })}
-                          className="w-full border border-gray-200 rounded px-1 py-1 text-xs text-right"
+                          className="w-full border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right"
                         />
                       </td>
                       <td className="py-1 px-1">
-                        <div className="bg-gray-50 border border-gray-200 rounded px-1 py-1 text-xs text-right tabular-nums text-gray-700">
+                        <div className="bg-gray-50 border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right tabular-nums text-gray-700">
                           {cn.toFixed(2)}
                         </div>
                       </td>
                       <td className="py-1 px-1">
-                        <div className="bg-gray-50 border border-gray-200 rounded px-1 py-1 text-xs text-right tabular-nums text-gray-700">
+                        <div className="bg-gray-50 border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right tabular-nums text-gray-700">
                           {sp.toFixed(2)}
                         </div>
                       </td>
@@ -1010,16 +1010,16 @@ function ModuloFornituraSection({ modulo, onChange, onDelete, catalogProdotti }:
                           type="number"
                           value={r.ricarico}
                           onChange={(e) => updateRiga(idx, { ricarico: Number(e.target.value) || 0 })}
-                          className="w-full border border-gray-200 rounded px-1 py-1 text-xs text-right"
+                          className="w-full border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right"
                         />
                       </td>
                       <td className="py-1 px-1">
-                        <div className="bg-gray-50 border border-gray-200 rounded px-1 py-1 text-xs text-right tabular-nums text-gray-700">
+                        <div className="bg-gray-50 border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right tabular-nums text-gray-700">
                           {pc.toFixed(2)}
                         </div>
                       </td>
                       <td className="py-1 px-1">
-                        <div className="bg-gray-50 border border-gray-200 rounded px-1 py-1 text-xs text-right tabular-nums font-semibold text-gray-900">
+                        <div className="bg-gray-50 border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right tabular-nums font-semibold text-gray-900">
                           {tc.toFixed(2)}
                         </div>
                       </td>
@@ -1094,7 +1094,7 @@ function AddRowBtn({ children, onClick }: { children: React.ReactNode; onClick: 
   return (
     <button
       onClick={onClick}
-      className="text-xs border border-dashed border-gray-300 rounded px-3 py-1.5 text-gray-600 hover:border-blue-400 hover:text-blue-600 transition"
+      className="text-xs border border-dashed border-gray-300 rounded-[0.25rem] px-3 py-1.5 text-gray-600 hover:border-blue-400 hover:text-blue-600 transition"
     >
       {children}
     </button>
@@ -1137,7 +1137,7 @@ function CatalogPickerButton({
     <div className="relative" ref={wrapRef}>
       <button
         onClick={() => setOpen(v => !v)}
-        className="text-xs border border-dashed border-blue-300 rounded px-3 py-1.5 text-blue-700 hover:bg-blue-50 transition"
+        className="text-xs border border-dashed border-blue-300 rounded-[0.25rem] px-3 py-1.5 text-blue-700 hover:bg-blue-50 transition"
       >
         + Dal catalogo…
       </button>
@@ -1150,7 +1150,7 @@ function CatalogPickerButton({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Cerca prodotto, collezione o brand…"
-              className="w-full border border-gray-200 rounded px-2 py-1.5 text-sm"
+              className="w-full border border-gray-200 rounded-[0.25rem] px-2 py-1.5 text-sm"
             />
           </div>
           <div className="max-h-80 overflow-y-auto">
@@ -1167,7 +1167,7 @@ function CatalogPickerButton({
                   >
                     <div className="flex items-center gap-2">
                       <span
-                        className="text-[9px] px-1.5 py-0.5 rounded font-medium"
+                        className="text-[9px] px-1.5 py-0.5 rounded-[0.25rem] font-medium"
                         style={{ background: bs.bg, color: bs.fg }}
                       >
                         {p.brand_name}
@@ -1255,23 +1255,23 @@ function ServiziComuniSection({
                 <tr key={r.id} className="border-t border-gray-100">
                   <td className="py-1 pr-2">
                     <div className="flex items-center gap-1">
-                      <span className="text-[9px] px-1.5 py-0.5 rounded font-medium flex-shrink-0" style={{ background: bs.bg, color: bs.fg }}>{r.badge}</span>
-                      <input type="text" value={r.desc} onChange={(e) => updateRiga(idx, { desc: e.target.value })} className="flex-1 min-w-0 border border-gray-200 rounded px-2 py-1 text-xs" />
+                      <span className="text-[9px] px-1.5 py-0.5 rounded-[0.25rem] font-medium flex-shrink-0" style={{ background: bs.bg, color: bs.fg }}>{r.badge}</span>
+                      <input type="text" value={r.desc} onChange={(e) => updateRiga(idx, { desc: e.target.value })} className="flex-1 min-w-0 border border-gray-200 rounded-[0.25rem] px-2 py-1 text-xs" />
                     </div>
                   </td>
                   <td className="py-1 px-1">
-                    <select value={r.um} onChange={(e) => updateRiga(idx, { um: e.target.value })} className="w-full border border-gray-200 rounded px-1 py-1 text-xs">
+                    <select value={r.um} onChange={(e) => updateRiga(idx, { um: e.target.value })} className="w-full border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs">
                       {["Mq", "Ml", "Kg", "N", "Km", "Ora", "Giorno"].map(u => <option key={u} value={u}>{u}</option>)}
                     </select>
                   </td>
-                  <td className="py-1 px-1"><input type="number" value={r.qt} min={0} step={0.1} onChange={(e) => updateRiga(idx, { qt: Number(e.target.value) || 0 })} className="w-full border border-gray-200 rounded px-1 py-1 text-xs text-right" /></td>
-                  <td className="py-1 px-1"><input type="number" value={r.listino} min={0} step={0.01} onChange={(e) => updateRiga(idx, { listino: Number(e.target.value) || 0 })} className="w-full border border-gray-200 rounded px-1 py-1 text-xs text-right" /></td>
-                  <td className="py-1 px-1"><input type="number" value={r.sconto} min={0} max={100} onChange={(e) => updateRiga(idx, { sconto: Number(e.target.value) || 0 })} className="w-full border border-gray-200 rounded px-1 py-1 text-xs text-right" /></td>
-                  <td className="py-1 px-1"><div className="bg-gray-50 border border-gray-200 rounded px-1 py-1 text-xs text-right tabular-nums text-gray-700">{costoNettoRiga(r).toFixed(2)}</div></td>
-                  <td className="py-1 px-1"><div className="bg-gray-50 border border-gray-200 rounded px-1 py-1 text-xs text-right tabular-nums text-gray-700">{speseTotRiga(r).toFixed(2)}</div></td>
-                  <td className="py-1 px-1"><input type="number" value={r.ricarico} onChange={(e) => updateRiga(idx, { ricarico: Number(e.target.value) || 0 })} className="w-full border border-gray-200 rounded px-1 py-1 text-xs text-right" /></td>
-                  <td className="py-1 px-1"><div className="bg-gray-50 border border-gray-200 rounded px-1 py-1 text-xs text-right tabular-nums text-gray-700">{prezzoClienteRiga(r).toFixed(2)}</div></td>
-                  <td className="py-1 px-1"><div className="bg-gray-50 border border-gray-200 rounded px-1 py-1 text-xs text-right tabular-nums font-semibold text-gray-900">{totalClienteRiga(r).toFixed(2)}</div></td>
+                  <td className="py-1 px-1"><input type="number" value={r.qt} min={0} step={0.1} onChange={(e) => updateRiga(idx, { qt: Number(e.target.value) || 0 })} className="w-full border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right" /></td>
+                  <td className="py-1 px-1"><input type="number" value={r.listino} min={0} step={0.01} onChange={(e) => updateRiga(idx, { listino: Number(e.target.value) || 0 })} className="w-full border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right" /></td>
+                  <td className="py-1 px-1"><input type="number" value={r.sconto} min={0} max={100} onChange={(e) => updateRiga(idx, { sconto: Number(e.target.value) || 0 })} className="w-full border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right" /></td>
+                  <td className="py-1 px-1"><div className="bg-gray-50 border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right tabular-nums text-gray-700">{costoNettoRiga(r).toFixed(2)}</div></td>
+                  <td className="py-1 px-1"><div className="bg-gray-50 border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right tabular-nums text-gray-700">{speseTotRiga(r).toFixed(2)}</div></td>
+                  <td className="py-1 px-1"><input type="number" value={r.ricarico} onChange={(e) => updateRiga(idx, { ricarico: Number(e.target.value) || 0 })} className="w-full border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right" /></td>
+                  <td className="py-1 px-1"><div className="bg-gray-50 border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right tabular-nums text-gray-700">{prezzoClienteRiga(r).toFixed(2)}</div></td>
+                  <td className="py-1 px-1"><div className="bg-gray-50 border border-gray-200 rounded-[0.25rem] px-1 py-1 text-xs text-right tabular-nums font-semibold text-gray-900">{totalClienteRiga(r).toFixed(2)}</div></td>
                   <td className="py-1 text-center">
                     <button onClick={() => deleteRiga(idx)} className="text-gray-300 hover:text-red-600 text-sm">×</button>
                   </td>
@@ -1336,7 +1336,7 @@ function SpecialHeader({
   color: string;
   titolo: string;
   onTitleChange: (v: string) => void;
-  badge?: string;
+  badge?: string | undefined;
   collapsed: boolean;
   onToggleCollapse: () => void;
   onDelete: () => void;
@@ -1348,11 +1348,11 @@ function SpecialHeader({
         type="text"
         value={titolo}
         onChange={(e) => onTitleChange(e.target.value)}
-        className="flex-1 min-w-[200px] border-0 border-b border-transparent hover:border-gray-200 focus:border-blue-400 focus:outline-none text-base font-medium py-1 bg-transparent"
+        className="flex-1 min-w-[200px] border-0 border-b border-transparent hover:border-gray-200 focus:border-blue-400 focus:outline-hidden text-base font-medium py-1 bg-transparent"
         style={{ color: "#3B2314" }}
       />
       {badge && (
-        <span className="text-xs bg-blue-50 text-blue-700 rounded px-2 py-1 font-medium">{badge}</span>
+        <span className="text-xs bg-blue-50 text-blue-700 rounded-[0.25rem] px-2 py-1 font-medium">{badge}</span>
       )}
       <button onClick={onToggleCollapse} className="text-gray-500 hover:text-gray-800 px-2">
         {collapsed ? "▸" : "▾"}
@@ -1371,7 +1371,7 @@ function ReadonlyCell({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <div className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">{label}</div>
-      <div className="bg-gray-50 border border-gray-200 rounded px-3 py-2 text-sm tabular-nums text-gray-800">
+      <div className="bg-gray-50 border border-gray-200 rounded-[0.25rem] px-3 py-2 text-sm tabular-nums text-gray-800">
         {value}
       </div>
     </div>
@@ -1401,7 +1401,7 @@ function LabeledInput({
         min={min}
         max={max}
         placeholder={placeholder}
-        className="w-full border border-gray-200 rounded px-3 py-2 text-sm"
+        className="w-full border border-gray-200 rounded-[0.25rem] px-3 py-2 text-sm"
       />
     </div>
   );
@@ -1412,11 +1412,11 @@ function LabeledInput({
 function ModuloLevigaturaSection({
   modulo, onChange, onDelete,
 }: { modulo: Modulo; onChange: (m: Modulo) => void; onDelete: () => void }) {
-  const c = modulo.confLevigatura ?? { mq: 0, tipo: "fine" as const, passate: 3, costoInternoMq: COSTO_LEVIGATURA["fine"], ricarico: 80 };
+  const c = modulo.confLevigatura ?? { mq: 0, tipo: "fine" as const, passate: 3, costoInternoMq: COSTO_LEVIGATURA["fine"]!, ricarico: 80 };
   const update = (patch: Partial<ModuloLevigatura>) =>
     onChange({ ...modulo, confLevigatura: { ...c, ...patch } });
 
-  const prezzoMq = c.costoInternoMq * (1 + c.ricarico / 100);
+  const prezzoMq = c.costoInternoMq! * (1 + c.ricarico / 100);
   const totale = prezzoMq * c.mq;
 
   return (
@@ -1440,9 +1440,9 @@ function ModuloLevigaturaSection({
                 value={c.tipo}
                 onChange={(e) => {
                   const t = e.target.value as ModuloLevigatura["tipo"];
-                  update({ tipo: t, costoInternoMq: COSTO_LEVIGATURA[t] });
+                  update({ tipo: t, costoInternoMq: COSTO_LEVIGATURA[t]! });
                 }}
-                className="w-full border border-gray-200 rounded px-3 py-2 text-sm"
+                className="w-full border border-gray-200 rounded-[0.25rem] px-3 py-2 text-sm"
               >
                 <option value="rustica">Rustica</option>
                 <option value="fine">Fine</option>
@@ -1509,7 +1509,7 @@ function ModuloVerniciaturaPuliziaSection({
                 <select
                   value={c.tipoProdotto}
                   onChange={(e) => update({ tipoProdotto: e.target.value })}
-                  className="w-full border border-gray-200 rounded px-3 py-2 text-sm"
+                  className="w-full border border-gray-200 rounded-[0.25rem] px-3 py-2 text-sm"
                 >
                   {TIPI_PRODOTTO_VERNICE.map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
@@ -1581,7 +1581,7 @@ function ModuloSubappaltoSection({
       {!modulo.collapsed && (
         <div className="p-5 space-y-4">
           {/* Toggle modalità */}
-          <div className="flex gap-1 bg-gray-100 rounded p-1 w-fit">
+          <div className="flex gap-1 bg-gray-100 rounded-[0.25rem] p-1 w-fit">
             {[
               { k: "ore", label: "Ore × Persone × Tariffa" },
               { k: "forfait", label: "Forfait" },
@@ -1589,7 +1589,7 @@ function ModuloSubappaltoSection({
               <button
                 key={m.k}
                 onClick={() => update({ modalita: m.k as "ore" | "forfait" })}
-                className={`px-3 py-1.5 rounded text-xs font-medium transition ${
+                className={`px-3 py-1.5 rounded-[0.25rem] text-xs font-medium transition ${
                   c.modalita === m.k ? "bg-white shadow-sm text-gray-900" : "text-gray-600 hover:text-gray-900"
                 }`}
               >
@@ -1605,7 +1605,7 @@ function ModuloSubappaltoSection({
               value={c.desc}
               onChange={(e) => update({ desc: e.target.value })}
               placeholder="Es. Rimozione vecchio pavimento e preparazione fondo"
-              className="w-full border border-gray-200 rounded px-3 py-2 text-sm"
+              className="w-full border border-gray-200 rounded-[0.25rem] px-3 py-2 text-sm"
             />
           </div>
 
@@ -1702,7 +1702,7 @@ type ClienteRow = {
   qta: number | string;
   prezzoUn: number | null;
   totale: number;
-  sub?: string;
+  sub?: string | undefined;
 };
 
 type ClienteSection = {
@@ -1804,7 +1804,7 @@ function PreventivoClienteView({
   pdfRef, moduli, serviziComuni, cliente, cantiere, numPrev,
   ivaRate, sconto, noteCliente, totaliGlobali, onDownloadPdf,
 }: {
-  pdfRef: React.RefObject<HTMLDivElement>;
+  pdfRef: React.RefObject<HTMLDivElement | null>;
   moduli: Modulo[];
   serviziComuni: RigaContabilita[];
   cliente: ClienteSnap;
@@ -1827,7 +1827,7 @@ function PreventivoClienteView({
       <div className="flex justify-end">
         <button
           onClick={onDownloadPdf}
-          className="bg-blue-600 text-white rounded px-4 py-2 text-sm hover:bg-blue-700 transition"
+          className="bg-blue-600 text-white rounded-[0.25rem] px-4 py-2 text-sm hover:bg-blue-700 transition"
         >
           ⬇ Scarica PDF
         </button>

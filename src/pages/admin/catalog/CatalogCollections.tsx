@@ -154,7 +154,7 @@ export default function CatalogCollections() {
               c.catalog_brands ? (
                 <span className="inline-flex items-center gap-2 text-sm">
                   <span
-                    className="w-3 h-3 rounded"
+                    className="w-3 h-3 rounded-[0.25rem]"
                     style={{ background: c.catalog_brands.color || "#ccc" }}
                   />
                   {c.catalog_brands.name}

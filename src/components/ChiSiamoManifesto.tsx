@@ -75,8 +75,8 @@ const labels: Record<string, { eyebrow: string; cta: string; paragraph: string }
 const ChiSiamoManifesto = ({ language, nextSectionId }: Props) => {
   const lang = (["it", "en", "de", "fr"].includes(language) ? language : "it") as keyof typeof lines;
   const sectionRef = useRef<HTMLElement>(null);
-  const phrases = lines[lang];
-  const t = labels[lang];
+  const phrases = lines[lang]!;
+  const t = labels[lang]!;
 
   // Subtle parallax on the paper sheet as user scrolls through the section
   const { scrollYProgress } = useScroll({

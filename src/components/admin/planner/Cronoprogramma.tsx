@@ -44,7 +44,7 @@ export default function Cronoprogramma({ sites, assignments, crews, onChanged }:
     .map((s) => ({ s, w: resolveSiteDates(s) }))
     .filter(({ w }) => w.start)
     .map(({ s, w }) => ({ s: { ...s, project_name: s.project_name || s.name || [s.contact_name, s.contact_surname].filter(Boolean).join(' ') || s.city || 'Cantiere senza nome' }, start: w.start as string, end: (w.end || w.start) as string }))
-    .filter((r) => r.end >= from && r.start <= days[days.length - 1])
+    .filter((r) => r.end >= from && r.start <= days[days.length - 1]!)
     .sort((a, b) => a.start.localeCompare(b.start)), [sites, from, days]);
 
   const conflicts = useMemo(() => crewConflicts(assignments), [assignments]);
@@ -94,7 +94,8 @@ export default function Cronoprogramma({ sites, assignments, crews, onChanged }:
       toast({ title: 'Fase aggiornata', description: changed.length > 1 ? `Slittate anche ${changed.length - 1} fasi successive` : undefined });
       qc.invalidateQueries({ queryKey: ['site-phases'] });
     }
-  };
+    return undefined;
+};
 
   const addPhase = async () => {
     if (!newPhase?.name.trim()) return;
@@ -106,7 +107,8 @@ export default function Cronoprogramma({ sites, assignments, crews, onChanged }:
     const { error } = await supabase.from('site_phases').insert({ site_id: newPhase.siteId, name: newPhase.name.trim(), start_date: start, end_date: addDays(start, len - 1), depends_on: last?.id ?? null, sort: list.length });
     if (error) return toast({ title: 'Fase non salvata', description: error.message, variant: 'destructive' });
     setNewPhase(null); qc.invalidateQueries({ queryKey: ['site-phases'] });
-  };
+    return undefined;
+};
   const delPhase = async (id: string) => { await supabase.from('site_phases').delete().eq('id', id); qc.invalidateQueries({ queryKey: ['site-phases'] }); };
 
   const progress = (start: string, end: string) => {
@@ -139,7 +141,7 @@ export default function Cronoprogramma({ sites, assignments, crews, onChanged }:
           <Button size="sm" variant="outline" onClick={() => setFrom(addDays(today, -7))}>Oggi</Button>
           <Button size="icon" variant="ghost" onClick={() => setFrom(addDays(from, step))} aria-label="Avanti"><ChevronRight className="w-4 h-4" /></Button>
           {(Object.keys(SCALES) as (keyof typeof SCALES)[]).map((k) => (
-            <button key={k} onClick={() => setScale(k)} className={`px-2.5 py-1 text-xs font-semibold rounded capitalize ${scale === k ? 'bg-foreground text-background' : 'hover:bg-muted'}`}>{k}</button>
+            <button key={k} onClick={() => setScale(k)} className={`px-2.5 py-1 text-xs font-semibold rounded-[0.25rem] capitalize ${scale === k ? 'bg-foreground text-background' : 'hover:bg-muted'}`}>{k}</button>
           ))}
         </div>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -166,8 +168,8 @@ export default function Cronoprogramma({ sites, assignments, crews, onChanged }:
               ))}
               {newPhase?.siteId === s.id && (
                 <div className="p-1.5 border-b flex gap-1">
-                  <Input autoFocus className="h-7 text-xs" placeholder="Fase (es. Posa)" value={newPhase.name} onChange={(e) => setNewPhase({ ...newPhase, name: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && addPhase()} />
-                  <Input className="h-7 text-xs w-12" type="number" min={1} title="Giorni" value={newPhase.days} onChange={(e) => setNewPhase({ ...newPhase, days: e.target.value })} />
+                  <Input autoFocus className="h-7 text-xs" placeholder="Fase (es. Posa)" value={newPhase!.name} onChange={(e) => setNewPhase({ ...newPhase!, name: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && addPhase()} />
+                  <Input className="h-7 text-xs w-12" type="number" min={1} title="Giorni" value={newPhase!.days} onChange={(e) => setNewPhase({ ...newPhase!, days: e.target.value })} />
                   <Button size="sm" className="h-7 px-2" onClick={addPhase}>OK</Button>
                 </div>
               )}
@@ -216,7 +218,7 @@ export default function Cronoprogramma({ sites, assignments, crews, onChanged }:
                     const pb = bar(p.start_date, p.end_date, drag, p.id);
                     return (
                       <div key={p.id} className="h-8 border-b relative">
-                        <div className="absolute top-1.5 h-5 rounded bg-amber-500/80 text-[10px] text-white px-1.5 flex items-center select-none cursor-grab overflow-hidden"
+                        <div className="absolute top-1.5 h-5 rounded-[0.25rem] bg-amber-500/80 text-[10px] text-white px-1.5 flex items-center select-none cursor-grab overflow-hidden"
                           style={{ left: pb.left, width: pb.width, touchAction: 'none' }} title={`${p.name}: ${it(pb.s)} – ${it(pb.e)}`}
                           onPointerDown={(e) => onDown(e, 'phase', p.id, 'move', p.start_date, p.end_date)} onPointerUp={() => onUp(p.name)}>
                           <span className="truncate">{p.name}</span>

@@ -1,6 +1,6 @@
 import {useMemo,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
-import {Link} from 'react-router-dom';
+import {Link} from '@/lib/router-compat';
 import {supabase} from '@/integrations/supabase/client';
 import {useRealtimeSubscription} from '@/hooks/useRealtimeSubscription';
 import {KpiCard} from '@/components/admin/crm-ui';
@@ -26,7 +26,8 @@ export default function CompanyProfitBlock(){
  const {data,error,isLoading,refetch}=useQuery({queryKey:['company-profit'],queryFn:loadProfitData,refetchInterval:30000});
  const [genericOpen,setGenericOpen]=useState(false);
  const [linkQuote,setLinkQuote]=useState('');
- const linkSale=async()=>{if(!job?.saleId||!linkQuote)return;const {error}=await supabase.from('sales').update({quote_id:linkQuote}).eq('id',job.saleId);if(error)return toast.error(error.message);toast.success('Vendita collegata al preventivo');setJob(null);setLinkQuote('');void refetch();};
+ const linkSale=async()=>{if(!job?.saleId||!linkQuote)return;const {error}=await supabase.from('sales').update({quote_id:linkQuote}).eq('id',job.saleId);if(error)return toast.error(error.message);toast.success('Vendita collegata al preventivo');setJob(null);setLinkQuote('');void refetch();  return undefined;
+};
  useRealtimeSubscription({tables:[...PROFIT_TABLES],onDataChange:()=>{void refetch();}});
  const calc=useMemo(()=>{
  if(!data||from>to)return null;
@@ -70,8 +71,10 @@ export default function CompanyProfitBlock(){
  const forecastProfit=money(forecastRevenue-forecastCost);
  return {period,lifetime,forecastRows,forecastRevenue,forecastCost,forecastProfit,actualRevenue,jobCost,general,payroll,companyCost,actualRows,bills,activeMonths,warnings,rowWarnings,payrollConflict};
  },[data,from,to]);
- const complete=async(j:ProfitJob,checked:boolean)=>{if(!j.quoteId)return;const {error}=await supabase.from('profit_job_closures').upsert({quote_id:j.quoteId,costs_complete:checked,updated_at:new Date().toISOString()});if(error)return toast.error(error.message);toast.success('Chiusura costi aggiornata');void refetch();setJob(null);};
- const snapshot=async(j:ProfitJob)=>{if(!j.quoteId||!data)return;const q=await supabase.from('quotes').select('quote_data').eq('id',j.quoteId).single();if(q.error)return toast.error(q.error.message);const d=(q.data.quote_data||{}) as any;const {error}=await supabase.from('quotes').update({quote_data:{...d,contabilita:{...d.contabilita,snapshot:{...j.estimate,capturedAt:new Date().toISOString()}}}}).eq('id',j.quoteId);if(error)return toast.error(error.message);toast.success('Stima storica confermata');void refetch();setJob(null);};
+ const complete=async(j:ProfitJob,checked:boolean)=>{if(!j.quoteId)return;const {error}=await supabase.from('profit_job_closures').upsert({quote_id:j.quoteId,costs_complete:checked,updated_at:new Date().toISOString()});if(error)return toast.error(error.message);toast.success('Chiusura costi aggiornata');void refetch();setJob(null);  return undefined;
+};
+ const snapshot=async(j:ProfitJob)=>{if(!j.quoteId||!data)return;const q=await supabase.from('quotes').select('quote_data').eq('id',j.quoteId).single();if(q.error)return toast.error(q.error.message);const d=(q.data.quote_data||{}) as any;const {error}=await supabase.from('quotes').update({quote_data:{...d,contabilita:{...d.contabilita,snapshot:{...j.estimate,capturedAt:new Date().toISOString()}}}}).eq('id',j.quoteId);if(error)return toast.error(error.message);toast.success('Stima storica confermata');void refetch();setJob(null);  return undefined;
+};
  if(error)return <section className="space-y-3"><h2 className="text-lg font-semibold">Utile aziendale</h2><p className="text-crm-danger">Dati economici non disponibili: {(error as Error).message}</p><Button variant="outline" onClick={()=>refetch()}>Riprova</Button></section>;
  const rows=mode==='forecast'?calc?.forecastRows||[]:calc?.actualRows||[];
  const profit=mode==='forecast'?calc?.forecastProfit||0:money((calc?.actualRevenue||0)-(calc?.jobCost||0));

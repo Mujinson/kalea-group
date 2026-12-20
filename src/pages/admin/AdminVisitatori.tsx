@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router-compat';
 import GlobeGL from 'react-globe.gl';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
@@ -86,7 +86,7 @@ const top = (items: (string | null)[], n = 8): [string, number][] => {
 export default function AdminVisitatori() {
   const [params, setParams] = useSearchParams();
   const range = RANGES[params.get('r') ?? '7'] ? params.get('r') ?? '7' : '7';
-  const since = useMemo(() => new Date(Date.now() - RANGES[range].hours * 3600_000).toISOString(), [range]);
+  const since = useMemo(() => new Date(Date.now() - RANGES[range]!.hours * 3600_000).toISOString(), [range]);
 
   const { data: visits = [], isLoading, error } = useQuery({
     queryKey: ['site-visits', range],
@@ -153,7 +153,7 @@ export default function AdminVisitatori() {
         <TopList title="Pagine più viste" rows={top(visits.map((v) => v.path), 5)} />
         <TopList title="Provenienza" rows={top(visits.map((v) => v.referrer_host ?? 'Diretto'), 5)} />
         <TopList title="Dispositivi" rows={top(visits.map((v) => v.device), 3)} />
-        <Panel title="Attività recente" aside={<span className="text-[11px] rounded bg-muted px-1.5 py-0.5">live</span>}>
+        <Panel title="Attività recente" aside={<span className="text-[11px] rounded-[0.25rem] bg-muted px-1.5 py-0.5">live</span>}>
           <div className="space-y-2.5 max-h-80 overflow-auto">
             {visits.slice(0, 25).map((v) => (
               <div key={v.id} className="flex gap-2 text-xs">

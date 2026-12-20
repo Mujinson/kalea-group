@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, Flame, Droplets, ShieldOff, Layers, AudioWaveform, Leaf, Heart, Home as HomeIcon, Building2, ShowerHead, ThermometerSun, Baby, PawPrint, Recycle, Shield, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/useTranslation";
 
 const MgoBook = () => {
@@ -24,7 +24,7 @@ const MgoBook = () => {
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !hasOpened) {
+        if (entry!.isIntersecting && !hasOpened) {
           setHasOpened(true);
         }
       },
@@ -324,7 +324,7 @@ const MgoBook = () => {
                     transition={{ duration: 0.3, delay: isFlipping ? 0.3 : 0 }}
                     className="h-full"
                   >
-                    {pages[currentSpread].left}
+                    {pages[currentSpread]!.left}
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -369,7 +369,7 @@ const MgoBook = () => {
                     transition={{ duration: 0.3, delay: isFlipping ? 0.3 : 0 }}
                     className="h-full"
                   >
-                    {pages[currentSpread].right}
+                    {pages[currentSpread]!.right}
                   </motion.div>
                 </AnimatePresence>
               </div>

@@ -121,7 +121,7 @@ export default function PricingKronos() {
     [catProdotti]
   );
 
-  const coeff   = SCONTI[scontoIdx].coeff;
+  const coeff   = SCONTI[scontoIdx]!.coeff;
   const mkCoeff = (usePrem ? markupPrem : markup) / 100;
 
 
@@ -192,7 +192,7 @@ export default function PricingKronos() {
               ))}
             </div>
             <div style={{ background: "#F1F5F9", borderRadius: 8, padding: "10px 14px", fontSize: 12, color: "#475569", lineHeight: 1.7 }}>
-              <strong style={{ color: "#1A1A1A" }}>{SCONTI[scontoIdx].label}</strong> · Coefficiente: <strong>{coeff.toFixed(3)}</strong><br />
+              <strong style={{ color: "#1A1A1A" }}>{SCONTI[scontoIdx]!.label}</strong> · Coefficiente: <strong>{coeff.toFixed(3)}</strong><br />
               Acquisti al <strong>{(coeff * 100).toFixed(1)}%</strong> del listino Kronos<br />
               Esempio 100€/mq listino → tuo costo <strong>{fmt2(100 * coeff)}</strong>
             </div>

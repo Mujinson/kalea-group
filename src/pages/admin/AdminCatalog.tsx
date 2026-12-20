@@ -171,7 +171,8 @@ const AdminCatalog = () => {
     }
     toast.success(`${toDeactivate.length} doppioni disattivati`);
     qc.invalidateQueries({ queryKey: ["catalog-products"] });
-  };
+    return undefined;
+};
 
 
   const openNew = () => {

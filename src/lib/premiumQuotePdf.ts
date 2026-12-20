@@ -11,7 +11,7 @@ function rgb(role: string): [number, number, number] {
   const values = getComputedStyle(probe).color.match(/[\d.]+/g)?.slice(0, 3).map(Number);
   probe.remove();
   if (!values || values.length !== 3) throw new Error(`Missing quote token: ${role}`);
-  return [values[0], values[1], values[2]];
+  return [values[0]!, values[1]!, values[2]!];
 }
 async function base64(url: string) {
   const response = await fetch(url);
@@ -34,9 +34,9 @@ async function image(url: string, trim = false, removeWhiteBackground = false) {
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const pixels = imageData.data;
     for (let i = 0; i < pixels.length; i += 4) {
-      const lightestChannel = Math.min(pixels[i], pixels[i + 1], pixels[i + 2]);
+      const lightestChannel = Math.min(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!);
       if (lightestChannel >= 242) pixels[i + 3] = 0;
-      else if (lightestChannel > 225) pixels[i + 3] = Math.round(pixels[i + 3] * (242 - lightestChannel) / 17);
+      else if (lightestChannel > 225) pixels[i + 3] = Math.round(pixels[i + 3]! * (242 - lightestChannel) / 17);
     }
     ctx.putImageData(imageData, 0, 0);
   }
@@ -45,7 +45,7 @@ async function image(url: string, trim = false, removeWhiteBackground = false) {
     let left = canvas.width, top = canvas.height, right = 0, bottom = 0;
     for (let yy = 0; yy < canvas.height; yy++) for (let xx = 0; xx < canvas.width; xx++) {
       const i = (yy * canvas.width + xx) * 4;
-      if (pixels[i + 3] > 20 && Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) < 235) {
+      if (pixels[i + 3]! > 20 && Math.min(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!) < 235) {
         left = Math.min(left, xx); right = Math.max(right, xx); top = Math.min(top, yy); bottom = Math.max(bottom, yy);
       }
     }
@@ -70,7 +70,7 @@ export async function buildPremiumQuotePdf(root: HTMLElement): Promise<jsPDF> {
   if (!logoElement) throw new Error('Logo originale non disponibile');
   const logo = await image(logoElement.src, true);
   const logoH = 42 * logo.height / logo.width;
-  const number = root.dataset.quoteNumber || '';
+  const number = root.dataset['quoteNumber'] || '';
   let y = TOP;
   const newPage = () => { doc.addPage(); y = TOP; };
   const ensure = (height: number) => { if (y + height > BOTTOM && y > TOP) newPage(); };
@@ -131,7 +131,7 @@ export async function buildPremiumQuotePdf(root: HTMLElement): Promise<jsPDF> {
       } else {
         for (let i=0;i<3;i++) doc.lines([[4,-2],[4,2],[-4,2],[-4,-2]],20,detailY-3+i*1.5,[1,1],'S',true);
       }
-      detailY += print(lines[0],33.5,detailY,10,77,'bold') + 2;
+      detailY += print(lines[0]!,33.5,detailY,10,77,'bold') + 2;
       detailY += print(lines.slice(1).join('\n'),33.5,detailY,9,77) + 7;
       doc.line(16.5,start-5,16.5,detailY-9);
     }
@@ -246,13 +246,13 @@ export async function buildPremiumQuotePdf(root: HTMLElement): Promise<jsPDF> {
       const head = Array.from(table.querySelectorAll('thead th')).map(cell => (cell as HTMLElement).innerText);
       const body = Array.from(table.querySelectorAll<HTMLTableRowElement>('tbody tr')).map(row => {
         const cells = Array.from(row.cells);
-        if (cells.length === 1) return [{ content: cells[0].innerText, colSpan: 4, styles: { fillColor: taupe, fontStyle: 'bold' as const, textColor: ink } }];
+        if (cells.length === 1) return [{ content: cells[0]!.innerText, colSpan: 4, styles: { fillColor: taupe, fontStyle: 'bold' as const, textColor: ink } }];
         return cells.map(cell => cell.innerText);
       });
       // Do not print an orphan table header/section when the first real row must move.
       doc.setFont('Quote', 'normal'); doc.setFontSize(8.5);
       const firstRow = table.querySelector<HTMLTableRowElement>('tbody tr:has(td:nth-child(2))');
-      const firstLines = firstRow ? (doc.splitTextToSize(firstRow.cells[0].innerText, 85) as string[]).length : 1;
+      const firstLines = firstRow ? (doc.splitTextToSize(firstRow.cells[0]!.innerText, 85) as string[]).length : 1;
       ensure(Math.min(220, firstLines * 4.45 + 21));
       autoTable(doc, { startY: y, head: [head], body, theme: 'plain',
         margin: { top: TOP, left: M, right: M, bottom: H - BOTTOM }, showHead: 'everyPage', rowPageBreak: 'avoid',
@@ -392,7 +392,7 @@ export async function buildPremiumQuotePdf(root: HTMLElement): Promise<jsPDF> {
           by += 6;
         }
         for (let bi = 1; bi < bankLines.length; bi++) {
-          const lineEl = bankLines[bi];
+          const lineEl = bankLines[bi]!;
           const raw = lineEl.innerText.trim();
           if (!raw) continue;
           if (bi === 1) {

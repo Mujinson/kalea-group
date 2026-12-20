@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowUpRight } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import SEOHead from "@/components/SEOHead";
@@ -78,7 +78,7 @@ const ChiSiamo = () => {
         </div>
         <HorizontalGallery label={c.offerGallery}>
           {surfaces.map((card, i) => (
-            <Link key={card.link} to={card.link} draggable={false}
+            <Link key={card.link} to={card.link ?? "#"} draggable={false}
               className="group relative block aspect-[3/4] w-[78vw] shrink-0 snap-center overflow-hidden rounded-[24px] bg-kalea-cream/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-kalea-tan sm:w-[46vw] lg:w-[30vw] xl:w-[26vw]">
               <img src={card.image} alt={card.title} loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none" />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/10 to-transparent" />

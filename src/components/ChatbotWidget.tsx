@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import { useTranslation } from "@/i18n/useTranslation";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { chatbotPageLink } from "@/lib/chatbotLinks";
 
 interface Message {
@@ -41,7 +41,7 @@ const ChatbotWidget = () => {
   }, [isOpen]);
 
   useEffect(() => {
-    setMessages(previous => previous.length === 1 && previous[0].role === 'assistant'
+    setMessages(previous => previous.length === 1 && previous[0]!.role === 'assistant'
       ? [{ role: 'assistant', content: t('chatbot.greeting') }]
       : previous);
   }, [language, t]);

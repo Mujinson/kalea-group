@@ -136,7 +136,7 @@ export default function PricingExterno() {
     [catAccessori]
   );
 
-  const coeff = SCONTI[settings.scontoIdx].coeff;
+  const coeff = SCONTI[settings.scontoIdx]!.coeff;
   const markup = settings.markup;
   const selected = PAVIMENTI.find(p => p.id === selectedId);
 

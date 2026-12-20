@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { z } from "zod";
 import { Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";

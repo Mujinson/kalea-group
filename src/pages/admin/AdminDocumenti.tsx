@@ -99,21 +99,24 @@ export default function AdminDocumenti() {
       setOpen(false); load();
     } catch (e: any) { toast.error(e.message || 'Errore'); }
     finally { setSaving(false); }
-  };
+    return undefined;
+};
 
   const download = async (d: Doc) => {
     if (!d.file_path) return;
     const { data, error } = await supabase.storage.from('company-documents').createSignedUrl(d.file_path, 120);
     if (error) return toast.error(error.message);
     window.open(data.signedUrl, '_blank');
-  };
+    return undefined;
+};
   const remove = async (d: Doc) => {
     if (!confirm(`Eliminare "${d.title}"?`)) return;
     if (d.file_path) await supabase.storage.from('company-documents').remove([d.file_path]);
     const { error } = await supabase.from('company_documents').delete().eq('id', d.id);
     if (error) return toast.error(error.message);
     toast.success('Documento eliminato'); load();
-  };
+    return undefined;
+};
 
   const curCat = DOC_CATEGORIES.find((c) => c.key === form.category);
   const catLabel = (k: string) => DOC_CATEGORIES.find((c) => c.key === k)?.label || k;

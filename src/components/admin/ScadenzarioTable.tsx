@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Card, CardContent } from '@/components/ui/card';
 import { StatusPill } from '@/components/admin/crm-ui';
 import { DataTable } from '@/components/admin/DataTable';

@@ -7,16 +7,16 @@ function solve(A: number[][], b: number[]): number[] {
   const M = A.map((r, i) => [...r, b[i]]);
   for (let c = 0; c < n; c++) {
     let p = c;
-    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
-    [M[c], M[p]] = [M[p], M[c]];
-    if (Math.abs(M[c][c]) < 1e-12) throw new Error("degenerate");
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r]![c]!) > Math.abs(M[p]![c]!)) p = r;
+    [M[c]!, M[p]!] = [M[p]!, M[c]!];
+    if (Math.abs(M[c]![c]!) < 1e-12) throw new Error("degenerate");
     for (let r = 0; r < n; r++) {
       if (r === c) continue;
-      const f = M[r][c] / M[c][c];
-      for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k];
+      const f = M[r]![c]! / M[c]![c]!;
+      for (let k = c; k <= n; k++) M[r]![k]! -= f * M[c]![k]!;
     }
   }
-  return M.map((r, i) => r[n] / r[i]);
+  return M.map((r, i) => r[n]! / r[i]!);
 }
 
 /** Homography mapping src[i] -> dst[i] (4 points). */
@@ -24,8 +24,8 @@ export function computeHomography(src: Pt[], dst: Pt[]): Mat3 {
   const A: number[][] = [];
   const b: number[] = [];
   for (let i = 0; i < 4; i++) {
-    const { x, y } = src[i];
-    const { x: u, y: v } = dst[i];
+    const { x, y } = src[i]!;
+    const { x: u, y: v } = dst[i]!;
     A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
     A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
   }
@@ -33,16 +33,16 @@ export function computeHomography(src: Pt[], dst: Pt[]): Mat3 {
 }
 
 export function applyHomography(H: Mat3, p: Pt): Pt {
-  const w = H[6] * p.x + H[7] * p.y + H[8];
-  return { x: (H[0] * p.x + H[1] * p.y + H[2]) / w, y: (H[3] * p.x + H[4] * p.y + H[5]) / w };
+  const w = H[6]! * p.x + H[7]! * p.y + H[8]!;
+  return { x: (H[0]! * p.x + H[1]! * p.y + H[2]!) / w, y: (H[3]! * p.x + H[4]! * p.y + H[5]!) / w };
 }
 
 export function invert3(m: Mat3): Mat3 {
   const [a, b, c, d, e, f, g, h, i] = m;
-  const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
-  const det = a * A + b * B + c * C;
+  const A = e! * i! - f! * h!, B = -(d! * i! - f! * g!), C = d! * h! - e! * g!;
+  const det = a! * A + b! * B + c! * C;
   if (Math.abs(det) < 1e-14) throw new Error("singular");
-  const inv = [A, -(b * i - c * h), b * f - c * e, B, a * i - c * g, -(a * f - c * d), C, -(a * h - b * g), a * e - b * d];
+  const inv = [A, -(b! * i! - c! * h!), b! * f! - c! * e!, B, a! * i! - c! * g!, -(a! * f! - c! * d!), C, -(a! * h! - b! * g!), a! * e! - b! * d!];
   return inv.map((v) => v / det);
 }
 
@@ -64,11 +64,11 @@ export function metricHomography(quad: Pt[], W: number, H: number, camH = 1.4, f
   // points in camera-normalised coords (K^-1 p)
   const P = quad.map((q) => [(q.x * W - cx) / f, (q.y * H - cy) / f, 1] as V3);
   const [tl, tr, br, bl] = P;
-  const vpDepth = cross(cross(tl, bl), cross(tr, br)); // direction of side edges
-  const vpAcross = cross(cross(tl, tr), cross(bl, br));
+  const vpDepth = cross(cross(tl!, bl!), cross(tr!, br!)); // direction of side edges
+  const vpAcross = cross(cross(tl!, tr!), cross(bl!, br!));
   let n = norm(cross(vpDepth, vpAcross)); // horizon line in normalised coords == plane normal
   if (!isFinite(n[0]) || Math.abs(n[1]) < 0.05) return null; // looking straight down or degenerate
-  const c: V3 = norm([(tl[0] + tr[0] + br[0] + bl[0]) / 4, (tl[1] + tr[1] + br[1] + bl[1]) / 4, 1]);
+  const c: V3 = norm([(tl![0] + tr![0] + br![0] + bl![0]) / 4, (tl![1] + tr![1] + br![1] + bl![1]) / 4, 1]);
   if (dot(n, c) < 0) n = [-n[0], -n[1], -n[2]];
   // depth axis: vanishing direction, projected onto plane, pointing away from camera
   let e1 = norm(vpDepth);
@@ -79,6 +79,6 @@ export function metricHomography(quad: Pt[], W: number, H: number, camH = 1.4, f
   const Kinv = [1 / f, 0, -cx / f, 0, 1 / f, -cy / f, 0, 0, 1];
   const S = [W, 0, 0, 0, H, 0, 0, 0, 1];
   const R = [camH * e2[0], camH * e2[1], camH * e2[2], -camH * e1[0], -camH * e1[1], -camH * e1[2], n[0], n[1], n[2]];
-  const mul = (a: number[], b: number[]) => { const o = new Array(9).fill(0); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let t = 0; t < 3; t++) o[i * 3 + j] += a[i * 3 + t] * b[t * 3 + j]; return o; };
+  const mul = (a: number[], b: number[]) => { const o = new Array(9).fill(0); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let t = 0; t < 3; t++) o[i * 3 + j] += a[i * 3 + t]! * b[t * 3 + j]!; return o; };
   return mul(mul(R, Kinv), S);
 }

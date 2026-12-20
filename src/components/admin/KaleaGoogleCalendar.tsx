@@ -162,14 +162,14 @@ export default function KaleaGoogleCalendar() {
             <button
               type="button"
               onClick={() => setView('mese')}
-              className={`px-2 py-1 text-xs font-medium rounded ${view === 'mese' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground'}`}
+              className={`px-2 py-1 text-xs font-medium rounded-[0.25rem] ${view === 'mese' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground'}`}
             >
               Mese
             </button>
             <button
               type="button"
               onClick={() => setView('lista')}
-              className={`px-2 py-1 text-xs font-medium rounded inline-flex items-center gap-1 ${view === 'lista' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground'}`}
+              className={`px-2 py-1 text-xs font-medium rounded-[0.25rem] inline-flex items-center gap-1 ${view === 'lista' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground'}`}
             >
               <List className="w-3 h-3" /> Lista
             </button>
@@ -181,7 +181,7 @@ export default function KaleaGoogleCalendar() {
             href="https://calendar.google.com/calendar/u/0/r"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded border"
+            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded-[0.25rem] border"
           >
             Google <ExternalLink className="w-3 h-3" />
           </a>
@@ -254,7 +254,7 @@ export default function KaleaGoogleCalendar() {
                     {dayEvents.slice(0, 2).map((ev) => (
                       <span
                         key={ev.id}
-                        className="w-1.5 h-1.5 sm:w-full sm:h-auto sm:px-1 sm:py-0.5 rounded-full sm:rounded text-[10px] leading-tight truncate bg-primary/80 sm:bg-primary/10 sm:text-primary font-medium"
+                        className="w-1.5 h-1.5 sm:w-full sm:h-auto sm:px-1 sm:py-0.5 rounded-full sm:rounded-[0.25rem] text-[10px] leading-tight truncate bg-primary/80 sm:bg-primary/10 sm:text-primary font-medium"
                         title={ev.summary}
                       >
                         <span className="hidden sm:inline">{ev.summary}</span>

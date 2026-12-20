@@ -29,7 +29,8 @@ const TelegramSection = () => {
     if (error) return toast.error('Errore aggiornamento');
     toast.success(approved ? 'Chat autorizzata' : 'Autorizzazione revocata');
     qc.invalidateQueries({ queryKey: ['telegram-chats'] });
-  };
+    return undefined;
+};
 
   const setupWebhook = async () => {
     const t = toast.loading('Collego il bot Telegram…');

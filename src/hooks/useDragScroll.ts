@@ -138,13 +138,13 @@ export const useDragScroll = (options: UseDragScrollOptions = {}) => {
     if (!containerRef.current) return;
     pauseAutoScroll();
     setIsDragging(true);
-    startXRef.current = e.touches[0].pageX;
+    startXRef.current = e.touches[0]!.pageX;
     scrollLeftRef.current = containerRef.current.scrollLeft;
   }, [pauseAutoScroll]);
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
     if (!isDragging || !containerRef.current) return;
-    const x = e.touches[0].pageX;
+    const x = e.touches[0]!.pageX;
     const walk = (startXRef.current - x) * 1.5;
     containerRef.current.scrollLeft = scrollLeftRef.current + walk;
   }, [isDragging]);

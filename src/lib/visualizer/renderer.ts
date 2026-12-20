@@ -138,7 +138,7 @@ export class FloorRenderer {
     gl.uniform1i(u("uPhoto"), 0); gl.uniform1i(u("uMask"), 1); gl.uniform1i(u("uFloor"), 2); gl.uniform1i(u("uShade"), 3);
     // mat3 column-major: transpose row-major H
     const H = o.H;
-    gl.uniformMatrix3fv(u("uH"), false, [H[0], H[3], H[6], H[1], H[4], H[7], H[2], H[5], H[8]]);
+    gl.uniformMatrix3fv(u("uH"), false, [H[0]!, H[3]!, H[6]!, H[1]!, H[4]!, H[7]!, H[2]!, H[5]!, H[8]!]);
     gl.uniform1f(u("uTile"), o.tileM);
     gl.uniform1f(u("uAspect"), this.floorAspect);
     gl.uniform1f(u("uRot"), (o.rotDeg * Math.PI) / 180);

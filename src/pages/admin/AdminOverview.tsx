@@ -2,14 +2,14 @@ import { useSitesFinancials } from '@/hooks/useSitesFinancials';
 import { groupFinancials } from '@/lib/siteFinancials';
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { isQuoteWon, isQuoteLost, isQuotePending, dedupeWonQuotes } from '@/lib/quoteStatus';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { isSiteActive, normalizeSiteStatus } from "@/lib/siteStatus";
 import { supabase } from '@/integrations/supabase/client';
 import { useRealtimeSubscription } from '@/hooks/useRealtimeSubscription';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { computeRevenueSummary } from '@/lib/revenueSources';
-import { OUTCOME_META, type AttendanceOverrideRow, type SiteTravelSettings } from '@/lib/siteEconomics';
+import { OUTCOME_META, type EconomicsOutcome, type AttendanceOverrideRow, type SiteTravelSettings } from '@/lib/siteEconomics';
 import FinanceOverviewBlock from '@/components/admin/FinanceOverviewBlock';
 import RevenueFunnelBlock from '@/components/admin/RevenueFunnelBlock';
 import CrewCostDashboardBlock from '@/components/admin/CrewCostDashboardBlock';
@@ -472,7 +472,7 @@ const AdminOverview = () => {
         raw === 'hot' ? 'in_trattativa' : raw === 'qualified' ? 'preventivo_inviato' :
         raw === 'won' || raw === 'converted' ? 'cliente' :
         raw === 'lost' ? 'perso' : 'nuovo';
-      counts[mapped]++;
+      counts[mapped]!++;
     });
     return { counts, total: leads.length };
   }, [leads]);
@@ -509,7 +509,7 @@ const AdminOverview = () => {
   }, [inventory]);
 
   const pagScaduti = useMemo(() => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toISOString().split('T')[0]!;
     return paymentSchedules.filter(p => !p.is_paid && p.due_date < today).length;
   }, [paymentSchedules]);
 
@@ -594,25 +594,25 @@ const AdminOverview = () => {
       const cs = resolveSiteDates(c).start;
       if (cs) {
         const d = new Date(cs);
-        if (byDay[key(d)]) byDay[key(d)].push({ type: 'cantiere', label: `▶ ${c.title}`, color: '#4F46E5' });
+        if (byDay[key(d)]) byDay[key(d)]!.push({ type: 'cantiere', label: `▶ ${c.title}`, color: '#4F46E5' });
       }
     });
     paymentSchedules.forEach(p => {
       if (!p.is_paid && p.due_date) {
         const d = new Date(p.due_date);
-        if (byDay[key(d)]) byDay[key(d)].push({ type: 'pagamento', label: `€ ${eurShort(Number(p.amount || 0))}`, color: '#C0392B' });
+        if (byDay[key(d)]) byDay[key(d)]!.push({ type: 'pagamento', label: `€ ${eurShort(Number(p.amount || 0))}`, color: '#C0392B' });
       }
     });
     appointments.forEach(a => {
       if (a.appointment_date) {
         const d = new Date(a.appointment_date);
-        if (byDay[key(d)]) byDay[key(d)].push({ type: 'appuntamento', label: a.title || 'Appuntamento', color: '#3b82f6' });
+        if (byDay[key(d)]) byDay[key(d)]!.push({ type: 'appuntamento', label: a.title || 'Appuntamento', color: '#3b82f6' });
       }
     });
     reminders.forEach(r => {
       if (!r.is_completed && r.reminder_date) {
         const d = new Date(r.reminder_date);
-        if (byDay[key(d)]) byDay[key(d)].push({ type: 'lead', label: r.title || 'Follow-up', color: '#16a34a' });
+        if (byDay[key(d)]) byDay[key(d)]!.push({ type: 'lead', label: r.title || 'Follow-up', color: '#16a34a' });
       }
     });
     return byDay;
@@ -799,15 +799,15 @@ const AdminOverview = () => {
                       </td>
                       <td className="py-2 px-2 text-right tabular-nums font-medium">{eur(eco.netRevenue)}</td>
                       <td className="py-2 px-2 text-right tabular-nums text-orange-600">{eur(eco.totalCost)}</td>
-                      <td className={`py-2 px-2 text-right tabular-nums font-semibold ${OUTCOME_META[eco.netOutcome].textClass}`}>
+                      <td className={`py-2 px-2 text-right tabular-nums font-semibold ${OUTCOME_META[eco.netOutcome as EconomicsOutcome].textClass}`}>
                         {eur(eco.netProfit)}
                       </td>
-                      <td className={`py-2 px-2 text-right tabular-nums font-semibold ${OUTCOME_META[eco.outcomeWithPlanned].textClass}`}>
+                      <td className={`py-2 px-2 text-right tabular-nums font-semibold ${OUTCOME_META[eco.outcomeWithPlanned as EconomicsOutcome].textClass}`}>
                         {eur(eco.marginWithPlanned)}
                       </td>
                       <td className="py-2 pl-2 text-right">
-                        <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${OUTCOME_META[eco.outcome].badgeClass}`}>
-                          {OUTCOME_META[eco.outcome].label}
+                        <span className={`inline-block px-2 py-0.5 rounded-[0.25rem] text-[10px] font-semibold ${OUTCOME_META[eco.outcome as EconomicsOutcome].badgeClass}`}>
+                          {OUTCOME_META[eco.outcome as EconomicsOutcome].label}
                         </span>
                       </td>
                     </tr>
@@ -871,7 +871,7 @@ const AdminOverview = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {showCom && (
           <BigKPI label="Lead Pipeline" value={leadPipeline.total} variant="light"
-            sub={`${leadPipeline.counts.in_trattativa || 0} in trattativa`}
+            sub={`${leadPipeline.counts['in_trattativa'] || 0} in trattativa`}
             icon={Users} onClick={() => navigate('/admin/leads')}>
             <div className="mt-2 flex h-1.5 rounded-full overflow-hidden bg-[var(--crm-bg-soft)]">
               {PIPELINE_STAGES.map((s, i) => {
@@ -1044,7 +1044,7 @@ const AdminOverview = () => {
                 }[a.type];
                 const Icon = cfg.icon;
                 return (
-                  <button key={i} onClick={a.onClick} className="w-full text-left flex items-center gap-2.5 py-1 hover:bg-[var(--crm-bg-soft)] px-1 rounded">
+                  <button key={i} onClick={a.onClick} className="w-full text-left flex items-center gap-2.5 py-1 hover:bg-[var(--crm-bg-soft)] px-1 rounded-[0.25rem]">
                     <div className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center" style={{ background: cfg.bg }}>
                       <Icon className="w-3.5 h-3.5" style={{ color: cfg.color }} />
                     </div>
@@ -1060,9 +1060,9 @@ const AdminOverview = () => {
           ) : <Empty msg="Nessuna attività" />}
         </Panel>
 
-        <Panel title={`Settimana · ${format(weekDays[0], 'd MMM', { locale: it })} → ${format(weekDays[6], 'd MMM', { locale: it })}`}
+        <Panel title={`Settimana · ${format(weekDays[0]!, 'd MMM', { locale: it })} → ${format(weekDays[6]!, 'd MMM', { locale: it })}`}
           right={
-            <button onClick={() => navigate('/admin/planner')} className="text-[10px] uppercase tracking-wider font-bold px-2 py-1 rounded hover:bg-muted/50 flex items-center gap-1" style={{ color: '#3B82F6' }}>
+            <button onClick={() => navigate('/admin/planner')} className="text-[10px] uppercase tracking-wider font-bold px-2 py-1 rounded-[0.25rem] hover:bg-muted/50 flex items-center gap-1" style={{ color: '#3B82F6' }}>
               <CalIcon className="w-3 h-3" /> Apri Planner Operativo →
             </button>
           } className="lg:col-span-3">
@@ -1133,7 +1133,7 @@ function StatoBadge({ stato }: { stato: string }) {
     rifiutato: { bg: '#fee2e2', c: '#b91c1c', l: 'RIF' },
     bozza: { bg: '#f3f4f6', c: '#4b5563', l: 'BOZ' },
   };
-  const s = m[stato] || m.bozza;
+  const s = m[stato] || m['bozza']!;
   return <span style={{ fontSize: 9, padding: '1px 4px', borderRadius: 2, background: s.bg, color: s.c, fontWeight: 800, letterSpacing: '0.05em' }}>{s.l}</span>;
 }
 

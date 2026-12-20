@@ -205,7 +205,7 @@ export function summarizeDay(entries: TimeEntry[]): DailySummary {
   if (sorted.length === 0) {
     return { totalMinutes: 0, workMinutes: 0, pauseMinutes: 0, siteMinutes: 0, travelMinutes: 0, firstAt: null, lastAt: null };
   }
-  const lastEventAt = sorted[sorted.length - 1].event_at;
+  const lastEventAt = sorted[sorted.length - 1]!.event_at;
   const lastTs = new Date(lastEventAt).getTime();
 
   let pause = 0;
@@ -230,8 +230,8 @@ export function summarizeDay(entries: TimeEntry[]): DailySummary {
   if (siteStart != null) site += Math.max(0, (lastTs - siteStart) / 60000);
   // una pausa aperta non viene conteggiata (nessuna fine pausa registrata)
 
-  const first = sorted.find((e) => e.event_type === 'start_home') || sorted[0];
-  const last = [...sorted].reverse().find((e) => e.event_type === 'arrive_home') || sorted[sorted.length - 1];
+  const first = sorted.find((e) => e.event_type === 'start_home') || sorted[0]!;
+  const last = [...sorted].reverse().find((e) => e.event_type === 'arrive_home') || sorted[sorted.length - 1]!;
 
   // Viaggio = casa → primo arrivo cantiere + ultima uscita cantiere → casa
   const firstSite = sorted.find((e) => e.event_type === 'arrive_site');

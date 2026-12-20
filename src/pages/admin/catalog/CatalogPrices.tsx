@@ -21,7 +21,7 @@ type Product = {
   collection: string | null;
   format: string | null;
   category_id: string | null;
-  category?: string | null;
+  category?: string | null | undefined;
   product_type: string | null;
   list_price: number | null;
   supplier_discount_percentage: number | null;
@@ -155,7 +155,7 @@ export default function CatalogPrices() {
     if (isSame) return;
 
     setSaving(s => ({ ...s, [id]: true }));
-    const { error } = await supabase.from('catalog_products').update(patch).eq('id', id);
+    const { error } = await supabase.from('catalog_products').update(patch as never).eq('id', id);
     setSaving(s => { const n = { ...s }; delete n[id]; return n; });
     if (error) {
       toast.error('Salvataggio fallito: ' + error.message);
@@ -285,7 +285,7 @@ export default function CatalogPrices() {
       for (let i = 0; i < last.length; i += 20) {
         const chunk = last.slice(i, i + 20);
         await Promise.all(chunk.map(u =>
-          supabase.from('catalog_products').update(u.patch).eq('id', u.id)
+          supabase.from('catalog_products').update(u.patch as never).eq('id', u.id)
         ));
       }
       setRows(prev => prev.map(r => {
@@ -601,7 +601,7 @@ function PriceRow({
         const v = e.target.value === '' ? null : Number(e.target.value);
         onSave({ [key]: v } as any, { [key]: row[key] } as any);
       }}
-      className="w-24 text-right px-2 py-1 rounded border border-[rgba(59,35,20,0.12)] text-[13px] bg-white focus:outline-none focus:ring-2 focus:ring-[#C8A96E]/40"
+      className="w-24 text-right px-2 py-1 rounded-[0.25rem] border border-[rgba(59,35,20,0.12)] text-[13px] bg-white focus:outline-hidden focus:ring-2 focus:ring-[#C8A96E]/40"
     />
   );
 

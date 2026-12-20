@@ -19,7 +19,7 @@ export function expiryStatus(expiry: string | null | undefined, today: Date = ne
   if (!expiry) return 'none';
   const t = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const [y, m, d] = expiry.slice(0, 10).split('-').map(Number);
-  const days = Math.round((new Date(y, m - 1, d).getTime() - t) / 86400000);
+  const days = Math.round((new Date(y!, m! - 1, d).getTime() - t) / 86400000);
   if (days < 0) return 'expired';
   if (days <= EXPIRING_DAYS) return 'expiring';
   return 'valid';

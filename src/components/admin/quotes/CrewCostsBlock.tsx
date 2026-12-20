@@ -20,7 +20,7 @@ export function useCrewSettings() {
 }
 
 export default function CrewCostsBlock({ trip, onChange, settings, defaultDestination, defaultMq }: {
-  trip: CrewTrip; onChange: (t: CrewTrip) => void; settings: CrewSettings; defaultDestination?: string; defaultMq?: number;
+  trip: CrewTrip; onChange: (t: CrewTrip) => void; settings: CrewSettings; defaultDestination?: string | undefined; defaultMq?: number | undefined;
 }) {
   const [loading, setLoading] = useState(false);
   const t: CrewTrip = {
@@ -48,7 +48,8 @@ export default function CrewCostsBlock({ trip, onChange, settings, defaultDestin
     set({ destination: dest, kmOneWay: data.kmOneWay, minutesOneWay: data.minutesOneWay, ...(data.tollKnown ? { tollOneWay: data.tollOneWay } : {}) });
     if (data.tollKnown) toast.success(`${data.kmOneWay} km · ${data.minutesOneWay} min · pedaggio ${eur(data.tollOneWay)} sola andata${data.tollSource === 'stima_km' ? ` (stima: ${data.tollKm} km di autostrada × ${settings.toll_eur_km} €/km)` : ''}`);
     else toast.warning(`${data.kmOneWay} km · ${data.minutesOneWay} min. Percorso senza autostrade a pedaggio.`);
-  };
+    return undefined;
+};
 
   const inp: React.CSSProperties = { width: 80, padding: "4px 6px", border: "1px solid #E6E9F0", borderRadius: 6, fontSize: 12, textAlign: "right" };
   const lab: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 4, fontSize: 11, color: "#64748B" };

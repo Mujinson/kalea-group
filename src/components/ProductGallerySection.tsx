@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useTranslation } from "@/i18n/useTranslation";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -46,14 +46,14 @@ const resolveImageUrl = (url: string | undefined, fallback: string): string => {
 };
 
 const getProducts = (t: (key: string) => string, dbImages: Record<string, string>) => [
-  { id: 1, name: "Aurora", slug: "aurora", image: resolveImageUrl(dbImages.aurora, fallbackImages.aurora), tagline: t('colors.aurora.tagline') },
-  { id: 2, name: "Corteccia", slug: "corteccia", image: resolveImageUrl(dbImages.corteccia, fallbackImages.corteccia), tagline: t('colors.corteccia.tagline') },
-  { id: 3, name: "Sabbia", slug: "sabbia", image: resolveImageUrl(dbImages.sabbia, fallbackImages.sabbia), tagline: t('colors.sabbia.tagline') },
-  { id: 4, name: "Terram", slug: "terram", image: resolveImageUrl(dbImages.terram, fallbackImages.terram), tagline: t('colors.terram.tagline') },
-  { id: 5, name: "Velora", slug: "velora", image: resolveImageUrl(dbImages.velora, fallbackImages.velora), tagline: t('colors.velora.tagline') },
-  { id: 6, name: "Perla", slug: "perla", image: resolveImageUrl(dbImages.perla, fallbackImages.perla), tagline: t('colors.perla.tagline') },
-  { id: 7, name: "Silven", slug: "silven", image: resolveImageUrl(dbImages.silven, fallbackImages.silven), tagline: t('colors.silven.tagline') },
-  { id: 8, name: "Cenere", slug: "cenere", image: resolveImageUrl(dbImages.cenere, fallbackImages.cenere), tagline: t('colors.cenere.tagline') },
+  { id: 1, name: "Aurora", slug: "aurora", image: resolveImageUrl(dbImages["aurora"], fallbackImages["aurora"]!), tagline: t('colors.aurora.tagline') },
+  { id: 2, name: "Corteccia", slug: "corteccia", image: resolveImageUrl(dbImages["corteccia"], fallbackImages["corteccia"]!), tagline: t('colors.corteccia.tagline') },
+  { id: 3, name: "Sabbia", slug: "sabbia", image: resolveImageUrl(dbImages["sabbia"], fallbackImages["sabbia"]!), tagline: t('colors.sabbia.tagline') },
+  { id: 4, name: "Terram", slug: "terram", image: resolveImageUrl(dbImages["terram"], fallbackImages["terram"]!), tagline: t('colors.terram.tagline') },
+  { id: 5, name: "Velora", slug: "velora", image: resolveImageUrl(dbImages["velora"], fallbackImages["velora"]!), tagline: t('colors.velora.tagline') },
+  { id: 6, name: "Perla", slug: "perla", image: resolveImageUrl(dbImages["perla"], fallbackImages["perla"]!), tagline: t('colors.perla.tagline') },
+  { id: 7, name: "Silven", slug: "silven", image: resolveImageUrl(dbImages["silven"], fallbackImages["silven"]!), tagline: t('colors.silven.tagline') },
+  { id: 8, name: "Cenere", slug: "cenere", image: resolveImageUrl(dbImages["cenere"], fallbackImages["cenere"]!), tagline: t('colors.cenere.tagline') },
 ];
 
 interface ProductType {

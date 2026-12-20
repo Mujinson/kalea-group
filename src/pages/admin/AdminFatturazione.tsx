@@ -1,7 +1,7 @@
 import RevenueFunnelBlock from '@/components/admin/RevenueFunnelBlock';
 import { useState, useMemo, useEffect } from 'react';
 import { WON_QUOTE_STATUSES } from '@/lib/quoteStatus';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -350,8 +350,8 @@ function InvoiceDialog({ open, quote, onClose, onSaved }: any) {
     setScheme(v);
     const preset = TRANCHE_SCHEMES.find((s) => s.value === v);
     if (preset && preset.splits.length > 0) {
-      setTrancheType(preset.splits[0].type);
-      setPct(preset.splits[0].pct);
+      setTrancheType(preset.splits[0]!.type);
+      setPct(preset.splits[0]!.pct);
     }
   };
 
@@ -536,7 +536,7 @@ function PaymentDialog({ open, invoice, onClose, onSaved }: any) {
       tranche_type: trancheType || null,
       reference: reference || null,
       notes: notes || null,
-      recorded_by: user.user?.id,
+      recorded_by: user.user?.id ?? null,
     });
     setSaving(false);
     if (error) { toast.error(error.message); return; }

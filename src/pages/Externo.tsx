@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowUpRight, Search } from "lucide-react";
 import OutdoorWoodCollections, { outdoorWoodGroups } from "@/components/site/OutdoorWoodCollections";
 import { outdoorSelectionCollections } from "@/pages/OutdoorSelection";

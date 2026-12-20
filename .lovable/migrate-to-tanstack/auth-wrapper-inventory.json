@@ -1,0 +1,137 @@
+{
+ "library": "supabase",
+ "wrappers": [
+  {
+   "name": "AdminLayout",
+   "file": "src/pages/admin/AdminLayout.tsx",
+   "behavior": "Uses useAdminAuth to show a loading state, redirect unauthenticated or non-admin users, and render the nested Outlet only for an admin.",
+   "props": [],
+   "usages": [
+    {
+     "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+     "line": 256,
+     "openingTag": "<AdminLayout />",
+     "props": [],
+     "context": "<Route path=\"/admin\" element={<AdminLayout />}>"
+    }
+   ]
+  },
+  {
+   "name": "RoleAppLayout",
+   "file": "src/components/role-app/RoleAppLayout.tsx",
+   "behavior": "Uses useAdminAuth to show a loading state, redirect unauthenticated users, and render the nested Outlet only for a signed-in user with an allowed role.",
+   "props": [
+    {
+     "name": "allowedRoles",
+     "values": [
+      "{['operaio']}",
+      "{['ibrido']}",
+      "{['commerciale']}"
+     ],
+     "sources": [
+      "allowedRoles={['operaio']}",
+      "allowedRoles={['ibrido']}",
+      "allowedRoles={['commerciale']}"
+     ]
+    },
+    {
+     "name": "navItems",
+     "values": [
+      "{nav}"
+     ],
+     "sources": [
+      "navItems={nav}"
+     ]
+    },
+    {
+     "name": "title",
+     "values": [
+      "\"Posatore\"",
+      "\"Posatore · Commerciale\"",
+      "\"Commerciale\""
+     ],
+     "sources": [
+      "title=\"Posatore\"",
+      "title=\"Posatore · Commerciale\"",
+      "title=\"Commerciale\""
+     ]
+    }
+   ],
+   "usages": [
+    {
+     "file": "/tmp/migrate-to-tanstack/route-config-backups/src/pages/role-app/OperaioApp.tsx.bak",
+     "line": 197,
+     "openingTag": "<RoleAppLayout allowedRoles={['operaio']} navItems={nav} title=\"Posatore\" />",
+     "props": [
+      {
+       "name": "allowedRoles",
+       "value": "{['operaio']}",
+       "source": "allowedRoles={['operaio']}"
+      },
+      {
+       "name": "navItems",
+       "value": "{nav}",
+       "source": "navItems={nav}"
+      },
+      {
+       "name": "title",
+       "value": "\"Posatore\"",
+       "source": "title=\"Posatore\""
+      }
+     ],
+     "context": "<Route element={<RoleAppLayout allowedRoles={['operaio']} navItems={nav} title=\"Posatore\" />}>"
+    },
+    {
+     "file": "/tmp/migrate-to-tanstack/route-config-backups/src/pages/role-app/IbridoApp.tsx.bak",
+     "line": 25,
+     "openingTag": "<RoleAppLayout allowedRoles={['ibrido']} navItems={nav} title=\"Posatore · Commerciale\" />",
+     "props": [
+      {
+       "name": "allowedRoles",
+       "value": "{['ibrido']}",
+       "source": "allowedRoles={['ibrido']}"
+      },
+      {
+       "name": "navItems",
+       "value": "{nav}",
+       "source": "navItems={nav}"
+      },
+      {
+       "name": "title",
+       "value": "\"Posatore · Commerciale\"",
+       "source": "title=\"Posatore · Commerciale\""
+      }
+     ],
+     "context": "<Route element={<RoleAppLayout allowedRoles={['ibrido']} navItems={nav} title=\"Posatore · Commerciale\" />}>"
+    },
+    {
+     "file": "/tmp/migrate-to-tanstack/route-config-backups/src/pages/role-app/CommercialeApp.tsx.bak",
+     "line": 24,
+     "openingTag": "<RoleAppLayout allowedRoles={['commerciale']} navItems={nav} title=\"Commerciale\" />",
+     "props": [
+      {
+       "name": "allowedRoles",
+       "value": "{['commerciale']}",
+       "source": "allowedRoles={['commerciale']}"
+      },
+      {
+       "name": "navItems",
+       "value": "{nav}",
+       "source": "navItems={nav}"
+      },
+      {
+       "name": "title",
+       "value": "\"Commerciale\"",
+       "source": "title=\"Commerciale\""
+      }
+     ],
+     "context": "<Route element={<RoleAppLayout allowedRoles={['commerciale']} navItems={nav} title=\"Commerciale\" />}>"
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "RoleAppLayout usage hits in live src files were omitted where the same route-config file is represented by its backup.",
+  "CrmHostGate is host/path-based and does not check whether a user is signed in, so it is not included."
+ ]
+}

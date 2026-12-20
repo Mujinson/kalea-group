@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { Sparkles, Send, Loader2, X, ArrowUpRight, AlertCircle, RotateCcw, Mic, Square, Volume2, VolumeX, Repeat2, History, Paperclip, FileText, Receipt } from 'lucide-react';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
@@ -345,7 +345,7 @@ export default function AiAssistantBar() {
       ...t,
       streaming: false,
       risposta: righe || 'Nessuna fattura registrata.',
-      errore: !ok.length && ko.length ? 'Nessuna fattura registrata.' : undefined,
+      ...(!ok.length && ko.length ? { errore: 'Nessuna fattura registrata.' } : {}),
       riferimenti: ok.length ? [{ etichetta: 'Vedi le fatture fornitori', percorso: '/admin/fornitori' }] : [],
     } : t));
 
@@ -384,7 +384,7 @@ export default function AiAssistantBar() {
                   : "Chiedi all'assistente: incassi, preventivi, ore, cantieri…"
             }
             aria-label="Chiedi all'assistente AI"
-            className="flex-1 min-w-0 h-full bg-transparent text-[16px] sm:text-[13px] text-crm-ink placeholder:text-crm-ink-subtle outline-none"
+            className="flex-1 min-w-0 h-full bg-transparent text-[16px] sm:text-[13px] text-crm-ink placeholder:text-crm-ink-subtle outline-hidden"
           />
 
           {/* onda animata durante la registrazione */}
@@ -403,7 +403,7 @@ export default function AiAssistantBar() {
           )}
 
           {!input && !attiva && !voice.listening && (
-            <kbd className="hidden md:inline-block px-1.5 py-0.5 text-[10px] rounded bg-crm-bg-soft border border-crm-border text-crm-ink-subtle font-medium">
+            <kbd className="hidden md:inline-block px-1.5 py-0.5 text-[10px] rounded-[0.25rem] bg-crm-bg-soft border border-crm-border text-crm-ink-subtle font-medium">
               ⌘K
             </kbd>
           )}

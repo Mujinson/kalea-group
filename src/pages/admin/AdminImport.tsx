@@ -75,14 +75,14 @@ const AdminImport = () => {
         return;
       }
 
-      const headers = rows[0].map(h => h.toLowerCase().trim());
+      const headers = rows[0]!.map(h => h.toLowerCase().trim());
       const dataRows = rows.slice(1);
       
       let success = 0;
       const errors: string[] = [];
 
       for (let i = 0; i < dataRows.length; i++) {
-        const row = dataRows[i];
+        const row = dataRows[i]!;
         try {
           if (importType === 'sales') {
             await importSale(headers, row);
@@ -125,7 +125,7 @@ const AdminImport = () => {
     const salePrice = parseFloat(getValue('prezzo') || getValue('sale_price') || getValue('price') || '0');
     const channel = getValue('canale') || getValue('channel') || 'B2B';
     const customerName = getValue('cliente') || getValue('customer_name') || null;
-    const saleDate = getValue('data') || getValue('sale_date') || new Date().toISOString().split('T')[0];
+    const saleDate = getValue('data') || getValue('sale_date') || new Date().toISOString().split('T')[0]!;
 
     if (!quantitySqm || !salePrice) {
       throw new Error('Quantità e prezzo sono obbligatori');
@@ -153,7 +153,7 @@ const AdminImport = () => {
     const quantitySqm = parseFloat(getValue('quantita') || getValue('quantity_sqm') || getValue('mq') || '0');
     const purchaseCost = parseFloat(getValue('costo') || getValue('purchase_cost') || getValue('cost') || '0');
     const movementType = (getValue('tipo') || getValue('movement_type') || 'IN').toUpperCase();
-    const movementDate = getValue('data') || getValue('movement_date') || new Date().toISOString().split('T')[0];
+    const movementDate = getValue('data') || getValue('movement_date') || new Date().toISOString().split('T')[0]!;
 
     if (!quantitySqm || !purchaseCost) {
       throw new Error('Quantità e costo sono obbligatori');
@@ -328,12 +328,12 @@ const AdminImport = () => {
               <div className="space-y-1 text-sm">
                 <p className="font-medium mb-1">Colonne richieste:</p>
                 <div className="space-y-0.5">
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">prodotto</span> — tipo prodotto (MgO, CWC)</p>
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">quantita</span> — mq venduti</p>
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">prezzo</span> — prezzo €/mq</p>
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">canale</span> — B2B o B2C</p>
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">cliente</span> — nome cliente</p>
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">data</span> — data vendita (YYYY-MM-DD)</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">prodotto</span> — tipo prodotto (MgO, CWC)</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">quantita</span> — mq venduti</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">prezzo</span> — prezzo €/mq</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">canale</span> — B2B o B2C</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">cliente</span> — nome cliente</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">data</span> — data vendita (YYYY-MM-DD)</p>
                 </div>
               </div>
               <div className="bg-muted/40 p-3 rounded-lg text-xs font-mono leading-relaxed overflow-x-auto">
@@ -355,11 +355,11 @@ const AdminImport = () => {
               <div className="space-y-1 text-sm">
                 <p className="font-medium mb-1">Colonne richieste:</p>
                 <div className="space-y-0.5">
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">prodotto</span> — tipo prodotto (MgO, CWC)</p>
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">quantita</span> — mq movimentati</p>
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">costo</span> — costo acquisto €/mq</p>
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">tipo</span> — IN (ingresso) o OUT (uscita)</p>
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">data</span> — data movimento (YYYY-MM-DD)</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">prodotto</span> — tipo prodotto (MgO, CWC)</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">quantita</span> — mq movimentati</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">costo</span> — costo acquisto €/mq</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">tipo</span> — IN (ingresso) o OUT (uscita)</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">data</span> — data movimento (YYYY-MM-DD)</p>
                 </div>
               </div>
               <div className="bg-muted/40 p-3 rounded-lg text-xs font-mono leading-relaxed overflow-x-auto">
@@ -381,10 +381,10 @@ const AdminImport = () => {
               <div className="space-y-1 text-sm">
                 <p className="font-medium mb-1">Colonne richieste:</p>
                 <div className="space-y-0.5">
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">prodotto</span> — tipo prodotto (MgO, CWC)</p>
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">fob</span> — costo FOB €/mq</p>
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">dazi</span> — % dazi doganali</p>
-                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded text-xs">logistica</span> — costo logistica €/mq</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">prodotto</span> — tipo prodotto (MgO, CWC)</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">fob</span> — costo FOB €/mq</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">dazi</span> — % dazi doganali</p>
+                  <p><span className="font-mono bg-muted/60 px-1.5 py-0.5 rounded-[0.25rem] text-xs">logistica</span> — costo logistica €/mq</p>
                 </div>
               </div>
               <div className="bg-muted/40 p-3 rounded-lg text-xs font-mono leading-relaxed overflow-x-auto">

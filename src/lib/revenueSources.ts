@@ -40,9 +40,9 @@ export function revenueSources<S extends Schedule, I extends Invoice>(
 }
 
 export type RevenueSummaryOptions = {
-  today?: string;
+  today?: string | undefined;
   /** 'gross' (default) uses invoice.total; 'net' uses invoice.subtotal ?? invoice.total. */
-  basis?: 'gross' | 'net';
+  basis?: 'gross' | 'net' | undefined;
 };
 
 /**

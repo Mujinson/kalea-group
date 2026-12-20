@@ -14,14 +14,14 @@ import { fmtEur, VAT_RATES, PAYMENT_METHODS, COST_CATEGORIES } from '@/lib/finan
 interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  defaultSupplierId?: string;
-  invoice?: any | null;
+  defaultSupplierId?: string | undefined;
+  invoice?: any | null | undefined;
 }
 
 const empty = {
   supplier_id: '',
   invoice_number: '',
-  invoice_date: new Date().toISOString().split('T')[0],
+  invoice_date: new Date().toISOString().split('T')[0]!,
   due_date: '',
   subtotal: '',
   vat_rate: '22',
@@ -64,7 +64,7 @@ export function SupplierInvoiceDialog({ open, onOpenChange, defaultSupplierId, i
       setForm({
         supplier_id: invoice.supplier_id || '',
         invoice_number: invoice.invoice_number || '',
-        invoice_date: invoice.invoice_date || new Date().toISOString().split('T')[0],
+        invoice_date: invoice.invoice_date || new Date().toISOString().split('T')[0]!,
         due_date: invoice.due_date || '',
         subtotal: String(invoice.subtotal ?? ''),
         vat_rate: String(invoice.vat_rate ?? 22),

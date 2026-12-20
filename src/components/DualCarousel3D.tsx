@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/useTranslation";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState, useRef, useCallback } from "react";
@@ -54,7 +54,7 @@ const CarouselWheel = ({ planks, title, link, ctaText, direction, screenSize }: 
   const velocityRef = useRef(0);
   const lastXRef = useRef(0);
   const lastTimeRef = useRef(0);
-  const animationFrameRef = useRef<number>();
+  const animationFrameRef = useRef<number | undefined>(undefined);
   const dragStartedRef = useRef(false);
 
   const animateInertia = useCallback(() => {
@@ -175,9 +175,9 @@ const CarouselWheel = ({ planks, title, link, ctaText, direction, screenSize }: 
       onMouseLeave={handleDragEnd}
       onTouchStart={(e) => {
         e.stopPropagation();
-        handleDragStart(e.touches[0].clientX);
+        handleDragStart(e.touches[0]!.clientX);
       }}
-      onTouchMove={(e) => handleDragMove(e.touches[0].clientX)}
+      onTouchMove={(e) => handleDragMove(e.touches[0]!.clientX)}
       onTouchEnd={handleDragEnd}
     >
       {/* Product Title */}
@@ -265,7 +265,7 @@ const CarouselWheel = ({ planks, title, link, ctaText, direction, screenSize }: 
           }}
         >
           <span className="text-foreground/70 text-[10px] md:text-xs font-medium tracking-[0.18em] uppercase whitespace-nowrap">
-            {activePlank.name}
+            {activePlank!.name}
           </span>
         </div>
       </div>

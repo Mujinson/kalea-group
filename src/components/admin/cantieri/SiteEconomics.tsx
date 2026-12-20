@@ -234,7 +234,8 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
     const v = Number(totalDraft.replace(/\./g, '').replace(',', '.'));
     if (!Number.isFinite(v) || v < 0) return toast.error('Importo non valido');
     updateContract.mutate(v);
-  };
+    return undefined;
+};
 
   return (
     <>

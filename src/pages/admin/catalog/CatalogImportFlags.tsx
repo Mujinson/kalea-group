@@ -94,9 +94,9 @@ export default function CatalogImportFlags() {
       const hay = [
         r.product_match_hint,
         r.issue_note,
-        r.csv_row?.brand,
-        r.csv_row?.name,
-        r.csv_row?.format,
+        r.csv_row?.["brand"],
+        r.csv_row?.["name"],
+        r.csv_row?.["format"],
       ]
         .filter(Boolean)
         .join(" ")
@@ -133,14 +133,14 @@ export default function CatalogImportFlags() {
     setBulkBusy(true);
     const payload = targets.map((r) => {
       const csv = r.csv_row || {};
-      const priceBase = num(csv.prezzo_base_mq);
+      const priceBase = num(csv["prezzo_base_mq"]);
       return {
-        brand: (csv.brand || "").trim() || null,
-        name: (csv.name || "").trim() || "Prodotto importato",
-        format: (csv.format || "").trim() || null,
+        brand: (csv["brand"] || "").trim() || null,
+        name: (csv["name"] || "").trim() || "Prodotto importato",
+        format: (csv["format"] || "").trim() || null,
         price_base_sqm: priceBase,
-        price_over_pallet_sqm: num(csv.prezzo_oltre_paletta_mq),
-        price_over_3_pallets_sqm: num(csv.prezzo_oltre_3_palette_mq),
+        price_over_pallet_sqm: num(csv["prezzo_oltre_paletta_mq"]),
+        price_over_3_pallets_sqm: num(csv["prezzo_oltre_3_palette_mq"]),
         list_price: priceBase,
         is_active: true,
         unit_of_measure: "mq",
@@ -280,18 +280,18 @@ export default function CatalogImportFlags() {
                   return (
                     <tr key={r.id} className="border-b border-crm-border/60 hover:bg-crm-bg-soft">
                       <td className="px-4 py-3">
-                        <div className="font-medium text-crm-ink">{csv.name || "—"}</div>
-                        <div className="text-[11px] text-crm-ink-subtle">{csv.brand || "—"}</div>
+                        <div className="font-medium text-crm-ink">{csv["name"] || "—"}</div>
+                        <div className="text-[11px] text-crm-ink-subtle">{csv["brand"] || "—"}</div>
                       </td>
-                      <td className="px-4 py-3 text-crm-ink-muted">{csv.format || "—"}</td>
+                      <td className="px-4 py-3 text-crm-ink-muted">{csv["format"] || "—"}</td>
                       <td className="px-4 py-3 text-right tabular-nums text-crm-ink">
-                        {csv.prezzo_base_mq ? `€ ${csv.prezzo_base_mq}` : "—"}
+                        {csv["prezzo_base_mq"] ? `€ ${csv["prezzo_base_mq"]}` : "—"}
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums text-crm-ink-muted">
-                        {csv.prezzo_oltre_paletta_mq ? `€ ${csv.prezzo_oltre_paletta_mq}` : "—"}
+                        {csv["prezzo_oltre_paletta_mq"] ? `€ ${csv["prezzo_oltre_paletta_mq"]}` : "—"}
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums text-crm-ink-muted">
-                        {csv.prezzo_oltre_3_palette_mq ? `€ ${csv.prezzo_oltre_3_palette_mq}` : "—"}
+                        {csv["prezzo_oltre_3_palette_mq"] ? `€ ${csv["prezzo_oltre_3_palette_mq"]}` : "—"}
                       </td>
                       <td className="px-4 py-3">
                         <Badge
@@ -304,9 +304,9 @@ export default function CatalogImportFlags() {
                         >
                           {isNoMatch ? "Non in DB" : "Da verificare"}
                         </Badge>
-                        {!isNoMatch && csv.nome_da_verificare && (
+                        {!isNoMatch && csv["nome_da_verificare"] && (
                           <div className="text-[11px] text-crm-ink-subtle mt-1 max-w-xs">
-                            {csv.nome_da_verificare}
+                            {csv["nome_da_verificare"]}
                           </div>
                         )}
                       </td>
@@ -381,12 +381,12 @@ function CreateProductDialog({
   onDone: () => void;
 }) {
   const csv = flag.csv_row || {};
-  const [brand, setBrand] = useState(csv.brand || "");
-  const [name, setName] = useState(csv.name || "");
-  const [format, setFormat] = useState(csv.format || "");
-  const [p1, setP1] = useState<string>(csv.prezzo_base_mq || "");
-  const [p2, setP2] = useState<string>(csv.prezzo_oltre_paletta_mq || "");
-  const [p3, setP3] = useState<string>(csv.prezzo_oltre_3_palette_mq || "");
+  const [brand, setBrand] = useState(csv["brand"] || "");
+  const [name, setName] = useState(csv["name"] || "");
+  const [format, setFormat] = useState(csv["format"] || "");
+  const [p1, setP1] = useState<string>(csv["prezzo_base_mq"] || "");
+  const [p2, setP2] = useState<string>(csv["prezzo_oltre_paletta_mq"] || "");
+  const [p3, setP3] = useState<string>(csv["prezzo_oltre_3_palette_mq"] || "");
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
@@ -478,13 +478,13 @@ function AssignPriceDialog({
   onDone: () => void;
 }) {
   const csv = flag.csv_row || {};
-  const [query, setQuery] = useState(csv.name || "");
+  const [query, setQuery] = useState(csv["name"] || "");
   const [results, setResults] = useState<CatalogMatch[]>([]);
   const [selected, setSelected] = useState<CatalogMatch | null>(null);
   const [searching, setSearching] = useState(false);
-  const [p1, setP1] = useState<string>(csv.prezzo_base_mq || "");
-  const [p2, setP2] = useState<string>(csv.prezzo_oltre_paletta_mq || "");
-  const [p3, setP3] = useState<string>(csv.prezzo_oltre_3_palette_mq || "");
+  const [p1, setP1] = useState<string>(csv["prezzo_base_mq"] || "");
+  const [p2, setP2] = useState<string>(csv["prezzo_oltre_paletta_mq"] || "");
+  const [p3, setP3] = useState<string>(csv["prezzo_oltre_3_palette_mq"] || "");
   const [saving, setSaving] = useState(false);
 
   const search = async () => {
@@ -496,7 +496,7 @@ function AssignPriceDialog({
       .select("id, brand, name, format, list_price, price_base_sqm")
       .ilike("name", `%${q}%`)
       .limit(30);
-    if (csv.brand) req = req.ilike("brand", `%${csv.brand}%`);
+    if (csv["brand"]) req = req.ilike("brand", `%${csv["brand"]}%`);
     const { data, error } = await req;
     if (error) toast.error(error.message);
     setResults((data as any) || []);
@@ -546,12 +546,12 @@ function AssignPriceDialog({
           <div className="bg-crm-bg-soft border border-crm-border rounded-crm-sm p-3 text-[12px]">
             <div className="text-crm-ink-subtle mb-1">Dati dal CSV</div>
             <div className="font-medium text-crm-ink">
-              {csv.brand} — {csv.name}
+              {csv["brand"]} — {csv["name"]}
             </div>
             <div className="text-crm-ink-muted">
-              Formato: {csv.format || "—"} · base €{csv.prezzo_base_mq || "—"}/mq
-              {csv.prezzo_oltre_paletta_mq && ` · oltre paletta €${csv.prezzo_oltre_paletta_mq}`}
-              {csv.prezzo_oltre_3_palette_mq && ` · oltre 3 palette €${csv.prezzo_oltre_3_palette_mq}`}
+              Formato: {csv["format"] || "—"} · base €{csv["prezzo_base_mq"] || "—"}/mq
+              {csv["prezzo_oltre_paletta_mq"] && ` · oltre paletta €${csv["prezzo_oltre_paletta_mq"]}`}
+              {csv["prezzo_oltre_3_palette_mq"] && ` · oltre 3 palette €${csv["prezzo_oltre_3_palette_mq"]}`}
             </div>
           </div>
 

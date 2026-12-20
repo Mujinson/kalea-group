@@ -48,7 +48,7 @@ function TipoBadge({ tipo }: { tipo: string }) {
     "Da incollare": { bg: "#EAF3DE", color: "#27500A" },
     "Premium":      { bg: "#FAEEDA", color: "#633806" },
   };
-  const s = styles[tipo] || styles["Standard"];
+  const s = styles[tipo] || styles["Standard"]!;
   return (
     <span style={{ display: "inline-block", fontSize: 10, padding: "2px 7px", borderRadius: 4, fontWeight: 500, background: s.bg, color: s.color }}>
       {tipo}
@@ -95,7 +95,7 @@ export default function PricingFlow() {
     [catAccessori]
   );
 
-  const coeff  = SCONTI[scontoIdx].coeff;
+  const coeff  = SCONTI[scontoIdx]!.coeff;
   const mkCoeff = markup / 100;
 
 
@@ -154,7 +154,7 @@ export default function PricingFlow() {
               ))}
             </div>
             <div style={{ background: "#F1F5F9", borderRadius: 8, padding: "10px 14px", fontSize: 12, color: "#475569", lineHeight: 1.7 }}>
-              Sconto attivo: <strong style={{ color: "#1A1A1A" }}>{SCONTI[scontoIdx].label}</strong> · Coefficiente: <strong>{coeff.toFixed(3)}</strong><br />
+              Sconto attivo: <strong style={{ color: "#1A1A1A" }}>{SCONTI[scontoIdx]!.label}</strong> · Coefficiente: <strong>{coeff.toFixed(3)}</strong><br />
               Acquisti al <strong>{(coeff * 100).toFixed(1)}%</strong> del listino Flow
             </div>
           </div>

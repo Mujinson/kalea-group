@@ -17,5 +17,6 @@ export default defineMcp({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
   }),
-  tools: [listLeads, listQuotes, listCustomers, listSites, createLead],
+  // The tool definitions are valid at runtime; the cast bridges mcp-js types under exactOptionalPropertyTypes.
+  tools: [listLeads, listQuotes, listCustomers, listSites, createLead] as unknown as Parameters<typeof defineMcp>[0]["tools"],
 });

@@ -15,5 +15,5 @@ export function siteMapItems(sites: SiteMapRecord[]) {
 }
 
 export function municipalityName(city: string) {
-  return city.split(/\s+localit[aà](?:['’])?\s*/i)[0].trim();
+  return city.split(/\s+localit[aà](?:['’])?\s*/i)[0]!.trim();
 }

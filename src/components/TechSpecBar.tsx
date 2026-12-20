@@ -12,15 +12,15 @@ export type TechApplication = string | { label: string; description?: string };
 
 interface TechSpecBarProps {
   title: string;
-  subtitle?: string;
+  subtitle?: string | undefined;
   specs: TechSpec[];
-  applicationsLabel?: string;
-  applications?: TechApplication[];
-  effectStory?: string;
-  effectStoryTitle?: string;
-  fullSheetHref?: string;
-  fullSheetLabel?: string;
-  className?: string;
+  applicationsLabel?: string | undefined;
+  applications?: TechApplication[] | undefined;
+  effectStory?: string | undefined;
+  effectStoryTitle?: string | undefined;
+  fullSheetHref?: string | undefined;
+  fullSheetLabel?: string | undefined;
+  className?: string | undefined;
 }
 
 /* ------------------------------------------------------------------ */
@@ -41,9 +41,9 @@ const APPLICATION_KEY = /(applic|anwend|applica)/i;
 function parseNumeric(value: string): { num: number; suffix: string } | null {
   const match = value.match(/^\s*(\d+(?:[.,]\d+)?)\s*(.*)$/);
   if (!match) return null;
-  const num = parseFloat(match[1].replace(",", "."));
+  const num = parseFloat(match[1]!.replace(",", "."));
   if (Number.isNaN(num)) return null;
-  return { num, suffix: match[2].trim() };
+  return { num, suffix: match[2]!.trim() };
 }
 
 /** Animated counter — runs once when the element enters the viewport */
@@ -165,9 +165,9 @@ const TechSpecBar = ({
       .map((n) => parseFloat(n.replace(",", ".").trim()))
       .filter((n) => !Number.isNaN(n));
     if (nums.length < 2) return null;
-    const isMillimeters = /mm/i.test(fmt) || nums[0] > 200;
+    const isMillimeters = /mm/i.test(fmt) || nums[0]! > 200;
     const divisor = isMillimeters ? 1_000_000 : 10_000; // mm² or cm² → m²
-    const area = (nums[0] * nums[1]) / divisor;
+    const area = (nums[0]! * nums[1]!) / divisor;
     return area.toFixed(area < 1 ? 3 : 2).replace(".", ",");
   }, [formats, selectedFormatIdx]);
 
@@ -374,7 +374,7 @@ const TechSpecBar = ({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveTab(tab.key)}
-                    className="relative px-5 md:px-7 py-3.5 text-sm md:text-[15px] font-medium uppercase tracking-[0.12em] transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                    className="relative px-5 md:px-7 py-3.5 text-sm md:text-[15px] font-medium uppercase tracking-[0.12em] transition-colors duration-150 ease-out outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2"
                     style={{
                       backgroundColor: isActive ? DARK : "transparent",
                       color: isActive ? CREAM : DARK,
@@ -416,7 +416,7 @@ const TechSpecBar = ({
                           <button
                             key={`${fmt}-${i}`}
                             onClick={() => setSelectedFormatIdx(i)}
-                            className="relative aspect-square w-[124px] md:w-[148px] flex items-center justify-center text-center transition-all duration-150 ease-out outline-none focus-visible:ring-2"
+                            className="relative aspect-square w-[124px] md:w-[148px] flex items-center justify-center text-center transition-all duration-150 ease-out outline-hidden focus-visible:ring-2"
                             style={{
                               backgroundColor: active ? DARK : "transparent",
                               color: active ? CREAM : DARK,
@@ -522,7 +522,7 @@ const TechSpecBar = ({
                               <button
                                 key={`${sw.label}-${i}`}
                                 onClick={() => setSelectedEffectIdx(i)}
-                                className="group flex flex-col items-center gap-3 outline-none transition-transform duration-150 ease-out hover:-translate-y-0.5 focus-visible:ring-2"
+                                className="group flex flex-col items-center gap-3 outline-hidden transition-transform duration-150 ease-out hover:-translate-y-0.5 focus-visible:ring-2"
                                 style={{ ["--tw-ring-color" as never]: GOLD }}
                               >
                                 <span
@@ -592,7 +592,7 @@ const TechSpecBar = ({
                             onClick={() =>
                               setSelectedAppIdx(active ? null : i)
                             }
-                            className="text-left p-6 md:p-7 transition-all duration-200 ease-out outline-none focus-visible:ring-2"
+                            className="text-left p-6 md:p-7 transition-all duration-200 ease-out outline-hidden focus-visible:ring-2"
                             style={{
                               backgroundColor: "transparent",
                               border: `1px solid ${active ? GOLD : DARK + "26"}`,

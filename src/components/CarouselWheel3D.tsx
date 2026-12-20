@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/useTranslation";
 import { useEffect, useState, useRef, useCallback } from "react";
 
@@ -28,7 +28,7 @@ const CarouselWheel3D = ({ planks, title, link, ctaText, direction = 1 }: Carous
   const velocityRef = useRef(0);
   const lastXRef = useRef(0);
   const lastTimeRef = useRef(0);
-  const animationFrameRef = useRef<number>();
+  const animationFrameRef = useRef<number | undefined>(undefined);
   const dragStartedRef = useRef(false);
 
   useEffect(() => {
@@ -131,8 +131,8 @@ const CarouselWheel3D = ({ planks, title, link, ctaText, direction = 1 }: Carous
         onMouseMove={(e) => handleDragMove(e.clientX)}
         onMouseUp={handleDragEnd}
         onMouseLeave={handleDragEnd}
-        onTouchStart={(e) => { e.stopPropagation(); handleDragStart(e.touches[0].clientX); }}
-        onTouchMove={(e) => handleDragMove(e.touches[0].clientX)}
+        onTouchStart={(e) => { e.stopPropagation(); handleDragStart(e.touches[0]!.clientX); }}
+        onTouchMove={(e) => handleDragMove(e.touches[0]!.clientX)}
         onTouchEnd={handleDragEnd}
       >
         <h3 className="text-foreground/90 tracking-wide mb-2 text-center text-lg md:text-xl font-heading font-semibold">
@@ -214,7 +214,7 @@ const CarouselWheel3D = ({ planks, title, link, ctaText, direction = 1 }: Carous
             }}
           >
             <span className="text-foreground/70 text-[10px] md:text-xs font-medium tracking-[0.18em] uppercase whitespace-nowrap">
-              {activePlank.name}
+              {activePlank!.name}
             </span>
           </div>
         </div>

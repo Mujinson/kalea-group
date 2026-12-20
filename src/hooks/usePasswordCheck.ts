@@ -34,8 +34,8 @@ export const checkPasswordCompromised = async (password: string): Promise<{ comp
     // Cerca il nostro suffix nella lista
     for (const line of lines) {
       const [hashSuffix, countStr] = line.split(':');
-      if (hashSuffix.trim() === suffix) {
-        const count = parseInt(countStr.trim(), 10);
+      if (hashSuffix!.trim() === suffix) {
+        const count = parseInt(countStr!.trim(), 10);
         return { compromised: true, count };
       }
     }

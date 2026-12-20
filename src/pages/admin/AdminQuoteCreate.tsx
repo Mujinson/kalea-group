@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -922,7 +922,7 @@ const AdminQuoteCreate = () => {
                     <tr key={p.code} onClick={() => addFromCatalog(p)}
                       className="hover:bg-muted/50 cursor-pointer transition-colors">
                       <td className="py-3 px-3">
-                        <span className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">{p.code}</span>
+                        <span className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded-[0.25rem]">{p.code}</span>
                       </td>
                       <td className="py-3 px-3 font-medium">{p.name}</td>
                       <td className="py-3 px-3 text-muted-foreground">{p.description}</td>
@@ -953,7 +953,7 @@ const AdminQuoteCreate = () => {
               {newItemDialog.selectedProduct ? (
                 <div className="mt-2 p-3 border rounded-lg bg-muted/50 flex items-center justify-between">
                   <div>
-                    <span className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded mr-2">{newItemDialog.selectedProduct.code}</span>
+                    <span className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded-[0.25rem] mr-2">{newItemDialog.selectedProduct.code}</span>
                     <span className="font-medium">{newItemDialog.selectedProduct.name}</span>
                     <span className="ml-2 text-muted-foreground">— €{newItemDialog.selectedProduct.defaultPrice.toFixed(2)}</span>
                   </div>
@@ -1007,7 +1007,7 @@ const AdminQuoteCreate = () => {
                     <tr key={p.code}
                       onClick={() => { setNewItemDialog(prev => ({ ...prev, selectedProduct: p })); setNewItemCatalogOpen(false); }}
                       className="hover:bg-muted/50 cursor-pointer transition-colors">
-                      <td className="py-3 px-3"><span className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">{p.code}</span></td>
+                      <td className="py-3 px-3"><span className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded-[0.25rem]">{p.code}</span></td>
                       <td className="py-3 px-3 font-medium">{p.name}</td>
                       <td className="py-3 px-3 text-muted-foreground">{p.description}</td>
                       <td className="py-3 px-3 text-right font-semibold whitespace-nowrap">€{p.defaultPrice.toFixed(2)}</td>

@@ -63,8 +63,8 @@ export interface SiteTravelSettings {
 }
 
 export interface SiteRouteCache {
-  kmOneWay?: number | string | null;
-  tollOneWay?: number | string | null;
+  kmOneWay?: number | string | null | undefined;
+  tollOneWay?: number | string | null | undefined;
 }
 
 export interface SiteAttendanceDay {
@@ -226,27 +226,27 @@ export function classifyOutcome(margin: number, epsilon = BREAK_EVEN_EPSILON): E
 export interface ComputeSiteEconomicsInput {
   siteId: string;
   revenue: number;
-  revenueVatRate?: number;
-  materialsVatRate?: number;
+  revenueVatRate?: number | undefined;
+  materialsVatRate?: number | undefined;
   materials: SiteMaterialRow[];
   expenses: SiteExpenseRow[];
   timeEntries: (TimeEntry & { worker_id?: string | null })[];
   workers: SiteWorkerRow[];
   siteCoords: { lat?: number | string | null; lng?: number | string | null };
-  overrides?: AttendanceOverrideRow[];
+  overrides?: AttendanceOverrideRow[] | undefined;
   isTravel: boolean;
   /** Override della tariffa giornaliera; passare null/0 per usare il fallback workers.hourly_cost × 8 */
-  dailyRateOverride?: number | null;
-  proximityMeters?: number;
+  dailyRateOverride?: number | null | undefined;
+  proximityMeters?: number | undefined;
   /** Percorso reale salvato in cache sul cantiere (da route-cost) */
-  route?: SiteRouteCache | null;
+  route?: SiteRouteCache | null | undefined;
   /** Impostazioni carburante/pedaggi/notte (default da crew_cost_settings) */
-  travelSettings?: SiteTravelSettings | null;
+  travelSettings?: SiteTravelSettings | null | undefined;
   /** Impostare false per disattivare il calcolo automatico di viaggio e notti */
-  includeTravelCosts?: boolean;
-  originCoords?: { lat: number; lng: number };
+  includeTravelCosts?: boolean | undefined;
+  originCoords?: { lat: number; lng: number } | undefined;
   /** Tariffe da site_rate_settings (default 260/350 €, 8 h). */
-  rates?: SiteRates | null;
+  rates?: SiteRates | null | undefined;
 }
 
 export interface SiteRates { normalDailyRate?: number | null; travelDailyRate?: number | null; standardDayHours?: number | null }
@@ -583,7 +583,7 @@ export interface SiteRecordForEconomics {
  * Ordine: contract_amount -> quote.total_amount -> sale.total_amount -> budget_amount.
  */
 export function resolveSiteTotalAmount(
-  site: { contract_amount?: number | string | null; budget_amount?: number | string | null },
+  site: { contract_amount?: number | string | null | undefined; budget_amount?: number | string | null | undefined },
   quote?: { total_amount?: number | string | null } | null,
   sale?: { total_amount?: number | string | null; sale_price?: number | string | null } | null
 ): number {

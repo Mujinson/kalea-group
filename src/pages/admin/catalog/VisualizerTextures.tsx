@@ -47,7 +47,8 @@ export default function VisualizerTextures() {
     if (error) return toast.error(error.message);
     await save(slug, { texture_url: path });
     toast.success("Texture caricata");
-  };
+    return undefined;
+};
 
   const list = floorRegistry.filter((f) => `${f.category} ${f.name}`.toLowerCase().includes(filter.toLowerCase()));
 
@@ -65,7 +66,7 @@ export default function VisualizerTextures() {
           const preview = (r?.texture_url && previews[r.texture_url]) || f.image;
           return (
             <div key={f.slug} className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-2">
-              <img src={preview} alt={f.name} className="w-14 h-14 object-cover rounded" />
+              <img src={preview} alt={f.name} className="w-14 h-14 object-cover rounded-[0.25rem]" />
               <div className="w-48"><p className="font-medium whitespace-nowrap truncate">{f.name}</p><p className="text-xs text-muted-foreground">{f.category}{r?.texture_url ? " · texture dedicata" : ""}</p></div>
               <label className="text-xs">Larghezza reale (cm)
                 <Input type="number" className="w-24 h-8" defaultValue={r?.real_width_cm ?? f.widthCm}

@@ -287,11 +287,11 @@ const PreventivoOnline = () => {
 
   const catLabel = (cat: string) =>
     ({
-      fornitura: c.catFornitura,
-      preparazione: c.catPreparazione,
-      posa: c.catPosa,
-      trattamento: c.catTrattamento,
-      rimozione: c.catRimozione,
+      fornitura: c["catFornitura"],
+      preparazione: c["catPreparazione"],
+      posa: c["catPosa"],
+      trattamento: c["catTrattamento"],
+      rimozione: c["catRimozione"],
     })[cat] || cat;
 
   const chosen = useMemo(
@@ -318,22 +318,23 @@ const PreventivoOnline = () => {
 
   const goNext = () => {
     if (step === 1) {
-      if (selected.length === 0) return toast.error(c.errSelect);
+      if (selected.length === 0) return toast.error(c["errSelect"]);
       setStep(2);
       return;
     }
     if (step === 2) {
-      if (rows.length === 0) return toast.error(c.errQty);
+      if (rows.length === 0) return toast.error(c["errQty"]);
       setStep(3);
       return;
     }
     if (step === 3) setStep(4);
-  };
+    return undefined;
+};
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.phone.trim()) return toast.error(c.errFields);
-    if (!form.privacy) return toast.error(c.errPrivacy);
+    if (!form.name.trim() || !form.email.trim() || !form.phone.trim()) return toast.error(c["errFields"]);
+    if (!form.privacy) return toast.error(c["errPrivacy"]);
 
     setSending(true);
     try {
@@ -355,7 +356,7 @@ const PreventivoOnline = () => {
       });
       if (error || (data as { error?: string })?.error) {
         console.error(error || data);
-        toast.error(c.errGeneric);
+        toast.error(c["errGeneric"]);
         return;
       }
       clearVisualizerAttachment();
@@ -363,19 +364,20 @@ const PreventivoOnline = () => {
       setDone(true);
     } catch (err) {
       console.error(err);
-      toast.error(c.errGeneric);
+      toast.error(c["errGeneric"]);
     } finally {
       setSending(false);
     }
-  };
+    return undefined;
+};
 
-  const steps = [c.step1, c.step2, c.step3, c.step4];
+  const steps = [c["step1"], c["step2"], c["step3"], c["step4"]];
 
   return (
     <>
       <SEOHead
-        title={c.seoTitle}
-        description={c.seoDesc}
+        title={c["seoTitle"]!}
+        description={c["seoDesc"]!}
         canonicalPath={`/${lang}/preventivo-online`}
       />
       <div ref={topRef} className="min-h-screen bg-background pt-32 pb-24">
@@ -384,8 +386,8 @@ const PreventivoOnline = () => {
             <p className="mb-5 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.28em] text-foreground/60 md:text-xs">
               <span aria-hidden className="h-px w-8 bg-kalea-tan" />Kalēa<span className="whitespace-nowrap">®</span>
             </p>
-            <h1 className="font-heading text-[clamp(2.5rem,7vw,5rem)] font-light leading-[1] tracking-tight text-foreground mb-6">{c.h1}</h1>
-            <p className="max-w-2xl text-base font-light leading-relaxed text-foreground/75 md:text-lg">{c.intro}</p>
+            <h1 className="font-heading text-[clamp(2.5rem,7vw,5rem)] font-light leading-[1] tracking-tight text-foreground mb-6">{c["h1"]}</h1>
+            <p className="max-w-2xl text-base font-light leading-relaxed text-foreground/75 md:text-lg">{c["intro"]}</p>
           </motion.div>
 
           {done ? (
@@ -395,8 +397,8 @@ const PreventivoOnline = () => {
               className="mt-12 border border-border rounded-2xl p-10 text-center bg-card"
             >
               <Mail className="w-10 h-10 mx-auto text-primary mb-4" />
-              <h2 className="text-2xl font-light text-foreground mb-3">{c.doneTitle}</h2>
-              <p className="text-muted-foreground max-w-xl mx-auto">{c.doneText}</p>
+              <h2 className="text-2xl font-light text-foreground mb-3">{c["doneTitle"]}</h2>
+              <p className="text-muted-foreground max-w-xl mx-auto">{c["doneText"]}</p>
               <Button
                 variant="outline"
                 className="mt-8"
@@ -407,7 +409,7 @@ const PreventivoOnline = () => {
                   setQty({});
                 }}
               >
-                {c.newOne}
+                {c["newOne"]}
               </Button>
             </motion.div>
           ) : (
@@ -447,7 +449,7 @@ const PreventivoOnline = () => {
                   <>
                     {step === 1 && (
                       <div className="space-y-8">
-                        <p className="text-sm text-muted-foreground">{c.chooseHint}</p>
+                        <p className="text-sm text-muted-foreground">{c["chooseHint"]}</p>
                         {grouped.map((g) => (
                           <div key={g.category}>
                             <h2 className="text-xs uppercase tracking-[0.2em] text-muted-foreground mb-3">
@@ -483,7 +485,7 @@ const PreventivoOnline = () => {
 
                     {step === 2 && (
                       <div className="space-y-5">
-                        <p className="text-sm text-muted-foreground">{c.qtyHint}</p>
+                        <p className="text-sm text-muted-foreground">{c["qtyHint"]}</p>
                         {chosen.map((i) => (
                           <div key={i.code} className="flex items-center justify-between gap-4 border-b border-border pb-4">
                             <div>
@@ -510,7 +512,7 @@ const PreventivoOnline = () => {
 
                     {step === 3 && (
                       <div className="space-y-6">
-                        <h2 className="text-xl font-light text-foreground">{c.estimateTitle}</h2>
+                        <h2 className="text-xl font-light text-foreground">{c["estimateTitle"]}</h2>
                         <div className="divide-y divide-border">
                           {rows.map((r) => (
                             <div key={r.item.code} className="flex items-baseline justify-between gap-4 py-3">
@@ -525,14 +527,14 @@ const PreventivoOnline = () => {
                           ))}
                         </div>
                         <div className="flex items-baseline justify-between gap-4 pt-4 border-t border-border">
-                          <span className="text-sm text-muted-foreground">{c.totalLabel}</span>
+                          <span className="text-sm text-muted-foreground">{c["totalLabel"]}</span>
                           <span className="text-2xl font-light text-foreground whitespace-nowrap">
                             {eur(totalMin)} – {eur(totalMax)}
                           </span>
                         </div>
                         <p className="flex gap-3 text-sm text-muted-foreground bg-muted/50 border-l-2 border-primary p-4 rounded-r-lg">
                           <Info className="w-4 h-4 shrink-0 mt-0.5" />
-                          {c.disclaimer}
+                          {c["disclaimer"]}
                         </p>
                       </div>
                     )}
@@ -549,7 +551,7 @@ const PreventivoOnline = () => {
                         />
                         <div className="grid sm:grid-cols-2 gap-4">
                           <div className="space-y-2">
-                            <Label htmlFor="pq-name">{c.name} *</Label>
+                            <Label htmlFor="pq-name">{c["name"]} *</Label>
                             <Input
                               id="pq-name"
                               value={form.name}
@@ -559,7 +561,7 @@ const PreventivoOnline = () => {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="pq-email">{c.email} *</Label>
+                            <Label htmlFor="pq-email">{c["email"]} *</Label>
                             <Input
                               id="pq-email"
                               type="email"
@@ -570,7 +572,7 @@ const PreventivoOnline = () => {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="pq-phone">{c.phone} *</Label>
+                            <Label htmlFor="pq-phone">{c["phone"]} *</Label>
                             <Input
                               id="pq-phone"
                               type="tel"
@@ -581,7 +583,7 @@ const PreventivoOnline = () => {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="pq-city">{c.city}</Label>
+                            <Label htmlFor="pq-city">{c["city"]}</Label>
                             <Input
                               id="pq-city"
                               value={form.city}
@@ -590,7 +592,7 @@ const PreventivoOnline = () => {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="pq-province">{c.province}</Label>
+                            <Label htmlFor="pq-province">{c["province"]}</Label>
                             <Input
                               id="pq-province"
                               value={form.province}
@@ -599,7 +601,7 @@ const PreventivoOnline = () => {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>{c.type}</Label>
+                            <Label>{c["type"]}</Label>
                             <Select
                               value={form.customerType}
                               onValueChange={(v) => setForm({ ...form, customerType: v })}
@@ -619,7 +621,7 @@ const PreventivoOnline = () => {
                         </div>
                         {vizAtt && (
                           <div className="flex gap-3 items-center rounded-lg border border-border p-3">
-                            <img src={vizAtt.image} alt={`${vizAtt.info.category} ${vizAtt.info.product}`} className="w-28 h-20 object-cover rounded" />
+                            <img src={vizAtt.image} alt={`${vizAtt.info.category} ${vizAtt.info.product}`} className="w-28 h-20 object-cover rounded-[0.25rem]" />
                             <div className="text-sm flex-1 min-w-0">
                               <p className="font-medium truncate">{vizAtt.info.category} · {vizAtt.info.product}</p>
                               <p className="text-xs text-muted-foreground">
@@ -632,7 +634,7 @@ const PreventivoOnline = () => {
                           </div>
                         )}
                         <div className="space-y-2">
-                          <Label htmlFor="pq-notes">{c.notes}</Label>
+                          <Label htmlFor="pq-notes">{c["notes"]}</Label>
                           <Textarea
                             id="pq-notes"
                             rows={3}
@@ -648,7 +650,7 @@ const PreventivoOnline = () => {
                             onCheckedChange={(v) => setForm({ ...form, privacy: v === true })}
                           />
                           <Label htmlFor="pq-privacy" className="text-sm font-normal leading-relaxed">
-                            {c.privacy} —{" "}
+                            {c["privacy"]} —{" "}
                             <a href={`/${lang}/privacy`} className="underline">
                               privacy
                             </a>
@@ -656,16 +658,16 @@ const PreventivoOnline = () => {
                         </div>
                         <p className="flex gap-3 text-xs text-muted-foreground bg-muted/50 border-l-2 border-primary p-3 rounded-r-lg">
                           <Info className="w-4 h-4 shrink-0 mt-0.5" />
-                          {c.disclaimer}
+                          {c["disclaimer"]}
                         </p>
                         <Button type="submit" className="w-full" disabled={sending}>
                           {sending ? (
                             <>
                               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                              {c.sending}
+                              {c["sending"]}
                             </>
                           ) : (
-                            c.submit
+                            c["submit"]
                           )}
                         </Button>
                       </form>
@@ -681,18 +683,18 @@ const PreventivoOnline = () => {
                   onClick={() => setStep((s) => Math.max(1, s - 1))}
                   disabled={step === 1}
                 >
-                  <ChevronLeft className="w-4 h-4 mr-1" /> {c.back}
+                  <ChevronLeft className="w-4 h-4 mr-1" /> {c["back"]}
                 </Button>
                 {step < 4 && (
                   <Button onClick={goNext}>
-                    {c.next} <ChevronRight className="w-4 h-4 ml-1" />
+                    {c["next"]} <ChevronRight className="w-4 h-4 ml-1" />
                   </Button>
                 )}
               </div>
 
               {step < 3 && rows.length > 0 && (
                 <p className="mt-6 text-sm text-muted-foreground text-right">
-                  {c.totalLabel}: <span className="text-foreground">{eur(totalMin)} – {eur(totalMax)}</span>
+                  {c["totalLabel"]}: <span className="text-foreground">{eur(totalMin)} – {eur(totalMax)}</span>
                 </p>
               )}
             </>

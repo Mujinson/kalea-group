@@ -1,0 +1,10 @@
+import { createFileRoute } from "@tanstack/react-router";
+import Layout from "@/components/Layout";
+import Realizzazioni from "@/pages/Realizzazioni";
+import { SEOHandler } from "@/components/RouteHelpers";
+
+export const Route = createFileRoute("/de/realizzazioni/")({
+  component: () => (
+    <><SEOHandler /><Layout><Realizzazioni /></Layout></>
+  ),
+});

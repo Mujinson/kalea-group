@@ -27,7 +27,8 @@ const AdminFornitori = () => {
     qc.invalidateQueries({ queryKey: ['suppliers-list'] });
     qc.invalidateQueries({ queryKey: ['suppliers-min'] });
     setSelected(data.id);
-  };
+    return undefined;
+};
 
   const { data: suppliers, isLoading } = useQuery({
     queryKey: ['suppliers-list'],

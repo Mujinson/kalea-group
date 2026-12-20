@@ -2,7 +2,7 @@ import { CrmKpiTile, CrmKpiRow } from '@/components/admin/CrmShell';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useRealtimeSubscription } from '@/hooks/useRealtimeSubscription';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,7 @@ import { Wallet, Receipt, Hourglass, FileText, XCircle, ThumbsUp, ThumbsDown, Ch
 const RT_TABLES: any = ['payment_schedules', 'customer_invoices', 'quotes', 'sales'];
 const WON = ['accepted', 'converted', 'invoiced'];
 type Kind = 'incassato' | 'fatturato' | 'da_ricevere' | 'scaduto' | 'preventivato' | 'perso' | 'vinti';
-const today = () => new Date().toISOString().split('T')[0];
+const today = () => new Date().toISOString().split('T')[0]!;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const fd = (d?: string | null) => (d ? format(new Date(d), 'd MMM yyyy', { locale: it }) : '—');
 const n = (v: any) => Number(v || 0);
@@ -188,7 +188,8 @@ function PaymentsList({ rows, onChanged, onCustomer }: { rows: any[]; onChanged:
     if (error) return toast.error(error.message);
     toast.success(paid ? `Incassati ${fmtEur(r.amount)}` : 'Rimesso tra i da ricevere');
     onChanged();
-  };
+    return undefined;
+};
   const payPartial = async (r: any) => {
     const v = r2(Number(partial?.v));
     if (!v || v <= 0) return toast.error('Inserisci un importo');
@@ -243,7 +244,7 @@ function PaymentsList({ rows, onChanged, onCustomer }: { rows: any[]; onChanged:
                   </div>
                   {partial?.id === r.id && (
                     <div className="flex gap-2">
-                      <Input autoFocus type="number" step="0.01" placeholder="Quanto hai ricevuto? €" value={partial.v} onChange={(e) => setPartial({ id: r.id, v: e.target.value })} />
+                      <Input autoFocus type="number" step="0.01" placeholder="Quanto hai ricevuto? €" value={partial!.v} onChange={(e) => setPartial({ id: r.id, v: e.target.value })} />
                       <Button size="sm" onClick={() => payPartial(r)}>Conferma</Button>
                       <Button size="sm" variant="ghost" onClick={() => setPartial(null)}>Annulla</Button>
                     </div>

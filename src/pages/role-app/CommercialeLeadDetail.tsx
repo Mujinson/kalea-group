@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import {
   ArrowLeft, Phone, Mail, MapPin, Save, Loader2, CalendarPlus,
@@ -52,7 +52,7 @@ const CommercialeLeadDetail = () => {
     await supabase.from('leads').update({ status: newStatus, last_interaction_at: new Date().toISOString() }).eq('id', lead.id);
     const { data: userData } = await supabase.auth.getUser();
     await supabase.from('lead_activities').insert({
-      lead_id: lead.id, user_id: userData.user?.id, type: 'status_change',
+      lead_id: lead.id, user_id: userData.user?.id ?? null, type: 'status_change',
       title: `Stato → ${newStatus}`, description: `Da ${oldStatus} a ${newStatus}`,
     });
     setSaving(false);
@@ -71,7 +71,8 @@ const CommercialeLeadDetail = () => {
     setNewNote('');
     toast.success('Registrata');
     load();
-  };
+    return undefined;
+};
 
   if (loading) {
     return <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-[#1E1B4B]" /></div>;
@@ -195,7 +196,7 @@ const CommercialeLeadDetail = () => {
             onChange={(e) => setNewNote(e.target.value)}
             rows={2}
             placeholder="Es. chiamato, richiama domani…"
-            className="w-full rounded-lg border border-[#E5E2DD] bg-white px-3 py-2 text-[14px] text-[#1E1B4B] focus:outline-none focus:border-[#1E1B4B]"
+            className="w-full rounded-lg border border-[#E5E2DD] bg-white px-3 py-2 text-[14px] text-[#1E1B4B] focus:outline-hidden focus:border-[#1E1B4B]"
           />
         </div>
 

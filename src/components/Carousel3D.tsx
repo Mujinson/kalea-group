@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useTranslation } from "@/i18n/useTranslation";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState, useRef, useCallback } from "react";
@@ -36,7 +36,7 @@ const Carousel3D = () => {
   const velocityRef = useRef(0);
   const lastXRef = useRef(0);
   const lastTimeRef = useRef(0);
-  const animationFrameRef = useRef<number>();
+  const animationFrameRef = useRef<number | undefined>(undefined);
   const dragStartedRef = useRef(false);
   
   useEffect(() => {
@@ -151,8 +151,8 @@ const Carousel3D = () => {
       onMouseMove={(e) => handleDragMove(e.clientX)}
       onMouseUp={handleDragEnd}
       onMouseLeave={handleDragEnd}
-      onTouchStart={(e) => handleDragStart(e.touches[0].clientX)}
-      onTouchMove={(e) => handleDragMove(e.touches[0].clientX)}
+      onTouchStart={(e) => handleDragStart(e.touches[0]!.clientX)}
+      onTouchMove={(e) => handleDragMove(e.touches[0]!.clientX)}
       onTouchEnd={handleDragEnd}
     >
       {/* Ambient light effect */}

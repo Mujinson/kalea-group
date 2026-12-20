@@ -57,10 +57,10 @@ describe('riepilogo cantieri', () => {
       { date: '2026-11-09', name: 'Luca', complete: true, entries: e('2026-11-09') },
     ]);
     expect(rows.length).toBe(1);
-    expect(rows[0].from).toBe('2026-11-09');
-    expect(rows[0].to).toBe('2026-11-10');
+    expect(rows[0]!.from).toBe('2026-11-09');
+    expect(rows[0]!.to).toBe('2026-11-10');
     const one = computeDayTimes(day as any, true);
-    expect(rows[0].siteHours).toBeCloseTo(one.siteHours! * 2, 2);
-    expect(rows[0].totalHours).toBeCloseTo(one.totalHours! * 2, 2);
+    expect(rows[0]!.siteHours).toBeCloseTo(one.siteHours! * 2, 2);
+    expect(rows[0]!.totalHours).toBeCloseTo(one.totalHours! * 2, 2);
   });
 });

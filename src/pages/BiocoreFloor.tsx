@@ -4,7 +4,7 @@ import AnimatedTitle from "@/components/AnimatedTitle";
 import CertificationsSection from "@/components/CertificationsSection";
 import { Check, ChevronDown, Droplets, Shield, Layers, Sparkles, Ruler, Wind, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import heroImage from "@/assets/card-hypermatt-ambient.jpg";
 import bgCtaCollabora from "@/assets/bg-cta-collabora.png";
 import { useTranslation } from "@/i18n/useTranslation";

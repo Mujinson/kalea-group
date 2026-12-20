@@ -83,7 +83,7 @@ const QuickNewLeadSheet = ({ open, onClose, onCreated }: Props) => {
               value={form.notes}
               onChange={(e) => update('notes', e.target.value)}
               rows={3}
-              className="mt-1 w-full rounded-lg border border-[#E5E2DD] bg-white px-3 py-2 text-[15px] text-[#1E1B4B] focus:outline-none focus:border-[#1E1B4B]"
+              className="mt-1 w-full rounded-lg border border-[#E5E2DD] bg-white px-3 py-2 text-[15px] text-[#1E1B4B] focus:outline-hidden focus:border-[#1E1B4B]"
             />
           </div>
         </div>
@@ -113,7 +113,7 @@ const Field = ({
       value={value}
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
-      className="mt-1 w-full h-[44px] rounded-lg border border-[#E5E2DD] bg-white px-3 text-[15px] text-[#1E1B4B] focus:outline-none focus:border-[#1E1B4B]"
+      className="mt-1 w-full h-[44px] rounded-lg border border-[#E5E2DD] bg-white px-3 text-[15px] text-[#1E1B4B] focus:outline-hidden focus:border-[#1E1B4B]"
     />
   </div>
 );

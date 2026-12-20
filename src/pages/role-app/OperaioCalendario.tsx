@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { resolveSiteDates } from '@/lib/planner';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Calendar, MapPin, Loader2 } from 'lucide-react';
 
 const fmtDate = (iso: string) =>

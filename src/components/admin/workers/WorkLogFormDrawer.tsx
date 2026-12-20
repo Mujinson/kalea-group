@@ -14,7 +14,7 @@ interface Props {
   onOpenChange: (o: boolean) => void;
   workers: Array<{ id: string; first_name: string; last_name: string; hourly_cost: number }>;
   sites: Array<{ id: string; title: string }>;
-  defaultWorkerId?: string;
+  defaultWorkerId?: string | undefined;
   onSaved: () => void;
 }
 
@@ -46,7 +46,7 @@ export const WorkLogFormDrawer = ({ open, onOpenChange, workers, sites, defaultW
     if (!start || !end) return { hours: 0, cost: 0 };
     const [sh, sm] = start.split(":").map(Number);
     const [eh, em] = end.split(":").map(Number);
-    const mins = eh * 60 + em - (sh * 60 + sm) - Number(pause || 0);
+    const mins = eh! * 60 + em! - (sh! * 60 + sm!) - Number(pause || 0);
     const h = Math.max(0, mins / 60);
     return { hours: h, cost: h * (worker?.hourly_cost || 0) };
   }, [start, end, pause, worker]);
