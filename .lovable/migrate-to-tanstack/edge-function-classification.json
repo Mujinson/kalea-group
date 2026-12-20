@@ -4,7 +4,7 @@
    "name": "admin-create-user",
    "classification": "internal-only",
    "signal": "called from 1 src/ file; admin check via JWT",
-   "outcome": "left"
+   "outcome": "migrated"
   },
   {
    "name": "ai-assistant",
@@ -16,7 +16,7 @@
    "name": "ai-speak",
    "classification": "internal-only",
    "signal": "called from 1 src/ file; returns audio (custom response)",
-   "outcome": "left"
+   "outcome": "migrated"
   },
   {
    "name": "campaign-sender",
@@ -70,7 +70,7 @@
    "name": "google-calendar-events",
    "classification": "internal-only",
    "signal": "called from 1 src/ file",
-   "outcome": "left"
+   "outcome": "migrated"
   },
   {
    "name": "landing-lead",
@@ -118,7 +118,7 @@
    "name": "quote-translate",
    "classification": "internal-only",
    "signal": "called from 1 src/ file",
-   "outcome": "left"
+   "outcome": "migrated"
   },
   {
    "name": "resend-webhook",
@@ -130,7 +130,7 @@
    "name": "route-cost",
    "classification": "internal-only",
    "signal": "called from 2 src/ files",
-   "outcome": "left"
+   "outcome": "migrated"
   },
   {
    "name": "send-contact-email",
@@ -160,19 +160,19 @@
    "name": "track-visit",
    "classification": "internal-only",
    "signal": "called from 1 src/ file",
-   "outcome": "left"
+   "outcome": "migrated"
   },
   {
    "name": "visualizer-texture-urls",
    "classification": "internal-only",
    "signal": "called from 1 src/ file",
-   "outcome": "left"
+   "outcome": "migrated"
   },
   {
    "name": "voice-transcribe",
    "classification": "internal-only",
    "signal": "called from 1 src/ file",
-   "outcome": "left"
+   "outcome": "migrated"
   }
  ]
 }

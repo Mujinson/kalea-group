@@ -250,7 +250,7 @@ const PreventivoOnline = () => {
     city: "",
     province: "",
     customerType: "",
-    notes: (() => { const pr = new URLSearchParams(window.location.search).get("prodotto"); return pr ? `Pavimento provato nel visualizzatore: ${pr}` : ""; })(),
+    notes: (() => { const pr = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("prodotto"); return pr ? `Pavimento provato nel visualizzatore: ${pr}` : ""; })(),
     privacy: false,
     honeypot: "",
   });

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { invokeApi } from "@/lib/appApi";
 import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { saveVisualizerAttachment } from "@/lib/visualizer/quoteAttachment";
 import { Camera, Download, Eraser, Brush, Undo2, Move, Loader2, FileText } from "lucide-react";
@@ -71,7 +72,7 @@ export default function Visualizzatore() {
       if (!data?.length) return;
       const paths = data.filter((d) => d.texture_url && !/^https?:/.test(d.texture_url)).map((d) => d.texture_url!);
       const signed = paths.length
-        ? (await supabase.functions.invoke("visualizer-texture-urls", { body: { paths } })).data?.urls ?? []
+        ? (await invokeApi("visualizer-texture-urls", { body: { paths } })).data?.urls ?? []
         : [];
       const urlOf = (p: string) => (/^https?:/.test(p) ? p : signed.find((s: { path: string }) => s.path === p)?.signedUrl);
       const map = new Map(data.map((d) => [d.product_slug, d]));

@@ -1,6 +1,10 @@
-import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { createClient } from "npm:@supabase/supabase-js@2";
-import { z } from "npm:zod@3";
+// Server-only logic for /api/track-visit (moved from the former backend function of the same name).
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
 
 // Public endpoint: records one page view of the public site. The visitor IP is
 // used only to look up an approximate location and is never stored.
@@ -14,7 +18,7 @@ const Body = z.object({
 
 const geoCache = new Map<string, any>();
 
-Deno.serve(async (req) => {
+export async function handler(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: corsHeaders });
   let parsed;
@@ -28,7 +32,7 @@ Deno.serve(async (req) => {
   let referrer_host: string | null = null;
   try { if (b.referrer) { const h = new URL(b.referrer).hostname.replace(/^www\./, ""); if (!h.endsWith("kalea.space")) referrer_host = h; } } catch { /* ignore */ }
 
-  const ip = (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+  const ip = (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for") ?? "").split(",")[0]!.trim();
   let geo: any = null;
   if (ip) {
     geo = geoCache.get(ip);
@@ -41,7 +45,7 @@ Deno.serve(async (req) => {
     }
   }
 
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const sb = createClient(process.env['SUPABASE_URL']!, process.env['SUPABASE_SERVICE_ROLE_KEY']!);
   const { error } = await sb.from("site_visits").insert({
     session_id: b.session_id, path: b.path, referrer_host, device: b.device ?? null, lang: b.lang ?? null,
     country: geo?.country ?? null, country_code: geo?.country_code ?? null, city: geo?.city ?? null,
@@ -49,4 +53,4 @@ Deno.serve(async (req) => {
   });
   if (error) console.error(error);
   return new Response("{}", { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-});
+}

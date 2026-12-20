@@ -1,5 +1,6 @@
+// Server-only logic for /api/google-calendar-events (moved from the former backend function of the same name).
 // Legge gli eventi del Calendario Kalēa da Google Calendar tramite Connector Gateway. Solo admin.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from "@supabase/supabase-js";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -17,13 +18,13 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 
-Deno.serve(async (req) => {
+export async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
   try {
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    const GOOGLE_CALENDAR_API_KEY = Deno.env.get('GOOGLE_CALENDAR_API_KEY');
+    const LOVABLE_API_KEY = process.env['LOVABLE_API_KEY'];
+    const GOOGLE_CALENDAR_API_KEY = process.env['GOOGLE_CALENDAR_API_KEY'];
     if (!LOVABLE_API_KEY || !GOOGLE_CALENDAR_API_KEY) {
       return json({ error: 'Google Calendar non configurato.' }, 500);
     }
@@ -33,7 +34,7 @@ Deno.serve(async (req) => {
       return json({ error: 'Sessione scaduta: rientra nel CRM.' }, 401);
     }
 
-    const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    const sb = createClient(process.env['SUPABASE_URL']!, (process.env['SUPABASE_PUBLISHABLE_KEY'] ?? process.env['SUPABASE_ANON_KEY'])!, {
       global: { headers: { Authorization: authHeader } },
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -121,4 +122,4 @@ Deno.serve(async (req) => {
     console.error('google-calendar-events unexpected error:', msg);
     return json({ error: 'Errore interno nella lettura del calendario.', details: msg }, 500);
   }
-});
+}

@@ -17,7 +17,12 @@ const HomeHero = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [portraitPhone] = useState(() => window.matchMedia("(max-width: 767px) and (orientation: portrait)").matches);
+  // Decided in the browser only: the server cannot know the screen, and choosing there would
+  // download the wrong film. Until then the dark section shows without a video.
+  const [portraitPhone, setPortraitPhone] = useState<boolean | null>(null);
+  useEffect(() => {
+    setPortraitPhone(window.matchMedia("(max-width: 767px) and (orientation: portrait)").matches);
+  }, []);
   const labels = {
     it: { unmute: "Attiva audio", mute: "Disattiva audio" },
     en: { unmute: "Enable sound", mute: "Mute sound" },
@@ -30,7 +35,7 @@ const HomeHero = () => {
     if (!video) return;
     video.muted = true;
     void video.play().catch(() => {});
-  }, []);
+  }, [portraitPhone]);
 
   const toggleSound = () => {
     const video = videoRef.current;
@@ -48,6 +53,8 @@ const HomeHero = () => {
       <h1 className="sr-only">Kalēa® — Surface Systems® | Fornitura e posa pavimenti a Desenzano del Garda, Lago di Garda e Brescia</h1>
       {failed ? (
         <img src={heroImage} alt="Kalēa® — Surface Systems®" className="col-start-1 row-start-1 h-full min-h-0 w-full min-w-0 object-cover" />
+      ) : portraitPhone === null ? (
+        <div className="col-start-1 row-start-1" />
       ) : (
         <video
           ref={videoRef}

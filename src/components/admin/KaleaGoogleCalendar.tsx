@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { invokeApi } from "@/lib/appApi";
 import {
   addDays, addMonths, endOfMonth, endOfWeek, format, isSameMonth,
   startOfMonth, startOfWeek, subMonths,
@@ -84,7 +85,7 @@ export default function KaleaGoogleCalendar() {
     try {
       const gridStart = startOfWeek(startOfMonth(targetMonth), { weekStartsOn: 1 });
       const gridEnd = endOfWeek(endOfMonth(targetMonth), { weekStartsOn: 1 });
-      const { data, error: fnErr } = await supabase.functions.invoke('google-calendar-events', {
+      const { data, error: fnErr } = await invokeApi('google-calendar-events', {
         body: { timeMin: gridStart.toISOString(), timeMax: gridEnd.toISOString() },
       });
       if (fnErr) {

@@ -82,7 +82,7 @@ export function trackSiteVisit(path: string): void {
   if (!sid) { sid = crypto.randomUUID(); sessionStorage.setItem("kv_sid", sid); }
   const w = window.innerWidth;
   const device = w < 768 ? "mobile" : w < 1100 ? "tablet" : "desktop";
-  const url = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/track-visit`;
+  const url = "/api/track-visit";
   fetch(url, {
     method: "POST", keepalive: true,
     headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },

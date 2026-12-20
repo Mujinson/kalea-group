@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { invokeApi } from "@/lib/appApi";
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -180,7 +181,7 @@ const CommercialiSection = () => {
           return;
         }
 
-        const { data, error } = await supabase.functions.invoke('admin-create-user', {
+        const { data, error } = await invokeApi('admin-create-user', {
           body: {
             email: form.email,
             password: form.password,

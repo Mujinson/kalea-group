@@ -1,5 +1,6 @@
+// Server-only logic for /api/route-cost (moved from the former backend function of the same name).
 // Calcola km, tempo e pedaggi (sola andata) tra la sede di partenza e il cantiere. Solo admin.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from "@supabase/supabase-js";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -11,17 +12,17 @@ const GATEWAY_URL = 'https://connector-gateway.lovable.dev/google_maps';
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-Deno.serve(async (req) => {
+export async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   try {
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    const GOOGLE_MAPS_API_KEY = Deno.env.get('GOOGLE_MAPS_API_KEY');
+    const LOVABLE_API_KEY = process.env['LOVABLE_API_KEY'];
+    const GOOGLE_MAPS_API_KEY = process.env['GOOGLE_MAPS_API_KEY'];
     if (!LOVABLE_API_KEY || !GOOGLE_MAPS_API_KEY) return json({ error: 'Calcolo percorso non configurato.' }, 500);
 
     const authHeader = req.headers.get('Authorization') || '';
     if (!authHeader.startsWith('Bearer ')) return json({ error: 'Sessione scaduta: rientra nel CRM.' }, 401);
-    const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    const sb = createClient(process.env['SUPABASE_URL']!, (process.env['SUPABASE_PUBLISHABLE_KEY'] ?? process.env['SUPABASE_ANON_KEY'])!, {
       global: { headers: { Authorization: authHeader } },
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -86,4 +87,4 @@ Deno.serve(async (req) => {
     console.error(e);
     return json({ error: 'Errore nel calcolo del percorso.' }, 500);
   }
-});
+}

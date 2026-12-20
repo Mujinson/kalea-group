@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
@@ -1092,8 +1091,8 @@ export default function CreaPreventivo() {
         const n = String(r.catalog_brands?.name ?? "").toLowerCase().trim();
         if (!n) return;
         brandMap[n] = {
-          coeff: r.supplier_discount_pct != null ? Number(r.supplier_discount_pct) / 100 : undefined,
-          markupMult: r.markup_pct != null ? 1 + Number(r.markup_pct) / 100 : undefined,
+          ...(r.supplier_discount_pct != null ? { coeff: Number(r.supplier_discount_pct) / 100 } : {}),
+          ...(r.markup_pct != null ? { markupMult: 1 + Number(r.markup_pct) / 100 } : {}),
         };
       });
 
@@ -1272,7 +1271,7 @@ export default function CreaPreventivo() {
   const overstockRows = prodotto?.magazzino
     ? tonalita.filter(tn => {
         const av = stockFor(tn.nome);
-        return av !== null && Number(tn.mq) > av;
+        return av != null && Number(tn.mq) > av;
       })
     : [];
   const hasOverstock = overstockRows.length > 0;
@@ -1454,7 +1453,7 @@ export default function CreaPreventivo() {
           let maxN = 0;
           (data || []).forEach((r: any) => {
             const m = /^KAL-\d{4}-(\d+)$/.exec(r.quote_number || "");
-            if (m) { const n = parseInt(m[1], 10); if (n > maxN) maxN = n; }
+            if (m) { const n = parseInt(m[1]!, 10); if (n > maxN) maxN = n; }
           });
           setNumPrev(`${prefix}${String(maxN + 1).padStart(3, "0")}`);
         } catch (e) { /* silent */ }
@@ -1693,7 +1692,7 @@ export default function CreaPreventivo() {
     const mqOrd = prodotto ? mqPrev * (1 + sfrido/100) : 0;
     const costoMatTot = mqOrd * costoMatMq;
     const prezzoMatTot = mqOrd * prezzoMatMq;
-    const prezzoPosaMqAuto = PREZZI_POSA[complessita];
+    const prezzoPosaMqAuto = PREZZI_POSA[complessita]!;
     const prezzoPosaMq = overrides.posaMq != null ? overrides.posaMq : prezzoPosaMqAuto;
     const costoPosaTot = prodotto && incPosa ? mqPrev*COSTO_POSA_INTERNO : 0;
     const prezzoPosaTot = prodotto && incPosa ? mqPrev*prezzoPosaMq : 0;
@@ -1708,9 +1707,9 @@ export default function CreaPreventivo() {
     const costoTrasporto = incTrasporto && kmExtra>0 ? kmExtra*COSTO_KM : 0;
     const prezzoTrasporto = incTrasporto && kmExtra>0 ? kmExtra*prezzoTrasportoKm : 0;
     const trasfertaAttiva = kmDist > KM_SOGLIA && incPosa;
-    const supplMqAuto = trasfertaAttiva ? SUPPL_TRASFERTA_POSA[complessita] : 0;
+    const supplMqAuto = trasfertaAttiva ? SUPPL_TRASFERTA_POSA[complessita]! : 0;
     const supplMq = overrides.trasfertaMq != null ? overrides.trasfertaMq : supplMqAuto;
-    const costoTrasfertaTot = trasfertaAttiva ? mqPrev*SUPPL_TRASFERTA_POSA[complessita]*0.5 : 0;
+    const costoTrasfertaTot = trasfertaAttiva ? mqPrev*SUPPL_TRASFERTA_POSA[complessita]!*0.5 : 0;
     const prezzoTrasfertaTot = trasfertaAttiva ? mqPrev*supplMq : 0;
     // Accessori Woodco
     const costoAccTot = (wcSel.accessories || []).reduce((s,a)=>s + (a.costoUn||0)*(a.qta||0), 0);
@@ -1846,7 +1845,7 @@ export default function CreaPreventivo() {
       const clienteSnapshot = crmLink
         ? { ...cliente, nome: crmLink.nome || crmLink.label || cliente.nome, indirizzo: crmLink.indirizzo || cliente.indirizzo, citta: crmLink.citta || cliente.citta, telefono: crmLink.telefono || cliente.telefono, email: crmLink.email || cliente.email }
         : cliente;
-      const catalogIds = [...articoli, ...accessori, ...servizi, ...serviziB].map(l => l.catalog_id).filter(Boolean);
+      const catalogIds = [...articoli, ...accessori, ...servizi, ...serviziB].map(l => l.catalog_id).filter((id): id is string => !!id);
       const [costResult, crewResult] = await Promise.all([
         catalogIds.length ? supabase.from('catalog_products').select('id,list_price,supplier_discount_percentage,net_cost,purchase_price').in('id', catalogIds) : Promise.resolve({data: [], error: null}),
         supabase.from('crew_cost_settings').select('*').limit(1).maybeSingle(),
@@ -1994,7 +1993,7 @@ export default function CreaPreventivo() {
     const { data, error } = await supabase.from('quotes').select('quote_data').eq('id', preventivoId).single();
     if (error) throw error;
     const { error: saveError } = await supabase.from('quotes').update({
-      quote_data: { ...(data.quote_data || {}), technicalAttachments: next },
+      quote_data: { ...((data.quote_data || {}) as Record<string, unknown>), technicalAttachments: next } as never,
     }).eq('id', preventivoId).select('id').single();
     if (saveError) throw saveError;
     setTechnicalAttachments(next);
@@ -2389,7 +2388,7 @@ export default function CreaPreventivo() {
                     )}
                     {tonalita.map((tn, idx) => {
                       const av = prodotto.magazzino ? stockFor(tn.nome) : null;
-                      const over = av !== null && Number(tn.mq) > av;
+                      const over = av != null && Number(tn.mq) > av;
                       return (
                       <div key={tn.id} style={{marginBottom:8}}>
                         <div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) 120px 28px",gap:8,alignItems:"center"}}>
@@ -2821,11 +2820,11 @@ export default function CreaPreventivo() {
               />
               {[["nome","Nome / Ragione sociale"],["indirizzo","Indirizzo"],["cap","CAP"],["citta","Città"],["provincia","Provincia (es. BS)"],["telefono","Telefono"],["email","Email"]].map(([k,pl])=>(
                 <div key={k} style={{marginBottom:8}}>
-                  <input value={(cliente as any)[k] || ""} maxLength={k==="cap"?5:k==="provincia"?2:undefined} onChange={e=>{
+                  <input value={(cliente as any)[k!] || ""} maxLength={k==="cap"?5:k==="provincia"?2:undefined} onChange={e=>{
                     let v = e.target.value;
                     if (k==="cap") v = v.replace(/\D/g,"");
                     if (k==="provincia") v = v.toUpperCase();
-                    setCliente(c=>({...c,[k]:v}));
+                    setCliente(c=>({...c,[k!]:v}));
                     if (k==="cap" && v.length===5) lookupCap(v);
                     if(k==="nome"&&v.trim()) setErrors(s=>{const n=new Set(s);n.delete("cliente.nome");return n;});
                   }} placeholder={pl}

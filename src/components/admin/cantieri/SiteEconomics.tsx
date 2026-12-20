@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { invokeApi } from "@/lib/appApi";
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -179,7 +180,7 @@ export function SiteEconomics({ siteId, budget, materialsDetails, expensesDetail
       if (!data?.destination || data.destination.length < 3) {
         throw new Error('Inserisci prima l’indirizzo o la città del cantiere.');
       }
-      const { data: res, error } = await supabase.functions.invoke('route-cost', {
+      const { data: res, error } = await invokeApi('route-cost', {
         body: {
           origin: data.origin,
           destination: data.destination,

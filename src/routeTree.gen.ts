@@ -13,6 +13,14 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
+import { Route as ApiAdminCreateUserRouteImport } from './routes/api/admin-create-user'
+import { Route as ApiAiSpeakRouteImport } from './routes/api/ai-speak'
+import { Route as ApiGoogleCalendarEventsRouteImport } from './routes/api/google-calendar-events'
+import { Route as ApiQuoteTranslateRouteImport } from './routes/api/quote-translate'
+import { Route as ApiRouteCostRouteImport } from './routes/api/route-cost'
+import { Route as ApiTrackVisitRouteImport } from './routes/api/track-visit'
+import { Route as ApiVisualizerTextureUrlsRouteImport } from './routes/api/visualizer-texture-urls'
+import { Route as ApiVoiceTranscribeRouteImport } from './routes/api/voice-transcribe'
 import { Route as AppCommercialeRouteRouteImport } from './routes/app/commerciale/route'
 import { Route as AppIbridoRouteRouteImport } from './routes/app/ibrido/route'
 import { Route as AppOperaioRouteRouteImport } from './routes/app/operaio/route'
@@ -336,6 +344,47 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/admin_/login',
   path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminCreateUserRoute = ApiAdminCreateUserRouteImport.update({
+  id: '/api/admin-create-user',
+  path: '/api/admin-create-user',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiSpeakRoute = ApiAiSpeakRouteImport.update({
+  id: '/api/ai-speak',
+  path: '/api/ai-speak',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGoogleCalendarEventsRoute = ApiGoogleCalendarEventsRouteImport.update({
+  id: '/api/google-calendar-events',
+  path: '/api/google-calendar-events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiQuoteTranslateRoute = ApiQuoteTranslateRouteImport.update({
+  id: '/api/quote-translate',
+  path: '/api/quote-translate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRouteCostRoute = ApiRouteCostRouteImport.update({
+  id: '/api/route-cost',
+  path: '/api/route-cost',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTrackVisitRoute = ApiTrackVisitRouteImport.update({
+  id: '/api/track-visit',
+  path: '/api/track-visit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVisualizerTextureUrlsRoute =
+  ApiVisualizerTextureUrlsRouteImport.update({
+    id: '/api/visualizer-texture-urls',
+    path: '/api/visualizer-texture-urls',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiVoiceTranscribeRoute = ApiVoiceTranscribeRouteImport.update({
+  id: '/api/voice-transcribe',
+  path: '/api/voice-transcribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppCommercialeRouteRoute = AppCommercialeRouteRouteImport.update({
@@ -1927,6 +1976,14 @@ export interface FileRoutesByFullPath {
   '/app/ibrido': typeof AppIbridoRouteRouteWithChildren
   '/app/operaio': typeof AppOperaioRouteRouteWithChildren
   '/admin/login': typeof AdminLoginRoute
+  '/api/admin-create-user': typeof ApiAdminCreateUserRoute
+  '/api/ai-speak': typeof ApiAiSpeakRoute
+  '/api/google-calendar-events': typeof ApiGoogleCalendarEventsRoute
+  '/api/quote-translate': typeof ApiQuoteTranslateRoute
+  '/api/route-cost': typeof ApiRouteCostRoute
+  '/api/track-visit': typeof ApiTrackVisitRoute
+  '/api/visualizer-texture-urls': typeof ApiVisualizerTextureUrlsRoute
+  '/api/voice-transcribe': typeof ApiVoiceTranscribeRoute
   '/cantieri-app/$': typeof CantieriAppSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/cantieri-app/': typeof CantieriAppIndexRoute
@@ -2233,6 +2290,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin/login': typeof AdminLoginRoute
+  '/api/admin-create-user': typeof ApiAdminCreateUserRoute
+  '/api/ai-speak': typeof ApiAiSpeakRoute
+  '/api/google-calendar-events': typeof ApiGoogleCalendarEventsRoute
+  '/api/quote-translate': typeof ApiQuoteTranslateRoute
+  '/api/route-cost': typeof ApiRouteCostRoute
+  '/api/track-visit': typeof ApiTrackVisitRoute
+  '/api/visualizer-texture-urls': typeof ApiVisualizerTextureUrlsRoute
+  '/api/voice-transcribe': typeof ApiVoiceTranscribeRoute
   '/cantieri-app/$': typeof CantieriAppSplatRoute
   '/admin': typeof AdminIndexRoute
   '/cantieri-app': typeof CantieriAppIndexRoute
@@ -2544,6 +2609,14 @@ export interface FileRoutesById {
   '/app/ibrido': typeof AppIbridoRouteRouteWithChildren
   '/app/operaio': typeof AppOperaioRouteRouteWithChildren
   '/admin_/login': typeof AdminLoginRoute
+  '/api/admin-create-user': typeof ApiAdminCreateUserRoute
+  '/api/ai-speak': typeof ApiAiSpeakRoute
+  '/api/google-calendar-events': typeof ApiGoogleCalendarEventsRoute
+  '/api/quote-translate': typeof ApiQuoteTranslateRoute
+  '/api/route-cost': typeof ApiRouteCostRoute
+  '/api/track-visit': typeof ApiTrackVisitRoute
+  '/api/visualizer-texture-urls': typeof ApiVisualizerTextureUrlsRoute
+  '/api/voice-transcribe': typeof ApiVoiceTranscribeRoute
   '/cantieri-app/$': typeof CantieriAppSplatRoute
   '/admin/': typeof AdminIndexRoute
   '/cantieri-app/': typeof CantieriAppIndexRoute
@@ -2856,6 +2929,14 @@ export interface FileRouteTypes {
     | '/app/ibrido'
     | '/app/operaio'
     | '/admin/login'
+    | '/api/admin-create-user'
+    | '/api/ai-speak'
+    | '/api/google-calendar-events'
+    | '/api/quote-translate'
+    | '/api/route-cost'
+    | '/api/track-visit'
+    | '/api/visualizer-texture-urls'
+    | '/api/voice-transcribe'
     | '/cantieri-app/$'
     | '/admin/'
     | '/cantieri-app/'
@@ -3162,6 +3243,14 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin/login'
+    | '/api/admin-create-user'
+    | '/api/ai-speak'
+    | '/api/google-calendar-events'
+    | '/api/quote-translate'
+    | '/api/route-cost'
+    | '/api/track-visit'
+    | '/api/visualizer-texture-urls'
+    | '/api/voice-transcribe'
     | '/cantieri-app/$'
     | '/admin'
     | '/cantieri-app'
@@ -3472,6 +3561,14 @@ export interface FileRouteTypes {
     | '/app/ibrido'
     | '/app/operaio'
     | '/admin_/login'
+    | '/api/admin-create-user'
+    | '/api/ai-speak'
+    | '/api/google-calendar-events'
+    | '/api/quote-translate'
+    | '/api/route-cost'
+    | '/api/track-visit'
+    | '/api/visualizer-texture-urls'
+    | '/api/voice-transcribe'
     | '/cantieri-app/$'
     | '/admin/'
     | '/cantieri-app/'
@@ -3783,6 +3880,14 @@ export interface RootRouteChildren {
   AppIbridoRouteRoute: typeof AppIbridoRouteRouteWithChildren
   AppOperaioRouteRoute: typeof AppOperaioRouteRouteWithChildren
   AdminLoginRoute: typeof AdminLoginRoute
+  ApiAdminCreateUserRoute: typeof ApiAdminCreateUserRoute
+  ApiAiSpeakRoute: typeof ApiAiSpeakRoute
+  ApiGoogleCalendarEventsRoute: typeof ApiGoogleCalendarEventsRoute
+  ApiQuoteTranslateRoute: typeof ApiQuoteTranslateRoute
+  ApiRouteCostRoute: typeof ApiRouteCostRoute
+  ApiTrackVisitRoute: typeof ApiTrackVisitRoute
+  ApiVisualizerTextureUrlsRoute: typeof ApiVisualizerTextureUrlsRoute
+  ApiVoiceTranscribeRoute: typeof ApiVoiceTranscribeRoute
   CantieriAppSplatRoute: typeof CantieriAppSplatRoute
   CantieriAppIndexRoute: typeof CantieriAppIndexRoute
   DeIndexRoute: typeof DeIndexRoute
@@ -4014,6 +4119,62 @@ declare module '@tanstack/react-router' {
       path: '/admin/login'
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin-create-user': {
+      id: '/api/admin-create-user'
+      path: '/api/admin-create-user'
+      fullPath: '/api/admin-create-user'
+      preLoaderRoute: typeof ApiAdminCreateUserRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai-speak': {
+      id: '/api/ai-speak'
+      path: '/api/ai-speak'
+      fullPath: '/api/ai-speak'
+      preLoaderRoute: typeof ApiAiSpeakRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/google-calendar-events': {
+      id: '/api/google-calendar-events'
+      path: '/api/google-calendar-events'
+      fullPath: '/api/google-calendar-events'
+      preLoaderRoute: typeof ApiGoogleCalendarEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/quote-translate': {
+      id: '/api/quote-translate'
+      path: '/api/quote-translate'
+      fullPath: '/api/quote-translate'
+      preLoaderRoute: typeof ApiQuoteTranslateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/route-cost': {
+      id: '/api/route-cost'
+      path: '/api/route-cost'
+      fullPath: '/api/route-cost'
+      preLoaderRoute: typeof ApiRouteCostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/track-visit': {
+      id: '/api/track-visit'
+      path: '/api/track-visit'
+      fullPath: '/api/track-visit'
+      preLoaderRoute: typeof ApiTrackVisitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/visualizer-texture-urls': {
+      id: '/api/visualizer-texture-urls'
+      path: '/api/visualizer-texture-urls'
+      fullPath: '/api/visualizer-texture-urls'
+      preLoaderRoute: typeof ApiVisualizerTextureUrlsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/voice-transcribe': {
+      id: '/api/voice-transcribe'
+      path: '/api/voice-transcribe'
+      fullPath: '/api/voice-transcribe'
+      preLoaderRoute: typeof ApiVoiceTranscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/commerciale': {
@@ -6406,6 +6567,14 @@ const rootRouteChildren: RootRouteChildren = {
   AppIbridoRouteRoute: AppIbridoRouteRouteWithChildren,
   AppOperaioRouteRoute: AppOperaioRouteRouteWithChildren,
   AdminLoginRoute: AdminLoginRoute,
+  ApiAdminCreateUserRoute: ApiAdminCreateUserRoute,
+  ApiAiSpeakRoute: ApiAiSpeakRoute,
+  ApiGoogleCalendarEventsRoute: ApiGoogleCalendarEventsRoute,
+  ApiQuoteTranslateRoute: ApiQuoteTranslateRoute,
+  ApiRouteCostRoute: ApiRouteCostRoute,
+  ApiTrackVisitRoute: ApiTrackVisitRoute,
+  ApiVisualizerTextureUrlsRoute: ApiVisualizerTextureUrlsRoute,
+  ApiVoiceTranscribeRoute: ApiVoiceTranscribeRoute,
   CantieriAppSplatRoute: CantieriAppSplatRoute,
   CantieriAppIndexRoute: CantieriAppIndexRoute,
   DeIndexRoute: DeIndexRoute,

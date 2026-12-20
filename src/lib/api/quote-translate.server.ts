@@ -1,5 +1,6 @@
+// Server-only logic for /api/quote-translate (moved from the former backend function of the same name).
 // Traduce le voci libere di un preventivo Kalēa nella lingua del documento.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from "@supabase/supabase-js";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -25,14 +26,14 @@ function json(body: unknown, status = 200) {
   });
 }
 
-Deno.serve(async (req) => {
+export async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const lovableApiKey = Deno.env.get('LOVABLE_API_KEY');
+    const supabaseUrl = process.env['SUPABASE_URL']!;
+    const anonKey = (process.env['SUPABASE_PUBLISHABLE_KEY'] ?? process.env['SUPABASE_ANON_KEY'])!;
+    const lovableApiKey = process.env['LOVABLE_API_KEY'];
     if (!lovableApiKey) return json({ error: 'Traduzione non configurata: manca la chiave AI.' }, 500);
 
     const authHeader = req.headers.get('Authorization') || '';
@@ -107,4 +108,4 @@ Regole:
     console.error('quote-translate error', e);
     return json({ error: 'Errore imprevisto durante la traduzione.' }, 500);
   }
-});
+}

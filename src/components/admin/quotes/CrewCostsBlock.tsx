@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { invokeApi } from "@/lib/appApi";
 import { supabase } from "@/integrations/supabase/client";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { toast } from "sonner";
@@ -38,7 +39,7 @@ export default function CrewCostsBlock({ trip, onChange, settings, defaultDestin
   const calcRoute = async () => {
     if (!dest.trim()) return toast.error("Inserisci l'indirizzo del cantiere");
     setLoading(true);
-    const { data, error } = await supabase.functions.invoke("route-cost", { body: { origin: settings.origin, destination: dest, tollEurKm: settings.toll_eur_km } });
+    const { data, error } = await invokeApi("route-cost", { body: { origin: settings.origin, destination: dest, tollEurKm: settings.toll_eur_km } });
     setLoading(false);
     if (error) {
       let msg = error.message;

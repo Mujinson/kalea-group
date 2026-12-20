@@ -71,7 +71,7 @@ const AdminCantiereDetail = () => {
     queryFn: async () => {
       const { data, error } = await supabase.from("construction_sites").select("*").eq("id", id!).single();
       if (error) throw error;
-      return data as any[];
+      return data;
     },
     enabled: !!id,
   });
@@ -81,7 +81,7 @@ const AdminCantiereDetail = () => {
     queryFn: async () => {
       const { data, error } = await (supabase as any).from("site_media").select("*").eq("site_id", id!).is("archived_at", null).order("created_at", { ascending: false });
       if (error) throw error;
-      return data;
+      return data as any[];
     },
     enabled: !!id,
   });

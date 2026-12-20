@@ -1,5 +1,6 @@
 // Traduzione completa del preventivo Kalēa: etichette fisse (statiche)
 // + voci libere (descrizioni, note, termini) tradotte via edge function AI.
+import { invokeApi } from "@/lib/appApi";
 import { supabase } from "@/integrations/supabase/client";
 
 export type QuoteLang = "IT" | "EN" | "DE" | "FR" | "RO";
@@ -166,7 +167,7 @@ export async function translateQuoteTexts(lang: QuoteLang, items: string[]): Pro
     if (s.trim()) { idx.push(i); payload.push(s); }
   });
 
-  const { data, error } = await supabase.functions.invoke("quote-translate", {
+  const { data, error } = await invokeApi("quote-translate", {
     body: { lang, items: payload },
   });
   if (error) throw new Error(error.message || "Traduzione non riuscita.");

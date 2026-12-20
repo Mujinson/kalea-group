@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
-const FUNCTIONS_URL = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/ai-speak`;
+const FUNCTIONS_URL = "/api/ai-speak";
 
 /** Rende il testo scorrevole a voce: niente markdown, niente elenchi puntati, numeri leggibili. */
 export function toSpeakable(raw: string): string {

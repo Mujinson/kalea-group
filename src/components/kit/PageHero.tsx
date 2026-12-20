@@ -48,7 +48,7 @@ const PageHero = ({ title, eyebrow, subtitle, image, imageAlt = "", imagePositio
           <video src={video} poster={image} autoPlay muted loop playsInline preload="metadata" aria-hidden className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: imagePosition }} />
         ) : (
           <motion.img
-            src={image} alt={imageAlt} {...{ fetchpriority: "high" }} decoding="async"
+            src={image} alt={imageAlt} fetchPriority="high" decoding="async"
             style={still ? { objectPosition: imagePosition } : { y: imageY, objectPosition: imagePosition }}
             className="absolute inset-0 h-[112%] w-full object-cover will-change-transform"
           />

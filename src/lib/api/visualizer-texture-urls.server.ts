@@ -1,4 +1,5 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Server-only logic for /api/visualizer-texture-urls (moved from the former backend function of the same name).
+import { createClient } from "@supabase/supabase-js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -10,7 +11,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   headers: { "Content-Type": "application/json", ...corsHeaders },
 });
 
-Deno.serve(async (req) => {
+export async function handler(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
@@ -28,8 +29,8 @@ Deno.serve(async (req) => {
     if (!paths.length) return json({ urls: [] });
 
     const admin = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      process.env['SUPABASE_URL']!,
+      process.env['SUPABASE_SERVICE_ROLE_KEY']!,
     );
 
     // Only textures currently published in the public visualizer can be signed.
@@ -52,4 +53,4 @@ Deno.serve(async (req) => {
   } catch {
     return json({ error: "Invalid request" }, 400);
   }
-});
+}

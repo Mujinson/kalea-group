@@ -1,14 +1,15 @@
+// Server-only logic for /api/voice-transcribe (moved from the former backend function of the same name).
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-Deno.serve(async (req) => {
+export async function handler(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const apiKey = Deno.env.get("LOVABLE_API_KEY");
+    const apiKey = process.env['LOVABLE_API_KEY'];
     if (!apiKey) throw new Error("LOVABLE_API_KEY non configurata");
 
     const inForm = await req.formData();
@@ -63,4 +64,4 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}

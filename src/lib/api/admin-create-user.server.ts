@@ -1,7 +1,8 @@
+// Server-only logic for /api/admin-create-user (moved from the former backend function of the same name).
 // Admin-only edge function to create a new user (commerciale/operaio/ibrido/admin)
 // in a single transaction: auth user + role + salespeople/workers row.
 
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from "@supabase/supabase-js";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -23,7 +24,7 @@ interface Body {
   hourly_cost?: number;
 }
 
-Deno.serve(async (req) => {
+export async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
@@ -32,9 +33,9 @@ Deno.serve(async (req) => {
       return json({ error: 'Unauthorized' }, 401);
     }
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabaseUrl = process.env['SUPABASE_URL']!;
+    const anonKey = (process.env['SUPABASE_PUBLISHABLE_KEY'] ?? process.env['SUPABASE_ANON_KEY'])!;
+    const serviceKey = process.env['SUPABASE_SERVICE_ROLE_KEY']!;
 
     // Validate caller is admin
     const caller = createClient(supabaseUrl, anonKey, {
@@ -119,7 +120,7 @@ Deno.serve(async (req) => {
     console.error(e);
     return json({ error: (e as Error).message }, 500);
   }
-});
+}
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {

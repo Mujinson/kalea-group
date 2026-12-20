@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { invokeApi } from "@/lib/appApi";
 import { supabase } from '@/integrations/supabase/client';
 
 type Options = {
@@ -134,7 +135,7 @@ export function useVoiceInput({ onInterim, onFinal, silenceMs = SILENCE_DEFAULT 
           const ext = (mime || 'audio/webm').includes('mp4') ? 'mp4' : 'webm';
           const form = new FormData();
           form.append('file', blob, `audio.${ext}`);
-          const { data, error: fnErr } = await supabase.functions.invoke('voice-transcribe', { body: form });
+          const { data, error: fnErr } = await invokeApi('voice-transcribe', { body: form });
           if (fnErr) throw fnErr;
           const text = (data as any)?.text?.trim();
           if (text) cbRef.current.onFinal(text);
