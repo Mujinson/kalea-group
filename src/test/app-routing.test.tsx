@@ -22,15 +22,10 @@ describe("App routing", () => {
     expect(router.matchRoutes("/index").at(-1)?.routeId).toBe("/index");
   });
 
-  it("redirects the retained preview address to the existing homepage entry", () => {
-    const beforeLoad = previewIndexRoute.options.beforeLoad;
-    expect(beforeLoad).toBeTypeOf("function");
-    try {
-      // This redirect does not read route context, params, or search.
-      beforeLoad!({} as NonNullable<Parameters<NonNullable<typeof beforeLoad>>[0]>);
-      expect.fail("The preview address must redirect");
-    } catch (redirect) {
-      expect(redirect).toMatchObject({ options: { to: "/", replace: true } });
-    }
+  it("answers the retained preview address with a page, never a server redirect", () => {
+    // A server redirect drops the query string the preview is opened with.
+    expect(previewIndexRoute.options.beforeLoad).toBeUndefined();
+    expect(previewIndexRoute.options.ssr).toBe(false);
+    expect(previewIndexRoute.options.component).toBeTypeOf("function");
   });
 });

@@ -54,6 +54,9 @@ const getLangFromPath = (pathname: string): Language | null => {
   return match ? (match[1] as Language) : null;
 };
 
+// The editor preview can open the retained /index address: it is the homepage.
+const homePath = (pathname: string) => (pathname === '/index' ? '/' : pathname);
+
 const isAppRoute = (pathname: string) =>
   pathname === '/admin' || pathname.startsWith('/admin/') ||
   pathname === '/app' || pathname.startsWith('/app/') ||
@@ -110,7 +113,7 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children }) => {
         localStorage.setItem(IP_LANGUAGE_DETECTED_KEY, 'true');
         
         // Update URL with detected language
-        const currentPath = window.location.pathname;
+        const currentPath = homePath(window.location.pathname);
         const pathWithoutLang = currentPath.replace(/^\/(it|en|de|fr)/, '');
         const newPath = `/${detectedLang}${pathWithoutLang || '/'}${window.location.search}${window.location.hash}`;
         navigate(newPath, { replace: true });
@@ -150,7 +153,7 @@ export const I18nProvider: React.FC<I18nProviderProps> = ({ children }) => {
   useEffect(() => {
     if (!initialized) return;
     
-    const currentPath = window.location.pathname;
+    const currentPath = homePath(window.location.pathname);
     if (isAppRoute(currentPath)) return;
     if (!currentPath.match(/^\/(it|en|de|fr)/)) {
       const newPath = `/${language}${currentPath}${window.location.search}${window.location.hash}`;
