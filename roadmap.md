@@ -3,10 +3,13 @@
 ## App per telefono (Kalēa Suite)
 - [x] Progetto passato alla nuova struttura richiesta per l'app
 - [x] App per telefono creata nel progetto: colori Kalēa, schermata di apertura, componenti per accesso e GPS installati
-- [ ] Accesso con le credenziali Kalēa e riconoscimento del ruolo — si collega all'inizio del prossimo messaggio (il collegamento agli account dell'app viene generato solo allora)
-- [ ] Operaio sul telefono: Oggi con timbrature GPS e pausa minima 15 minuti, ore del mese, cantieri di oggi
-- [ ] Direzione sul telefono: CRM — da decidere con Gabriel quali sezioni per prime
-- [ ] Commerciale e ibrido sul telefono
+- [x] Accesso con le credenziali Kalēa e riconoscimento del ruolo: operai e ibridi vedono la parte operaio, la direzione il CRM; provato in anteprima con utente di prova
+- [x] Operaio sul telefono: Oggi con timbrature e posizione al momento della timbratura, pausa minima 15 minuti, ore del mese, cantieri assegnati con navigazione, profilo; provate in anteprima timbrature, blocco pausa e rifiuto di tappe doppie
+- [x] Direzione sul telefono: Oggi (squadra e cantieri aperti), Lead (richiami urgenti, chiamata con un tocco, segna contattato), Preventivi (stato, filtro, apertura nel CRM), Numeri (utile, venduto, costi, incassi per cantiere); provate in anteprima con i dati reali, senza modificare nulla
+- [ ] App per telefono: provarla su un iPhone/Android vero (finora solo in anteprima), modalità scura da ricontrollare
+- [ ] Preventivi sul telefono: il PDF si apre dal CRM nel browser; apertura diretta nell'app da fare
+- [ ] Commerciale sul telefono (oggi vede un avviso e resta sul CRM dal sito)
+- [ ] Pubblicare il sito prima di preparare l'app per gli store (l'app installata legge i dati dal sito pubblicato)
 - [ ] Icona dell'app e pubblicazione su App Store / Google Play (servono gli account sviluppatore Apple e Google, a pagamento)
 
 ## App operaio sul sito

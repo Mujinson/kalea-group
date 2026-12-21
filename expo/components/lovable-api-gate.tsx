@@ -1,6 +1,6 @@
 // lovable-skill: expo-backend-api@11. A newer skill release replaces this file; extend behavior in app code.
 import { useEffect, useState, type ReactNode } from "react";
-import { AppState, Pressable, StyleSheet, Text, View, useColorScheme } from "react-native";
+import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
@@ -10,13 +10,14 @@ import {
   onUpdateAvailableChange,
   onUpdateRequiredChange,
 } from "../lib/lovable-api";
+import { useThemeColors } from "../lib/theme";
 
 export function LovableApiGate({ children }: { children: ReactNode }) {
   const [updateRequired, setUpdateRequired] = useState(isUpdateRequired);
   const [updateAvailable, setUpdateAvailable] = useState(isUpdateAvailable);
   // Dismissed for this app session only; the notice returns at the next launch.
   const [dismissed, setDismissed] = useState(false);
-  const dark = useColorScheme() === "dark";
+  const c = useThemeColors();
   const insets = useSafeAreaInsets();
 
   useEffect(() => {
@@ -41,19 +42,19 @@ export function LovableApiGate({ children }: { children: ReactNode }) {
         {updateAvailable && !dismissed ? (
           <View
             accessibilityLiveRegion="polite"
-            style={[styles.notice, dark && styles.noticeDark, { paddingTop: insets.top + 12 }]}
+            style={[styles.notice, { backgroundColor: c.secondary, paddingTop: insets.top + 12 }]}
           >
-            <Text style={[styles.noticeText, dark && styles.noticeTextDark]}>
-              A newer version of this app is available in the app store.
+            <Text style={[styles.noticeText, { color: c.foreground }]}>
+              È disponibile una versione più recente dell’app.
             </Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Dismiss update notice"
+              accessibilityLabel="Chiudi l’avviso di aggiornamento"
               hitSlop={8}
               onPress={() => setDismissed(true)}
               style={styles.noticeButton}
             >
-              <Text style={[styles.noticeButtonText, dark && styles.noticeButtonTextDark]}>Dismiss</Text>
+              <Text style={[styles.noticeButtonText, { color: c.primary }]}>Chiudi</Text>
             </Pressable>
           </View>
         ) : null}
@@ -63,18 +64,18 @@ export function LovableApiGate({ children }: { children: ReactNode }) {
   }
 
   return (
-    <View style={[styles.screen, dark && styles.screenDark]}>
-      <Text accessibilityRole="header" style={[styles.title, dark && styles.titleDark]}>
-        Update required
+    <View style={[styles.screen, { backgroundColor: c.background }]}>
+      <Text accessibilityRole="header" style={[styles.title, { color: c.foreground }]}>
+        Aggiorna l’app
       </Text>
-      <Text style={[styles.body, dark && styles.bodyDark]}>
-        This version of the app is no longer supported. Install the latest version from the app store to continue.
+      <Text style={[styles.body, { color: c.mutedForeground }]}>
+        Questa versione non è più supportata. Installa l’ultima versione dallo store per continuare.
       </Text>
     </View>
   );
 }
 
-// Plain StyleSheet: the installed file must render the same in an app without NativeWind.
+// Layout only: colors come from the app theme.
 const styles = StyleSheet.create({
   app: { flex: 1 },
   screen: {
@@ -84,11 +85,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
     backgroundColor: "#ffffff",
   },
-  screenDark: { backgroundColor: "#0a0a0a" },
   title: { textAlign: "center", fontSize: 24, fontWeight: "600", color: "#111827" },
-  titleDark: { color: "#f9fafb" },
   body: { marginTop: 12, textAlign: "center", fontSize: 16, color: "#4b5563" },
-  bodyDark: { color: "#9ca3af" },
   notice: {
     flexDirection: "row",
     alignItems: "center",
@@ -97,10 +95,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     backgroundColor: "#f3f4f6",
   },
-  noticeDark: { backgroundColor: "#1f2937" },
   noticeText: { flex: 1, fontSize: 14, color: "#111827" },
-  noticeTextDark: { color: "#f9fafb" },
   noticeButton: { minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
   noticeButtonText: { fontSize: 14, fontWeight: "600", color: "#1d4ed8" },
-  noticeButtonTextDark: { color: "#93c5fd" },
 });

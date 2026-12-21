@@ -3,6 +3,7 @@ import { RefreshControl, SectionList, View } from "react-native";
 
 import { IconButton, LoadProblem, QuietNote, ScreenTitle, SectionTitle, SkeletonRows, useTabScreenStyle } from "@/components/kalea/screen";
 import { isStage, StageDots, STAGE_STATUS } from "@/components/kalea/stages";
+import { useNow } from "@/components/native";
 import { Text } from "@/components/ui/Text";
 import { getDirectionToday, type GetDirectionTodayOutput } from "@/lib/api.gen";
 import { formatClock, formatHM, formatLongDate, formatShortDate, initials } from "@/lib/format";
@@ -15,7 +16,13 @@ type Row = { kind: "member"; member: Member } | { kind: "site"; site: Site };
 
 const working = (m: Member) => m.lastEvent === "arrive_site" || m.lastEvent === "pause_end";
 
-function MemberRow({ member, first }: { member: Member; first: boolean }) {
+/** Ore in cantiere fino a questo momento: il periodo ancora aperto conta fino ad adesso. */
+function liveSiteMinutes(member: Member, now: Date): number {
+  if (!working(member) || !member.lastEventAt) return member.siteMinutes;
+  return member.siteMinutes + Math.max(0, Math.floor((now.getTime() - new Date(member.lastEventAt).getTime()) / 60_000));
+}
+
+function MemberRow({ member, first, now }: { member: Member; first: boolean; now: Date }) {
   const status = isStage(member.lastEvent) ? STAGE_STATUS[member.lastEvent] : member.lastEvent ? "Ha timbrato" : "Non ha ancora timbrato";
   return (
     <View className={first ? "flex-row items-center gap-item py-item" : "flex-row items-center gap-item border-t-hairline border-border py-item"}>
@@ -32,7 +39,7 @@ function MemberRow({ member, first }: { member: Member; first: boolean }) {
       </View>
       <View className="items-end gap-stack">
         <Text className="text-[17px] font-semibold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-          {formatHM(member.siteMinutes)}
+          {formatHM(liveSiteMinutes(member, now))}
         </Text>
         <StageDots done={member.done} />
       </View>
@@ -72,6 +79,7 @@ export default function Oggi() {
   const c = useThemeColors();
   const screen = useTabScreenStyle();
   const { data, error, loading, refreshing, reload, refresh } = useLoad(getDirectionToday, "la giornata");
+  const now = useNow("minute");
 
   const team = data?.team ?? [];
   const sections: { title: string; data: Row[] }[] = data
@@ -89,7 +97,7 @@ export default function Oggi() {
       stickySectionHeadersEnabled={false}
       sections={sections}
       keyExtractor={(row) => (row.kind === "member" ? row.member.workerId : row.site.id)}
-      renderItem={({ item, index }) => (item.kind === "member" ? <MemberRow member={item.member} first={index === 0} /> : <SiteRow site={item.site} first={index === 0} />)}
+      renderItem={({ item, index }) => (item.kind === "member" ? <MemberRow member={item.member} first={index === 0} now={now} /> : <SiteRow site={item.site} first={index === 0} />)}
       renderSectionHeader={({ section }) => <SectionTitle count={section.data.length}>{section.title}</SectionTitle>}
       renderSectionFooter={({ section }) =>
         section.data.length === 0 ? (
@@ -101,7 +109,7 @@ export default function Oggi() {
         <View>
           <ScreenTitle
             title="Oggi"
-            detail={formatLongDate()}
+            detail={formatLongDate(now)}
             action={<IconButton icon="person.circle" label="Profilo e uscita" onPress={() => router.push("/account")} />}
           />
           {data ? (

@@ -65,7 +65,7 @@ export default function Oggi() {
       setData(updated);
       success();
       toast.show({
-        message: updated.dayClosed ? `Per oggi è tutto. ${updated.farewell}!` : position ? `${STAGE_SHORT[stage]} registrata` : `${STAGE_SHORT[stage]} salvata senza posizione`,
+        message: updated.dayClosed ? `Per oggi è tutto. ${updated.farewell}!` : position ? `Timbrato: ${STAGE_SHORT[stage]}` : `Timbrato senza posizione: ${STAGE_SHORT[stage]}`,
       });
     } catch (e) {
       const body = e instanceof ApiError ? JSON.stringify(e.body ?? "") : "";
