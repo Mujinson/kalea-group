@@ -16,6 +16,7 @@ export function RoleTabs({ tabs }: { tabs: readonly AppTab[] }) {
           name={tab.name}
           options={{
             title: tab.title,
+            ...(tab.hidden ? { href: null } : {}),
             tabBarIcon: ({ color, size }) => <SymbolView name={{ web: tab.web }} tintColor={color} size={size} />,
           }}
         />

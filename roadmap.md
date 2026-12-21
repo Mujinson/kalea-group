@@ -8,6 +8,12 @@
 - [x] Direzione sul telefono: Oggi (squadra e cantieri aperti), Lead (richiami urgenti, chiamata con un tocco, segna contattato), Preventivi (stato, filtro, apertura nel CRM), Numeri (utile, venduto, costi, incassi per cantiere); provate in anteprima con i dati reali, senza modificare nulla
 - [ ] App per telefono: provarla su un iPhone/Android vero (finora solo in anteprima), modalità scura da ricontrollare
 - [ ] Preventivi sul telefono: il PDF si apre dal CRM nel browser; apertura diretta nell'app da fare
+- [x] App operaio/ibrido completa come l'area sul sito: scheda cantiere (ore dalle timbrature, foto prima/durante/fine, info, attrezzi, checklist, chat, segnalazione con foto), calendario, lead con cronologia e nuovo lead, commissioni, ferie e permessi, avvisi, profilo; timbrature invariate, resto in stile crema del CRM. Provata in anteprima come ibrido e come operaio con cantiere e dati di prova, poi rimossi
+- [x] Permesso agli operai assegnati di caricare foto nel proprio cantiere (prima era possibile solo alla direzione)
+- [ ] App operaio: foto e fotocamera da provare su un telefono vero (in anteprima provato il caricamento da file)
+- [ ] App operaio: il preventivo si apre sulla pagina del CRM nel browser, non è una schermata dell'app
+- [ ] App operaio: estratto PDF delle commissioni e modifica completa del lead restano sul CRM
+- [ ] App direzione: è ancora la versione ridotta (Oggi, Lead, Preventivi, Numeri); da decidere con Gabriel cosa aggiungere
 - [ ] Commerciale sul telefono (oggi vede un avviso e resta sul CRM dal sito)
 - [ ] Pubblicare il sito prima di preparare l'app per gli store (l'app installata legge i dati dal sito pubblicato)
 - [ ] Icona dell'app e pubblicazione su App Store / Google Play (servono gli account sviluppatore Apple e Google, a pagamento)

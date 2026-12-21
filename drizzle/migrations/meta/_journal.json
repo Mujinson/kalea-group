@@ -330,6 +330,13 @@
       "when": 1797845169365,
       "tag": "0046_pausa_minimo_15_minuti_modifiche",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797888235156,
+      "tag": "0047_operai_foto_cantiere",
+      "breakpoints": true
     }
   ]
 }

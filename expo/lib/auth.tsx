@@ -13,12 +13,17 @@ interface AuthState {
   loading: boolean;
   section: Section | null;
   name: string | null;
+  /** Posatore che segue anche lead e commissioni. */
+  hybrid: boolean;
+  phone: string | null;
+  /** Pagina del CRM dove si compone un preventivo. */
+  quoteUrl: string | null;
   /** "offline" = il profilo non si è caricato; "unavailable" = questa anteprima non ha i dati. */
   problem: "offline" | "unavailable" | null;
   retry: () => void;
 }
 
-const AuthContext = createContext<AuthState>({ session: null, loading: true, section: null, name: null, problem: null, retry: () => {} });
+const AuthContext = createContext<AuthState>({ session: null, loading: true, section: null, name: null, hybrid: false, phone: null, quoteUrl: null, problem: null, retry: () => {} });
 
 const toSection = (role: GetMeOutput["role"]): Section =>
   role === "direzione" || role === "operaio" || role === "commerciale" ? role : "nessuno";
@@ -26,7 +31,7 @@ const toSection = (role: GetMeOutput["role"]): Section =>
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { session, loading: sessionLoading } = useSession();
   const userId = session?.user.id ?? null;
-  const [me, setMe] = useState<{ userId: string; section: Section; name: string | null } | null>(null);
+  const [me, setMe] = useState<{ userId: string; section: Section; name: string | null; hybrid: boolean; phone: string | null; quoteUrl: string | null } | null>(null);
   const [problem, setProblem] = useState<AuthState["problem"]>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -40,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProblem(null);
     getMe()
       .then((result) => {
-        if (!cancelled) setMe({ userId, section: toSection(result.role), name: result.name });
+        if (!cancelled) setMe({ userId, section: toSection(result.role), name: result.name, hybrid: result.hybrid, phone: result.phone, quoteUrl: result.quoteUrl });
       })
       .catch((error: unknown) => {
         if (!cancelled) setProblem(error instanceof BackendUnavailableError ? "unavailable" : "offline");
@@ -55,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loading = sessionLoading || (userId != null && !mine && !problem);
 
   return (
-    <AuthContext.Provider value={{ session, loading, section: mine?.section ?? null, name: mine?.name ?? null, problem, retry }}>
+    <AuthContext.Provider value={{ session, loading, section: mine?.section ?? null, name: mine?.name ?? null, hybrid: mine?.hybrid ?? false, phone: mine?.phone ?? null, quoteUrl: mine?.quoteUrl ?? null, problem, retry }}>
       {children}
     </AuthContext.Provider>
   );

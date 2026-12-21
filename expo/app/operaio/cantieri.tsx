@@ -1,10 +1,12 @@
-import { Linking, FlatList, Platform, Pressable, RefreshControl, View } from "react-native";
+import { router } from "expo-router";
+import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 
 import { LoadProblem, QuietNote, ScreenTitle, SkeletonRows, useTabScreenStyle } from "@/components/kalea/screen";
 import { Text } from "@/components/ui/Text";
 import { listWorkerSites, type ListWorkerSitesOutput } from "@/lib/api.gen";
 import { formatShortDate } from "@/lib/format";
+import { openMap } from "@/lib/links";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
@@ -13,27 +15,26 @@ type Site = ListWorkerSitesOutput["sites"][number];
 
 const WHEN: Record<string, string> = { oggi: "In corso", in_arrivo: "In arrivo", concluso: "Concluso" };
 
-function openMap(site: Site) {
-  const query = site.latitude != null && site.longitude != null ? `${site.latitude},${site.longitude}` : encodeURIComponent(site.place ?? site.title);
-  const url = Platform.OS === "ios" ? `http://maps.apple.com/?daddr=${query}` : `https://www.google.com/maps/dir/?api=1&destination=${query}`;
-  void Linking.openURL(url);
-}
-
 function SiteCard({ site }: { site: Site }) {
   const c = useThemeColors();
   const period = site.start ? (site.end && site.end !== site.start ? `${formatShortDate(site.start)} – ${formatShortDate(site.end)}` : formatShortDate(site.start)) : "Date da definire";
   const canNavigate = site.place != null || site.latitude != null;
   return (
     <View className="gap-item rounded-card bg-card p-inset">
-      <View className="flex-row items-start justify-between gap-item">
-        <View className="flex-1">
-          <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{site.title}</Text>
-          {site.place ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{site.place}</Text> : null}
+      <Pressable accessibilityRole="button" accessibilityLabel={`Apri la scheda di ${site.title}`} onPress={() => router.push(`/cantiere/${site.id}`)} className="gap-stack active:opacity-70">
+        <View className="flex-row items-start justify-between gap-item">
+          <View className="flex-1">
+            <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{site.title}</Text>
+            {site.place ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{site.place}</Text> : null}
+          </View>
+          <Text className={site.when === "oggi" ? "text-[13px] font-semibold text-primary" : "text-[13px] text-muted-foreground"}>{WHEN[site.when] ?? site.phase}</Text>
         </View>
-        <Text className={site.when === "oggi" ? "text-[13px] font-semibold text-primary" : "text-[13px] text-muted-foreground"}>{WHEN[site.when] ?? site.phase}</Text>
-      </View>
-      <Text className="text-[15px] text-foreground">{period}</Text>
-      {site.notes ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{site.notes}</Text> : null}
+        <View className="flex-row items-center justify-between gap-item">
+          <Text className="flex-1 text-[15px] text-foreground">{period}</Text>
+          <Text className="text-[15px] font-semibold text-primary">Apri scheda</Text>
+        </View>
+        {site.notes ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{site.notes}</Text> : null}
+      </Pressable>
       {canNavigate ? (
         <Pressable
           accessibilityRole="button"
@@ -63,7 +64,7 @@ export default function Cantieri() {
       keyExtractor={(site) => site.id}
       renderItem={({ item }) => <SiteCard site={item} />}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.mutedForeground} />}
-      ListHeaderComponent={<ScreenTitle title="Cantieri" detail="Quelli assegnati a te" />}
+      ListHeaderComponent={<ScreenTitle title="Cantieri" detail="Tocca un cantiere per foto, chat, checklist e informazioni" />}
       ListEmptyComponent={
         loading ? (
           <SkeletonRows rows={3} tall />

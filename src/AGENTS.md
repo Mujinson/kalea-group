@@ -6,3 +6,4 @@
 - Tests: `bun test src supabase`. Why: suites use bun:test/node:test, not vitest.
 - Minimum pause (pause_start → pause_end): src/lib/pauseRule.ts (tested) for the UI, DB trigger enforce_min_pause_duration decides (admins exempt); change both together. Why: the app only hints.
 - Phone API: roles map to app sections in src/lib/phoneRole.server.ts (every operation calls requireDirezione/requireOperaio); the worker day is built by src/lib/phoneDay.ts (tested) on top of timbrature.ts and pauseRule.ts. Why: phone and web console must apply the same clock-in rules, and RLS alone does not say which section a user gets.
+- Phone photos travel as a reduced JPEG in base64 inside a zod operation and are stored by src/lib/phonePhotos.server.ts as the caller (storage policy decides). Why: the phone API body is capped at 1 MB and the phone never talks to storage directly.

@@ -90,11 +90,15 @@ import { Route as AdminTimbratureIndexRouteImport } from './routes/admin/timbrat
 import { Route as AdminTimeOffIndexRouteImport } from './routes/admin/time-off/index'
 import { Route as AdminVenditeIndexRouteImport } from './routes/admin/vendite/index'
 import { Route as AdminVisitatoriIndexRouteImport } from './routes/admin/visitatori/index'
+import { Route as ApiPublicCommissionsRouteImport } from './routes/api/public/commissions'
 import { Route as ApiPublicDirectionTodayRouteImport } from './routes/api/public/direction-today'
 import { Route as ApiPublicLeadsRouteImport } from './routes/api/public/leads'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicMyLeadsRouteImport } from './routes/api/public/my-leads'
+import { Route as ApiPublicNotificationsRouteImport } from './routes/api/public/notifications'
 import { Route as ApiPublicNumbersRouteImport } from './routes/api/public/numbers'
 import { Route as ApiPublicQuotesRouteImport } from './routes/api/public/quotes'
+import { Route as ApiPublicTimeOffRouteImport } from './routes/api/public/time-off'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWorkerDayRouteImport } from './routes/api/public/worker-day'
 import { Route as ApiPublicWorkerSitesRouteImport } from './routes/api/public/worker-sites'
@@ -290,6 +294,8 @@ import { Route as AdminStrumentiPricingParquetIndexRouteImport } from './routes/
 import { Route as AdminStrumentiPricingSignatureIndexRouteImport } from './routes/admin/strumenti/pricing-signature/index'
 import { Route as AdminStrumentiSistemaPreventiviIndexRouteImport } from './routes/admin/strumenti/sistema-preventivi/index'
 import { Route as AdminStrumentiSostenibilitaIndexRouteImport } from './routes/admin/strumenti/sostenibilita/index'
+import { Route as ApiPublicMyLeadsIdRouteImport } from './routes/api/public/my-leads.$id'
+import { Route as ApiPublicWorkerSitesIdRouteImport } from './routes/api/public/worker-sites.$id'
 import { Route as AppCommercialeCalendarioIndexRouteImport } from './routes/app/commerciale/calendario/index'
 import { Route as AppCommercialeCreaPreventivoIndexRouteImport } from './routes/app/commerciale/crea-preventivo/index'
 import { Route as AppCommercialeLeadIndexRouteImport } from './routes/app/commerciale/lead/index'
@@ -335,6 +341,10 @@ import { Route as ItSostenibilitaLungaDurataIndexRouteImport } from './routes/it
 import { Route as ItSostenibilitaManutenzioneIndexRouteImport } from './routes/it/sostenibilita/manutenzione/index'
 import { Route as AdminPreventiviContabilitaModificaIndexRouteImport } from './routes/admin/preventivi/contabilita/modifica/index'
 import { Route as ApiPublicLeadsIdContactRouteImport } from './routes/api/public/leads.$id.contact'
+import { Route as ApiPublicWorkerSitesIdChatRouteImport } from './routes/api/public/worker-sites.$id.chat'
+import { Route as ApiPublicWorkerSitesIdChecklistRouteImport } from './routes/api/public/worker-sites.$id.checklist'
+import { Route as ApiPublicWorkerSitesIdIssuesRouteImport } from './routes/api/public/worker-sites.$id.issues'
+import { Route as ApiPublicWorkerSitesIdPhotosRouteImport } from './routes/api/public/worker-sites.$id.photos'
 
 const Char91indexChar93Route = Char91indexChar93RouteImport.update({
   id: '/index',
@@ -752,6 +762,11 @@ const AdminVisitatoriIndexRoute = AdminVisitatoriIndexRouteImport.update({
   path: '/visitatori/',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const ApiPublicCommissionsRoute = ApiPublicCommissionsRouteImport.update({
+  id: '/api/public/commissions',
+  path: '/api/public/commissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicDirectionTodayRoute = ApiPublicDirectionTodayRouteImport.update({
   id: '/api/public/direction-today',
   path: '/api/public/direction-today',
@@ -767,6 +782,16 @@ const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   path: '/api/public/me',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMyLeadsRoute = ApiPublicMyLeadsRouteImport.update({
+  id: '/api/public/my-leads',
+  path: '/api/public/my-leads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicNotificationsRoute = ApiPublicNotificationsRouteImport.update({
+  id: '/api/public/notifications',
+  path: '/api/public/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicNumbersRoute = ApiPublicNumbersRouteImport.update({
   id: '/api/public/numbers',
   path: '/api/public/numbers',
@@ -775,6 +800,11 @@ const ApiPublicNumbersRoute = ApiPublicNumbersRouteImport.update({
 const ApiPublicQuotesRoute = ApiPublicQuotesRouteImport.update({
   id: '/api/public/quotes',
   path: '/api/public/quotes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTimeOffRoute = ApiPublicTimeOffRouteImport.update({
+  id: '/api/public/time-off',
+  path: '/api/public/time-off',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
@@ -1782,6 +1812,16 @@ const AdminStrumentiSostenibilitaIndexRoute =
     path: '/strumenti/sostenibilita/',
     getParentRoute: () => AdminRouteRoute,
   } as any)
+const ApiPublicMyLeadsIdRoute = ApiPublicMyLeadsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicMyLeadsRoute,
+} as any)
+const ApiPublicWorkerSitesIdRoute = ApiPublicWorkerSitesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicWorkerSitesRoute,
+} as any)
 const AppCommercialeCalendarioIndexRoute =
   AppCommercialeCalendarioIndexRouteImport.update({
     id: '/calendario/',
@@ -2028,6 +2068,30 @@ const ApiPublicLeadsIdContactRoute = ApiPublicLeadsIdContactRouteImport.update({
   path: '/$id/contact',
   getParentRoute: () => ApiPublicLeadsRoute,
 } as any)
+const ApiPublicWorkerSitesIdChatRoute =
+  ApiPublicWorkerSitesIdChatRouteImport.update({
+    id: '/chat',
+    path: '/chat',
+    getParentRoute: () => ApiPublicWorkerSitesIdRoute,
+  } as any)
+const ApiPublicWorkerSitesIdChecklistRoute =
+  ApiPublicWorkerSitesIdChecklistRouteImport.update({
+    id: '/checklist',
+    path: '/checklist',
+    getParentRoute: () => ApiPublicWorkerSitesIdRoute,
+  } as any)
+const ApiPublicWorkerSitesIdIssuesRoute =
+  ApiPublicWorkerSitesIdIssuesRouteImport.update({
+    id: '/issues',
+    path: '/issues',
+    getParentRoute: () => ApiPublicWorkerSitesIdRoute,
+  } as any)
+const ApiPublicWorkerSitesIdPhotosRoute =
+  ApiPublicWorkerSitesIdPhotosRouteImport.update({
+    id: '/photos',
+    path: '/photos',
+    getParentRoute: () => ApiPublicWorkerSitesIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -2061,14 +2125,18 @@ export interface FileRoutesByFullPath {
   '/admin/cantieri-operai/$id': typeof AdminCantieriOperaiIdRoute
   '/admin/cantieri/$id': typeof AdminCantieriIdRoute
   '/admin/cantieri/marginalita': typeof AdminCantieriMarginalitaRoute
+  '/api/public/commissions': typeof ApiPublicCommissionsRoute
   '/api/public/direction-today': typeof ApiPublicDirectionTodayRoute
   '/api/public/leads': typeof ApiPublicLeadsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/my-leads': typeof ApiPublicMyLeadsRouteWithChildren
+  '/api/public/notifications': typeof ApiPublicNotificationsRoute
   '/api/public/numbers': typeof ApiPublicNumbersRoute
   '/api/public/quotes': typeof ApiPublicQuotesRoute
+  '/api/public/time-off': typeof ApiPublicTimeOffRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/worker-day': typeof ApiPublicWorkerDayRoute
-  '/api/public/worker-sites': typeof ApiPublicWorkerSitesRoute
+  '/api/public/worker-sites': typeof ApiPublicWorkerSitesRouteWithChildren
   '/app/commerciale/$': typeof AppCommercialeSplatRoute
   '/app/ibrido/$': typeof AppIbridoSplatRoute
   '/app/operaio/$': typeof AppOperaioSplatRoute
@@ -2286,6 +2354,8 @@ export interface FileRoutesByFullPath {
   '/it/termini/': typeof ItTerminiIndexRoute
   '/it/visualizzatore/': typeof ItVisualizzatoreIndexRoute
   '/it/zone/': typeof ItZoneIndexRoute
+  '/api/public/my-leads/$id': typeof ApiPublicMyLeadsIdRoute
+  '/api/public/worker-sites/$id': typeof ApiPublicWorkerSitesIdRouteWithChildren
   '/app/commerciale/lead/$id': typeof AppCommercialeLeadIdRoute
   '/app/ibrido/cantieri/$id': typeof AppIbridoCantieriIdRoute
   '/app/ibrido/lead/$id': typeof AppIbridoLeadIdRoute
@@ -2355,6 +2425,10 @@ export interface FileRoutesByFullPath {
   '/it/sostenibilita/lunga-durata/': typeof ItSostenibilitaLungaDurataIndexRoute
   '/it/sostenibilita/manutenzione/': typeof ItSostenibilitaManutenzioneIndexRoute
   '/api/public/leads/$id/contact': typeof ApiPublicLeadsIdContactRoute
+  '/api/public/worker-sites/$id/chat': typeof ApiPublicWorkerSitesIdChatRoute
+  '/api/public/worker-sites/$id/checklist': typeof ApiPublicWorkerSitesIdChecklistRoute
+  '/api/public/worker-sites/$id/issues': typeof ApiPublicWorkerSitesIdIssuesRoute
+  '/api/public/worker-sites/$id/photos': typeof ApiPublicWorkerSitesIdPhotosRoute
   '/admin/preventivi/contabilita/modifica/': typeof AdminPreventiviContabilitaModificaIndexRoute
 }
 export interface FileRoutesByTo {
@@ -2385,14 +2459,18 @@ export interface FileRoutesByTo {
   '/admin/cantieri-operai/$id': typeof AdminCantieriOperaiIdRoute
   '/admin/cantieri/$id': typeof AdminCantieriIdRoute
   '/admin/cantieri/marginalita': typeof AdminCantieriMarginalitaRoute
+  '/api/public/commissions': typeof ApiPublicCommissionsRoute
   '/api/public/direction-today': typeof ApiPublicDirectionTodayRoute
   '/api/public/leads': typeof ApiPublicLeadsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/my-leads': typeof ApiPublicMyLeadsRouteWithChildren
+  '/api/public/notifications': typeof ApiPublicNotificationsRoute
   '/api/public/numbers': typeof ApiPublicNumbersRoute
   '/api/public/quotes': typeof ApiPublicQuotesRoute
+  '/api/public/time-off': typeof ApiPublicTimeOffRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/worker-day': typeof ApiPublicWorkerDayRoute
-  '/api/public/worker-sites': typeof ApiPublicWorkerSitesRoute
+  '/api/public/worker-sites': typeof ApiPublicWorkerSitesRouteWithChildren
   '/app/commerciale/$': typeof AppCommercialeSplatRoute
   '/app/ibrido/$': typeof AppIbridoSplatRoute
   '/app/operaio/$': typeof AppOperaioSplatRoute
@@ -2610,6 +2688,8 @@ export interface FileRoutesByTo {
   '/it/termini': typeof ItTerminiIndexRoute
   '/it/visualizzatore': typeof ItVisualizzatoreIndexRoute
   '/it/zone': typeof ItZoneIndexRoute
+  '/api/public/my-leads/$id': typeof ApiPublicMyLeadsIdRoute
+  '/api/public/worker-sites/$id': typeof ApiPublicWorkerSitesIdRouteWithChildren
   '/app/commerciale/lead/$id': typeof AppCommercialeLeadIdRoute
   '/app/ibrido/cantieri/$id': typeof AppIbridoCantieriIdRoute
   '/app/ibrido/lead/$id': typeof AppIbridoLeadIdRoute
@@ -2679,6 +2759,10 @@ export interface FileRoutesByTo {
   '/it/sostenibilita/lunga-durata': typeof ItSostenibilitaLungaDurataIndexRoute
   '/it/sostenibilita/manutenzione': typeof ItSostenibilitaManutenzioneIndexRoute
   '/api/public/leads/$id/contact': typeof ApiPublicLeadsIdContactRoute
+  '/api/public/worker-sites/$id/chat': typeof ApiPublicWorkerSitesIdChatRoute
+  '/api/public/worker-sites/$id/checklist': typeof ApiPublicWorkerSitesIdChecklistRoute
+  '/api/public/worker-sites/$id/issues': typeof ApiPublicWorkerSitesIdIssuesRoute
+  '/api/public/worker-sites/$id/photos': typeof ApiPublicWorkerSitesIdPhotosRoute
   '/admin/preventivi/contabilita/modifica': typeof AdminPreventiviContabilitaModificaIndexRoute
 }
 export interface FileRoutesById {
@@ -2714,14 +2798,18 @@ export interface FileRoutesById {
   '/admin/cantieri-operai/$id': typeof AdminCantieriOperaiIdRoute
   '/admin/cantieri/$id': typeof AdminCantieriIdRoute
   '/admin/cantieri/marginalita': typeof AdminCantieriMarginalitaRoute
+  '/api/public/commissions': typeof ApiPublicCommissionsRoute
   '/api/public/direction-today': typeof ApiPublicDirectionTodayRoute
   '/api/public/leads': typeof ApiPublicLeadsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/my-leads': typeof ApiPublicMyLeadsRouteWithChildren
+  '/api/public/notifications': typeof ApiPublicNotificationsRoute
   '/api/public/numbers': typeof ApiPublicNumbersRoute
   '/api/public/quotes': typeof ApiPublicQuotesRoute
+  '/api/public/time-off': typeof ApiPublicTimeOffRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/worker-day': typeof ApiPublicWorkerDayRoute
-  '/api/public/worker-sites': typeof ApiPublicWorkerSitesRoute
+  '/api/public/worker-sites': typeof ApiPublicWorkerSitesRouteWithChildren
   '/app/commerciale/$': typeof AppCommercialeSplatRoute
   '/app/ibrido/$': typeof AppIbridoSplatRoute
   '/app/operaio/$': typeof AppOperaioSplatRoute
@@ -2939,6 +3027,8 @@ export interface FileRoutesById {
   '/it/termini/': typeof ItTerminiIndexRoute
   '/it/visualizzatore/': typeof ItVisualizzatoreIndexRoute
   '/it/zone/': typeof ItZoneIndexRoute
+  '/api/public/my-leads/$id': typeof ApiPublicMyLeadsIdRoute
+  '/api/public/worker-sites/$id': typeof ApiPublicWorkerSitesIdRouteWithChildren
   '/app/commerciale/lead/$id': typeof AppCommercialeLeadIdRoute
   '/app/ibrido/cantieri/$id': typeof AppIbridoCantieriIdRoute
   '/app/ibrido/lead/$id': typeof AppIbridoLeadIdRoute
@@ -3008,6 +3098,10 @@ export interface FileRoutesById {
   '/it/sostenibilita/lunga-durata/': typeof ItSostenibilitaLungaDurataIndexRoute
   '/it/sostenibilita/manutenzione/': typeof ItSostenibilitaManutenzioneIndexRoute
   '/api/public/leads/$id/contact': typeof ApiPublicLeadsIdContactRoute
+  '/api/public/worker-sites/$id/chat': typeof ApiPublicWorkerSitesIdChatRoute
+  '/api/public/worker-sites/$id/checklist': typeof ApiPublicWorkerSitesIdChecklistRoute
+  '/api/public/worker-sites/$id/issues': typeof ApiPublicWorkerSitesIdIssuesRoute
+  '/api/public/worker-sites/$id/photos': typeof ApiPublicWorkerSitesIdPhotosRoute
   '/admin/preventivi/contabilita/modifica/': typeof AdminPreventiviContabilitaModificaIndexRoute
 }
 export interface FileRouteTypes {
@@ -3044,11 +3138,15 @@ export interface FileRouteTypes {
     | '/admin/cantieri-operai/$id'
     | '/admin/cantieri/$id'
     | '/admin/cantieri/marginalita'
+    | '/api/public/commissions'
     | '/api/public/direction-today'
     | '/api/public/leads'
     | '/api/public/me'
+    | '/api/public/my-leads'
+    | '/api/public/notifications'
     | '/api/public/numbers'
     | '/api/public/quotes'
+    | '/api/public/time-off'
     | '/api/public/version'
     | '/api/public/worker-day'
     | '/api/public/worker-sites'
@@ -3269,6 +3367,8 @@ export interface FileRouteTypes {
     | '/it/termini/'
     | '/it/visualizzatore/'
     | '/it/zone/'
+    | '/api/public/my-leads/$id'
+    | '/api/public/worker-sites/$id'
     | '/app/commerciale/lead/$id'
     | '/app/ibrido/cantieri/$id'
     | '/app/ibrido/lead/$id'
@@ -3338,6 +3438,10 @@ export interface FileRouteTypes {
     | '/it/sostenibilita/lunga-durata/'
     | '/it/sostenibilita/manutenzione/'
     | '/api/public/leads/$id/contact'
+    | '/api/public/worker-sites/$id/chat'
+    | '/api/public/worker-sites/$id/checklist'
+    | '/api/public/worker-sites/$id/issues'
+    | '/api/public/worker-sites/$id/photos'
     | '/admin/preventivi/contabilita/modifica/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -3368,11 +3472,15 @@ export interface FileRouteTypes {
     | '/admin/cantieri-operai/$id'
     | '/admin/cantieri/$id'
     | '/admin/cantieri/marginalita'
+    | '/api/public/commissions'
     | '/api/public/direction-today'
     | '/api/public/leads'
     | '/api/public/me'
+    | '/api/public/my-leads'
+    | '/api/public/notifications'
     | '/api/public/numbers'
     | '/api/public/quotes'
+    | '/api/public/time-off'
     | '/api/public/version'
     | '/api/public/worker-day'
     | '/api/public/worker-sites'
@@ -3593,6 +3701,8 @@ export interface FileRouteTypes {
     | '/it/termini'
     | '/it/visualizzatore'
     | '/it/zone'
+    | '/api/public/my-leads/$id'
+    | '/api/public/worker-sites/$id'
     | '/app/commerciale/lead/$id'
     | '/app/ibrido/cantieri/$id'
     | '/app/ibrido/lead/$id'
@@ -3662,6 +3772,10 @@ export interface FileRouteTypes {
     | '/it/sostenibilita/lunga-durata'
     | '/it/sostenibilita/manutenzione'
     | '/api/public/leads/$id/contact'
+    | '/api/public/worker-sites/$id/chat'
+    | '/api/public/worker-sites/$id/checklist'
+    | '/api/public/worker-sites/$id/issues'
+    | '/api/public/worker-sites/$id/photos'
     | '/admin/preventivi/contabilita/modifica'
   id:
     | '__root__'
@@ -3696,11 +3810,15 @@ export interface FileRouteTypes {
     | '/admin/cantieri-operai/$id'
     | '/admin/cantieri/$id'
     | '/admin/cantieri/marginalita'
+    | '/api/public/commissions'
     | '/api/public/direction-today'
     | '/api/public/leads'
     | '/api/public/me'
+    | '/api/public/my-leads'
+    | '/api/public/notifications'
     | '/api/public/numbers'
     | '/api/public/quotes'
+    | '/api/public/time-off'
     | '/api/public/version'
     | '/api/public/worker-day'
     | '/api/public/worker-sites'
@@ -3921,6 +4039,8 @@ export interface FileRouteTypes {
     | '/it/termini/'
     | '/it/visualizzatore/'
     | '/it/zone/'
+    | '/api/public/my-leads/$id'
+    | '/api/public/worker-sites/$id'
     | '/app/commerciale/lead/$id'
     | '/app/ibrido/cantieri/$id'
     | '/app/ibrido/lead/$id'
@@ -3990,6 +4110,10 @@ export interface FileRouteTypes {
     | '/it/sostenibilita/lunga-durata/'
     | '/it/sostenibilita/manutenzione/'
     | '/api/public/leads/$id/contact'
+    | '/api/public/worker-sites/$id/chat'
+    | '/api/public/worker-sites/$id/checklist'
+    | '/api/public/worker-sites/$id/issues'
+    | '/api/public/worker-sites/$id/photos'
     | '/admin/preventivi/contabilita/modifica/'
   fileRoutesById: FileRoutesById
 }
@@ -4021,14 +4145,18 @@ export interface RootRouteChildren {
   WelcomeIndexRoute: typeof WelcomeIndexRoute
   LangAdminSplatRoute: typeof LangAdminSplatRoute
   LangAppSplatRoute: typeof LangAppSplatRoute
+  ApiPublicCommissionsRoute: typeof ApiPublicCommissionsRoute
   ApiPublicDirectionTodayRoute: typeof ApiPublicDirectionTodayRoute
   ApiPublicLeadsRoute: typeof ApiPublicLeadsRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicMyLeadsRoute: typeof ApiPublicMyLeadsRouteWithChildren
+  ApiPublicNotificationsRoute: typeof ApiPublicNotificationsRoute
   ApiPublicNumbersRoute: typeof ApiPublicNumbersRoute
   ApiPublicQuotesRoute: typeof ApiPublicQuotesRoute
+  ApiPublicTimeOffRoute: typeof ApiPublicTimeOffRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWorkerDayRoute: typeof ApiPublicWorkerDayRoute
-  ApiPublicWorkerSitesRoute: typeof ApiPublicWorkerSitesRoute
+  ApiPublicWorkerSitesRoute: typeof ApiPublicWorkerSitesRouteWithChildren
   DeBiowallSlugRoute: typeof DeBiowallSlugRoute
   DeCeramicheSlugRoute: typeof DeCeramicheSlugRoute
   DeLaminatiSlugRoute: typeof DeLaminatiSlugRoute
@@ -4789,6 +4917,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminVisitatoriIndexRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/api/public/commissions': {
+      id: '/api/public/commissions'
+      path: '/api/public/commissions'
+      fullPath: '/api/public/commissions'
+      preLoaderRoute: typeof ApiPublicCommissionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/direction-today': {
       id: '/api/public/direction-today'
       path: '/api/public/direction-today'
@@ -4810,6 +4945,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/my-leads': {
+      id: '/api/public/my-leads'
+      path: '/api/public/my-leads'
+      fullPath: '/api/public/my-leads'
+      preLoaderRoute: typeof ApiPublicMyLeadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/notifications': {
+      id: '/api/public/notifications'
+      path: '/api/public/notifications'
+      fullPath: '/api/public/notifications'
+      preLoaderRoute: typeof ApiPublicNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/numbers': {
       id: '/api/public/numbers'
       path: '/api/public/numbers'
@@ -4822,6 +4971,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/quotes'
       fullPath: '/api/public/quotes'
       preLoaderRoute: typeof ApiPublicQuotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/time-off': {
+      id: '/api/public/time-off'
+      path: '/api/public/time-off'
+      fullPath: '/api/public/time-off'
+      preLoaderRoute: typeof ApiPublicTimeOffRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/version': {
@@ -6189,6 +6345,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminStrumentiSostenibilitaIndexRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/api/public/my-leads/$id': {
+      id: '/api/public/my-leads/$id'
+      path: '/$id'
+      fullPath: '/api/public/my-leads/$id'
+      preLoaderRoute: typeof ApiPublicMyLeadsIdRouteImport
+      parentRoute: typeof ApiPublicMyLeadsRoute
+    }
+    '/api/public/worker-sites/$id': {
+      id: '/api/public/worker-sites/$id'
+      path: '/$id'
+      fullPath: '/api/public/worker-sites/$id'
+      preLoaderRoute: typeof ApiPublicWorkerSitesIdRouteImport
+      parentRoute: typeof ApiPublicWorkerSitesRoute
+    }
     '/app/commerciale/calendario/': {
       id: '/app/commerciale/calendario/'
       path: '/calendario'
@@ -6504,6 +6674,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLeadsIdContactRouteImport
       parentRoute: typeof ApiPublicLeadsRoute
     }
+    '/api/public/worker-sites/$id/chat': {
+      id: '/api/public/worker-sites/$id/chat'
+      path: '/chat'
+      fullPath: '/api/public/worker-sites/$id/chat'
+      preLoaderRoute: typeof ApiPublicWorkerSitesIdChatRouteImport
+      parentRoute: typeof ApiPublicWorkerSitesIdRoute
+    }
+    '/api/public/worker-sites/$id/checklist': {
+      id: '/api/public/worker-sites/$id/checklist'
+      path: '/checklist'
+      fullPath: '/api/public/worker-sites/$id/checklist'
+      preLoaderRoute: typeof ApiPublicWorkerSitesIdChecklistRouteImport
+      parentRoute: typeof ApiPublicWorkerSitesIdRoute
+    }
+    '/api/public/worker-sites/$id/issues': {
+      id: '/api/public/worker-sites/$id/issues'
+      path: '/issues'
+      fullPath: '/api/public/worker-sites/$id/issues'
+      preLoaderRoute: typeof ApiPublicWorkerSitesIdIssuesRouteImport
+      parentRoute: typeof ApiPublicWorkerSitesIdRoute
+    }
+    '/api/public/worker-sites/$id/photos': {
+      id: '/api/public/worker-sites/$id/photos'
+      path: '/photos'
+      fullPath: '/api/public/worker-sites/$id/photos'
+      preLoaderRoute: typeof ApiPublicWorkerSitesIdPhotosRouteImport
+      parentRoute: typeof ApiPublicWorkerSitesIdRoute
+    }
   }
 }
 
@@ -6771,6 +6969,48 @@ const ApiPublicLeadsRouteWithChildren = ApiPublicLeadsRoute._addFileChildren(
   ApiPublicLeadsRouteChildren,
 )
 
+interface ApiPublicMyLeadsRouteChildren {
+  ApiPublicMyLeadsIdRoute: typeof ApiPublicMyLeadsIdRoute
+}
+
+const ApiPublicMyLeadsRouteChildren: ApiPublicMyLeadsRouteChildren = {
+  ApiPublicMyLeadsIdRoute: ApiPublicMyLeadsIdRoute,
+}
+
+const ApiPublicMyLeadsRouteWithChildren =
+  ApiPublicMyLeadsRoute._addFileChildren(ApiPublicMyLeadsRouteChildren)
+
+interface ApiPublicWorkerSitesIdRouteChildren {
+  ApiPublicWorkerSitesIdChatRoute: typeof ApiPublicWorkerSitesIdChatRoute
+  ApiPublicWorkerSitesIdChecklistRoute: typeof ApiPublicWorkerSitesIdChecklistRoute
+  ApiPublicWorkerSitesIdIssuesRoute: typeof ApiPublicWorkerSitesIdIssuesRoute
+  ApiPublicWorkerSitesIdPhotosRoute: typeof ApiPublicWorkerSitesIdPhotosRoute
+}
+
+const ApiPublicWorkerSitesIdRouteChildren: ApiPublicWorkerSitesIdRouteChildren =
+  {
+    ApiPublicWorkerSitesIdChatRoute: ApiPublicWorkerSitesIdChatRoute,
+    ApiPublicWorkerSitesIdChecklistRoute: ApiPublicWorkerSitesIdChecklistRoute,
+    ApiPublicWorkerSitesIdIssuesRoute: ApiPublicWorkerSitesIdIssuesRoute,
+    ApiPublicWorkerSitesIdPhotosRoute: ApiPublicWorkerSitesIdPhotosRoute,
+  }
+
+const ApiPublicWorkerSitesIdRouteWithChildren =
+  ApiPublicWorkerSitesIdRoute._addFileChildren(
+    ApiPublicWorkerSitesIdRouteChildren,
+  )
+
+interface ApiPublicWorkerSitesRouteChildren {
+  ApiPublicWorkerSitesIdRoute: typeof ApiPublicWorkerSitesIdRouteWithChildren
+}
+
+const ApiPublicWorkerSitesRouteChildren: ApiPublicWorkerSitesRouteChildren = {
+  ApiPublicWorkerSitesIdRoute: ApiPublicWorkerSitesIdRouteWithChildren,
+}
+
+const ApiPublicWorkerSitesRouteWithChildren =
+  ApiPublicWorkerSitesRoute._addFileChildren(ApiPublicWorkerSitesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
@@ -6799,14 +7039,18 @@ const rootRouteChildren: RootRouteChildren = {
   WelcomeIndexRoute: WelcomeIndexRoute,
   LangAdminSplatRoute: LangAdminSplatRoute,
   LangAppSplatRoute: LangAppSplatRoute,
+  ApiPublicCommissionsRoute: ApiPublicCommissionsRoute,
   ApiPublicDirectionTodayRoute: ApiPublicDirectionTodayRoute,
   ApiPublicLeadsRoute: ApiPublicLeadsRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicMyLeadsRoute: ApiPublicMyLeadsRouteWithChildren,
+  ApiPublicNotificationsRoute: ApiPublicNotificationsRoute,
   ApiPublicNumbersRoute: ApiPublicNumbersRoute,
   ApiPublicQuotesRoute: ApiPublicQuotesRoute,
+  ApiPublicTimeOffRoute: ApiPublicTimeOffRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWorkerDayRoute: ApiPublicWorkerDayRoute,
-  ApiPublicWorkerSitesRoute: ApiPublicWorkerSitesRoute,
+  ApiPublicWorkerSitesRoute: ApiPublicWorkerSitesRouteWithChildren,
   DeBiowallSlugRoute: DeBiowallSlugRoute,
   DeCeramicheSlugRoute: DeCeramicheSlugRoute,
   DeLaminatiSlugRoute: DeLaminatiSlugRoute,

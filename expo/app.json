@@ -35,6 +35,14 @@
         {
           "locationWhenInUsePermission": "Kalēa legge la posizione solo nel momento in cui timbri, per riconoscere il cantiere."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Kalēa usa la fotocamera per scattare le foto del cantiere e delle segnalazioni.",
+          "photosPermission": "Kalēa apre le tue foto solo quando scegli un'immagine da caricare nel cantiere.",
+          "microphonePermission": false
+        }
       ]
     ],
     "android": {

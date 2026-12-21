@@ -1,15 +1,19 @@
+import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from "react-native";
 
-import { LoadProblem, ScreenTitle, SectionTitle, SkeletonRows, useTabScreenStyle } from "@/components/kalea/screen";
+import { ActionPill, Panel } from "@/components/kalea/parts";
+import { IconButton, LoadProblem, ScreenTitle, SectionTitle, SkeletonRows, useTabScreenStyle } from "@/components/kalea/screen";
 import { isStage, STAGE_ICON, STAGE_LABEL, STAGE_SHORT, STAGE_STATUS, StageTrack, type Stage } from "@/components/kalea/stages";
 import { useNow } from "@/components/native";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { ApiError, getWorkerDay, recordTimeEntry, type GetWorkerDayOutput } from "@/lib/api.gen";
+import { ApiError, getWorkerDay, listMyLeads, listNotifications, listWorkerSites, recordTimeEntry, type GetWorkerDayOutput } from "@/lib/api.gen";
+import { useAuth } from "@/lib/auth";
 import { formatClock, formatCountdown, formatHM, formatLongDate, monthName } from "@/lib/format";
 import { success, tick } from "@/lib/haptics";
+import { callPhone, openMap, openPage } from "@/lib/links";
 import { askLocation, locationAccess, readStampPosition } from "@/lib/location";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -42,6 +46,22 @@ export default function Oggi() {
   const screen = useTabScreenStyle();
   const toast = useToast();
   const { data: day, error, loading, refreshing, reload, refresh, setData } = useLoad(getWorkerDay, "la tua giornata");
+  const { hybrid, quoteUrl } = useAuth();
+  // Il resto della giornata: cantieri di oggi, avvisi e (per l'ibrido) i lead. Se non arrivano, la timbratura resta usabile.
+  const extras = useLoad(async () => {
+    const [sites, notes, leads] = await Promise.all([
+      listWorkerSites().catch(() => null),
+      listNotifications().catch(() => null),
+      hybrid ? listMyLeads().catch(() => null) : Promise.resolve(null),
+    ]);
+    return { sites: sites?.sites.filter((site) => site.when === "oggi") ?? [], unread: notes?.unread ?? 0, leads: leads?.leads.slice(0, 5) ?? [] };
+  }, "i cantieri di oggi");
+  // Il profilo arriva dopo la prima lettura: quando si sa che è un ibrido, si leggono anche i suoi lead.
+  const reloadExtras = extras.refresh;
+  useEffect(() => {
+    if (hybrid) reloadExtras();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hybrid]);
   const [busy, setBusy] = useState(false);
   const [primer, setPrimer] = useState(false);
 
@@ -101,9 +121,27 @@ export default function Oggi() {
       className="flex-1 bg-background"
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={screen}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.mutedForeground} />}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => {
+            refresh();
+            extras.refresh();
+          }}
+          tintColor={c.mutedForeground}
+        />
+      }
     >
-      <ScreenTitle title="Oggi" detail={formatLongDate(now)} />
+      <ScreenTitle
+        title="Oggi"
+        detail={formatLongDate(now)}
+        action={
+          <View>
+            <IconButton icon="bell" label={extras.data?.unread ? `Avvisi, ${extras.data.unread} da leggere` : "Avvisi"} onPress={() => router.push("/notifiche")} />
+            {extras.data?.unread ? <View pointerEvents="none" className="absolute right-[2px] top-[2px] h-[12px] w-[12px] rounded-full border-2 border-background bg-destructive" /> : null}
+          </View>
+        }
+      />
 
       {loading ? (
         <SkeletonRows rows={3} tall />
@@ -191,17 +229,67 @@ export default function Oggi() {
             <Totals day={day} />
           </View>
 
-          {day.site ? (
+          {(extras.data?.sites.length ?? 0) > 0 ? (
+            <>
+              <SectionTitle>I miei cantieri di oggi</SectionTitle>
+              <View className="gap-item">
+                {extras.data?.sites.map((site) => (
+                  <Panel key={site.id} className="gap-item">
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Apri ${site.title}`} onPress={() => router.push(`/cantiere/${site.id}`)} className="flex-row items-center gap-item active:opacity-70">
+                      <View className="flex-1">
+                        <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{site.client ?? site.title}</Text>
+                        {site.place ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{site.place}</Text> : null}
+                        {site.product ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{site.product}</Text> : null}
+                      </View>
+                      <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+                    </Pressable>
+                    <View className="flex-row flex-wrap gap-stack">
+                      {site.clientPhone ? <ActionPill icon="phone" label="Chiama" tone="primary" accessibilityLabel={`Chiama il cliente di ${site.title}`} onPress={() => callPhone(site.clientPhone ?? "")} /> : null}
+                      {site.place || site.latitude != null ? <ActionPill icon="location" label="Portami lì" onPress={() => openMap(site)} /> : null}
+                      <ActionPill icon="camera" label="Foto" onPress={() => router.push(`/cantiere/${site.id}?tab=foto`)} />
+                      <ActionPill icon="message" label="Chat" onPress={() => router.push(`/cantiere/${site.id}?tab=chat`)} />
+                    </View>
+                  </Panel>
+                ))}
+              </View>
+            </>
+          ) : day.site ? (
             <>
               <SectionTitle>Cantiere di oggi</SectionTitle>
-              <View className="flex-row items-center gap-item rounded-card bg-card p-inset">
-                <View className="h-[44px] w-[44px] items-center justify-center rounded-full bg-secondary">
-                  <SymbolView {...symbolProps("hammer")} size={20} tintColor={c.foreground} />
-                </View>
+              <Pressable accessibilityRole="button" onPress={() => router.push(`/cantiere/${day.site?.id}`)} className="flex-row items-center gap-item rounded-card bg-card p-inset active:opacity-70">
                 <View className="flex-1">
                   <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{day.site.title}</Text>
                   {day.site.place ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{day.site.place}</Text> : null}
                 </View>
+                <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+              </Pressable>
+            </>
+          ) : null}
+
+          {quoteUrl ? (
+            <View className="pt-group">
+              <ActionPill icon="doc.text" label="Crea preventivo" accessibilityLabel="Crea preventivo sul CRM" onPress={() => openPage(quoteUrl)} />
+            </View>
+          ) : null}
+
+          {(extras.data?.leads.length ?? 0) > 0 ? (
+            <>
+              <SectionTitle>Lead assegnati a me</SectionTitle>
+              <View className="rounded-card bg-card px-inset">
+                {extras.data?.leads.map((lead, i) => (
+                  <Pressable
+                    key={lead.id}
+                    accessibilityRole="button"
+                    onPress={() => router.push(`/lead/${lead.id}`)}
+                    className={i > 0 ? "min-h-[56px] flex-row items-center gap-item border-t-hairline border-border py-stack active:opacity-70" : "min-h-[56px] flex-row items-center gap-item py-stack active:opacity-70"}
+                  >
+                    <View className="flex-1">
+                      <Text className="text-[17px] leading-[22px] text-foreground">{lead.name}</Text>
+                      {lead.project ?? lead.place ? <Text className="text-[13px] leading-[18px] text-muted-foreground">{lead.project ?? lead.place}</Text> : null}
+                    </View>
+                    <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+                  </Pressable>
+                ))}
               </View>
             </>
           ) : null}

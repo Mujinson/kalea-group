@@ -96,16 +96,29 @@ export default function RootLayout() {
                           ...platformStackOptions,
                         }}
                       >
-                        <Stack.Screen
-                          name="account"
-                          options={{
-                            headerShown: true,
-                            title: "Profilo",
-                            headerBackTitle: "Indietro",
-                            headerShadowVisible: false,
-                            headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
-                          }}
-                        />
+                        {(
+                          [
+                            ["account", "Profilo"],
+                            ["cantiere/[id]", "Cantiere"],
+                            ["lead/[id]", "Lead"],
+                            ["nuovo-lead", "Nuovo lead"],
+                            ["ferie", "Ferie e permessi"],
+                            ["segnala", "Segnala un problema"],
+                            ["notifiche", "Avvisi"],
+                          ] as const
+                        ).map(([name, title]) => (
+                          <Stack.Screen
+                            key={name}
+                            name={name}
+                            options={{
+                              headerShown: true,
+                              title,
+                              headerBackTitle: "Indietro",
+                              headerShadowVisible: false,
+                              headerStyle: Platform.OS === "web" ? { backgroundColor: palette[scheme].background } : undefined,
+                            }}
+                          />
+                        ))}
                       </Stack>
                     </ExpandHost>
                   </LovableApiGate>

@@ -26,6 +26,9 @@ export const Route = createFileRoute("/api/public/worker-sites")({
               notes: z.string().nullable(),
               latitude: z.number().nullable(),
               longitude: z.number().nullable(),
+              client: z.string().nullable(),
+              clientPhone: z.string().nullable(),
+              product: z.string().nullable(),
             }),
           ),
         }),
@@ -33,7 +36,7 @@ export const Route = createFileRoute("/api/public/worker-sites")({
           await requireOperaio(supabase, userId);
           const { data, error } = await supabase
             .from("site_workers")
-            .select("site_id, construction_sites(id, title, city, address, latitude, longitude, status, phase, worker_notes, start_date, end_date, planned_start_date, planned_end_date, archived_at)")
+            .select("site_id, construction_sites(id, title, city, address, latitude, longitude, status, phase, worker_notes, contact_name, contact_surname, contact_phone, product_model, start_date, end_date, planned_start_date, planned_end_date, archived_at)")
             .eq("worker_user_id", userId)
             .eq("is_active", true);
           if (error) throw error;
@@ -57,6 +60,9 @@ export const Route = createFileRoute("/api/public/worker-sites")({
               notes: s.worker_notes?.trim() || null,
               latitude: s.latitude != null ? Number(s.latitude) : null,
               longitude: s.longitude != null ? Number(s.longitude) : null,
+              client: [s.contact_name, s.contact_surname].filter(Boolean).join(" ").trim() || null,
+              clientPhone: s.contact_phone?.trim() || null,
+              product: s.product_model?.trim() || null,
             });
           }
           const order = { oggi: 0, in_arrivo: 1, concluso: 2 };
