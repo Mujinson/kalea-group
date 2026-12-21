@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { Redirect } from "expo-router";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,13 +8,19 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useAuth } from "@/lib/auth";
 import { signOut } from "@/lib/supabase-auth";
+import { useThemeColors } from "@/lib/theme";
 
 function Wordmark() {
+  const c = useThemeColors();
   return (
-    <View>
-      <Text className="text-[44px] font-semibold leading-[52px] text-foreground">Kalēa®</Text>
-      <Text className="text-[22px] leading-[28px] text-muted-foreground">Suite</Text>
-    </View>
+    <Image
+      source={require("../assets/brand/kalea-logo.png")}
+      tintColor={c.foreground}
+      contentFit="contain"
+      contentPosition="left"
+      style={{ width: 160, height: 58 }}
+      accessibilityLabel="Kalēa"
+    />
   );
 }
 

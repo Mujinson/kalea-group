@@ -1,6 +1,8 @@
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { Redirect } from "expo-router";
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, type TextInputInstance } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type TextInputInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Input } from "@/components/ui/Input";
@@ -15,6 +17,9 @@ export default function SignIn() {
   const insets = useSafeAreaInsets();
   const c = useThemeColors();
   const { session } = useAuth();
+  const { height } = useWindowDimensions();
+  // La foto occupa la parte alta e sfuma nel fondo della schermata.
+  const photoHeight = Math.max(280, Math.round(height * 0.46));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,21 +53,32 @@ export default function SignIn() {
         className="flex-1 bg-background"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          ...readable,
           flexGrow: 1,
           justifyContent: "space-between",
-          paddingHorizontal: space.margin,
-          paddingTop: insets.top + space.pause,
           paddingBottom: insets.bottom + space.group,
-          gap: space.pause,
+          gap: space.group,
         }}
       >
-        <View>
-          <Text className="text-[44px] font-semibold leading-[52px] text-foreground">Kalēa®</Text>
-          <Text className="text-[22px] leading-[28px] text-muted-foreground">Suite</Text>
+        <View style={{ height: photoHeight }} className="overflow-hidden bg-muted">
+          <Image
+            source={require("../assets/brand/accesso.jpg")}
+            contentFit="cover"
+            contentPosition="center"
+            style={StyleSheet.absoluteFill}
+            accessibilityLabel="Interno con pavimento e rivestimenti in rovere"
+          />
+          <LinearGradient colors={[`${c.console}80`, `${c.console}26`, c.background]} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} />
+          <View className="flex-1 items-center justify-center" style={{ paddingTop: insets.top }}>
+            <Image
+              source={require("../assets/brand/kalea-logo.png")}
+              contentFit="contain"
+              style={{ width: 200, height: 72 }}
+              accessibilityLabel="Kalēa"
+            />
+          </View>
         </View>
 
-        <View className="gap-item">
+        <View className="gap-item px-margin" style={readable}>
           <Text accessibilityRole="header" className="pb-stack text-[28px] font-semibold leading-[34px] text-foreground">
             Accedi
           </Text>
