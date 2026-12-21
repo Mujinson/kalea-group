@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Kalēa",
+    "slug": "pf7085a0c74be4457b4b44435103a3239",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "pf7085a0c74be4457b4b44435103a3239",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.kalea.vjwftb"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font"
+    ],
+    "android": {
+      "package": "app.kalea.vjwftb"
+    }
+  }
+}
