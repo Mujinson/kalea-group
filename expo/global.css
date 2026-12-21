@@ -20,6 +20,11 @@
     --destructive-foreground: 255 255 255;
     --border: 227 226 234;
     --input: 233 232 240;
+    --console: 20 18 46;
+    --console-foreground: 255 255 255;
+    --console-muted: 169 166 196;
+    --tan: 201 176 141;
+    --warn: 154 74 0;
   }
 
   .dark:root {
@@ -37,6 +42,11 @@
     --destructive-foreground: 14 12 38;
     --border: 46 43 90;
     --input: 37 34 79;
+    --console: 26 23 64;
+    --console-foreground: 255 255 255;
+    --console-muted: 169 166 196;
+    --tan: 201 176 141;
+    --warn: 242 179 107;
   }
 }
 

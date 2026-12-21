@@ -1,4 +1,6 @@
-import { supabase } from '@/integrations/supabase/client';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { supabase as browserClient } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { classifyOutcome, computeAllSitesEconomics, type EconomicsOutcome, type SiteRates, type AttendanceOverrideRow, type SiteEconomicsResult } from '@/lib/siteEconomics';
 
@@ -72,13 +74,14 @@ export function buildSiteFinancials(
 }
 
 /** Tariffe Kalēa modificabili da Impostazioni (site_rate_settings). */
-export async function loadSiteRates(): Promise<SiteRates | null> {
+export async function loadSiteRates(supabase: SupabaseClient<Database> = browserClient): Promise<SiteRates | null> {
   const { data } = await supabase.from('site_rate_settings' as any).select('normal_daily_rate, travel_daily_rate, standard_day_hours').limit(1).maybeSingle();
   const d = data as any;
   return d ? { normalDailyRate: Number(d.normal_daily_rate), travelDailyRate: Number(d.travel_daily_rate), standardDayHours: Number(d.standard_day_hours) } : null;
 }
 
-export async function loadSitesFinancials(): Promise<Map<string, SiteFinancials>> {
+/** Il client è quello del browser, oppure quello del chiamante quando i numeri servono all'app per telefono. */
+export async function loadSitesFinancials(supabase: SupabaseClient<Database> = browserClient): Promise<Map<string, SiteFinancials>> {
   const [sites, quotesRes, salesRes, mats, exp, workers, overrides, settings, invoicing, timeEntries, rates] = await Promise.all([
     supabase.from('construction_sites').select('id, customer_id, budget_amount, contract_amount, sale_id, quote_id, latitude, longitude, travel_mode, materials_vat_rate, route_km_one_way, route_toll_one_way'),
     supabase.from('quotes').select('id, total_amount, vat_rate'),
@@ -95,7 +98,7 @@ export async function loadSitesFinancials(): Promise<Map<string, SiteFinancials>
         .select('id, user_id, worker_id, event_type, event_at, event_date, latitude, longitude, accuracy_m, site_id, distance_from_site_m, is_at_site, notes')
         .order('event_at', { ascending: true }),
     ),
-    loadSiteRates(),
+    loadSiteRates(supabase),
   ]);
   if (sites.error) throw sites.error;
 

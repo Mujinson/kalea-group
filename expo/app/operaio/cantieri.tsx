@@ -1,0 +1,78 @@
+import { Linking, FlatList, Platform, Pressable, RefreshControl, View } from "react-native";
+import { SymbolView } from "expo-symbols";
+
+import { LoadProblem, QuietNote, ScreenTitle, SkeletonRows, useTabScreenStyle } from "@/components/kalea/screen";
+import { Text } from "@/components/ui/Text";
+import { listWorkerSites, type ListWorkerSitesOutput } from "@/lib/api.gen";
+import { formatShortDate } from "@/lib/format";
+import { symbolProps } from "@/lib/symbols";
+import { space, useThemeColors } from "@/lib/theme";
+import { useLoad } from "@/lib/use-load";
+
+type Site = ListWorkerSitesOutput["sites"][number];
+
+const WHEN: Record<string, string> = { oggi: "In corso", in_arrivo: "In arrivo", concluso: "Concluso" };
+
+function openMap(site: Site) {
+  const query = site.latitude != null && site.longitude != null ? `${site.latitude},${site.longitude}` : encodeURIComponent(site.place ?? site.title);
+  const url = Platform.OS === "ios" ? `http://maps.apple.com/?daddr=${query}` : `https://www.google.com/maps/dir/?api=1&destination=${query}`;
+  void Linking.openURL(url);
+}
+
+function SiteCard({ site }: { site: Site }) {
+  const c = useThemeColors();
+  const period = site.start ? (site.end && site.end !== site.start ? `${formatShortDate(site.start)} – ${formatShortDate(site.end)}` : formatShortDate(site.start)) : "Date da definire";
+  const canNavigate = site.place != null || site.latitude != null;
+  return (
+    <View className="gap-item rounded-card bg-card p-inset">
+      <View className="flex-row items-start justify-between gap-item">
+        <View className="flex-1">
+          <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{site.title}</Text>
+          {site.place ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{site.place}</Text> : null}
+        </View>
+        <Text className={site.when === "oggi" ? "text-[13px] font-semibold text-primary" : "text-[13px] text-muted-foreground"}>{WHEN[site.when] ?? site.phase}</Text>
+      </View>
+      <Text className="text-[15px] text-foreground">{period}</Text>
+      {site.notes ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{site.notes}</Text> : null}
+      {canNavigate ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Portami a ${site.title}`}
+          onPress={() => openMap(site)}
+          className="min-h-[44px] flex-row items-center justify-center gap-stack rounded-control bg-primary/15 active:opacity-70"
+        >
+          <SymbolView {...symbolProps("location")} size={18} tintColor={c.primary} />
+          <Text className="text-[17px] font-semibold text-primary">Portami lì</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+// I cantieri assegnati: dove andare, quando, e le note lasciate dalla direzione.
+export default function Cantieri() {
+  const c = useThemeColors();
+  const screen = useTabScreenStyle();
+  const { data, error, loading, refreshing, reload, refresh } = useLoad(listWorkerSites, "i tuoi cantieri");
+  return (
+    <FlatList
+      className="flex-1 bg-background"
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{ ...screen, gap: space.item }}
+      data={data?.sites ?? []}
+      keyExtractor={(site) => site.id}
+      renderItem={({ item }) => <SiteCard site={item} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.mutedForeground} />}
+      ListHeaderComponent={<ScreenTitle title="Cantieri" detail="Quelli assegnati a te" />}
+      ListEmptyComponent={
+        loading ? (
+          <SkeletonRows rows={3} tall />
+        ) : error ? (
+          <LoadProblem message={error} onRetry={reload} />
+        ) : (
+          <QuietNote>Qui compaiono i cantieri che la direzione ti assegna. Per ora non ce ne sono.</QuietNote>
+        )
+      }
+    />
+  );
+}

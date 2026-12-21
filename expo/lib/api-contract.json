@@ -1,0 +1,1136 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "getDirectionToday",
+      "method": "GET",
+      "path": "/api/public/direction-today",
+      "file": "src/routes/api/public/direction-today.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "team": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "workerId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "lastEvent": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "start_home",
+                        "arrive_site",
+                        "pause_start",
+                        "pause_end",
+                        "leave_site",
+                        "arrive_home"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lastEventAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "done": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "start_home",
+                      "arrive_site",
+                      "pause_start",
+                      "pause_end",
+                      "leave_site",
+                      "arrive_home"
+                    ]
+                  }
+                },
+                "siteMinutes": {
+                  "type": "number"
+                },
+                "travelMinutes": {
+                  "type": "number"
+                },
+                "pauseMinutes": {
+                  "type": "number"
+                },
+                "siteTitle": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "outOfSite": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "workerId",
+                "name",
+                "lastEvent",
+                "lastEventAt",
+                "done",
+                "siteMinutes",
+                "travelMinutes",
+                "pauseMinutes",
+                "siteTitle",
+                "outOfSite"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "phase": {
+                  "type": "string"
+                },
+                "running": {
+                  "type": "boolean"
+                },
+                "start": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "end": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "place",
+                "phase",
+                "running",
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "date",
+          "team",
+          "sites"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMe",
+      "method": "GET",
+      "path": "/api/public/me",
+      "file": "src/routes/api/public/me.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "direzione",
+              "operaio",
+              "commerciale",
+              "nessuno"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "role",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getNumbers",
+      "method": "GET",
+      "path": "/api/public/numbers",
+      "file": "src/routes/api/public/numbers.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "totals": {
+            "type": "object",
+            "properties": {
+              "sold": {
+                "type": "number"
+              },
+              "totalCost": {
+                "type": "number"
+              },
+              "margin": {
+                "type": "number"
+              },
+              "marginPct": {
+                "type": "number"
+              },
+              "invoiced": {
+                "type": "number"
+              },
+              "collected": {
+                "type": "number"
+              },
+              "toCollect": {
+                "type": "number"
+              },
+              "count": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "sold",
+              "totalCost",
+              "margin",
+              "marginPct",
+              "invoiced",
+              "collected",
+              "toCollect",
+              "count"
+            ],
+            "additionalProperties": false
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sold": {
+                  "type": "number"
+                },
+                "totalCost": {
+                  "type": "number"
+                },
+                "margin": {
+                  "type": "number"
+                },
+                "marginPct": {
+                  "type": "number"
+                },
+                "invoiced": {
+                  "type": "number"
+                },
+                "collected": {
+                  "type": "number"
+                },
+                "toCollect": {
+                  "type": "number"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "phase": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sold",
+                "totalCost",
+                "margin",
+                "marginPct",
+                "invoiced",
+                "collected",
+                "toCollect",
+                "id",
+                "title",
+                "phase"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "totals",
+          "sites"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getWorkerDay",
+      "method": "GET",
+      "path": "/api/public/worker-day",
+      "file": "src/routes/api/public/worker-day.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "start_home",
+                    "arrive_site",
+                    "pause_start",
+                    "pause_end",
+                    "leave_site",
+                    "arrive_home"
+                  ]
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "atSite": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "hasPosition": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "at",
+                "atSite",
+                "hasPosition"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextEvent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "start_home",
+                  "arrive_site",
+                  "pause_start",
+                  "pause_end",
+                  "leave_site",
+                  "arrive_home"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pauseEndAllowedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minPauseMinutes": {
+            "type": "number"
+          },
+          "dayClosed": {
+            "type": "boolean"
+          },
+          "siteMinutes": {
+            "type": "number"
+          },
+          "travelMinutes": {
+            "type": "number"
+          },
+          "pauseMinutes": {
+            "type": "number"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "place"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "month": {
+            "type": "object",
+            "properties": {
+              "siteMinutes": {
+                "type": "number"
+              },
+              "travelMinutes": {
+                "type": "number"
+              },
+              "days": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "siteMinutes",
+              "travelMinutes",
+              "days"
+            ],
+            "additionalProperties": false
+          },
+          "farewell": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "entries",
+          "nextEvent",
+          "pauseEndAllowedAt",
+          "minPauseMinutes",
+          "dayClosed",
+          "siteMinutes",
+          "travelMinutes",
+          "pauseMinutes",
+          "site",
+          "month",
+          "farewell"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listLeads",
+      "method": "GET",
+      "path": "/api/public/leads",
+      "file": "src/routes/api/public/leads.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "urgent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "city": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "request": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "interest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "timing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "phone",
+                "email",
+                "city",
+                "request",
+                "interest",
+                "timing",
+                "status",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "city": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "request": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "interest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "timing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "phone",
+                "email",
+                "city",
+                "request",
+                "interest",
+                "timing",
+                "status",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "urgent",
+          "recent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listQuotes",
+      "method": "GET",
+      "path": "/api/public/quotes",
+      "file": "src/routes/api/public/quotes.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "quotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "client": {
+                  "type": "string"
+                },
+                "project": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "total": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "draft",
+                    "sent",
+                    "accepted",
+                    "converted",
+                    "invoiced",
+                    "rejected",
+                    "expired"
+                  ]
+                },
+                "statusLabel": {
+                  "type": "string"
+                },
+                "sentAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "client",
+                "project",
+                "total",
+                "status",
+                "statusLabel",
+                "sentAt",
+                "createdAt",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "quotes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listWorkerSites",
+      "method": "GET",
+      "path": "/api/public/worker-sites",
+      "file": "src/routes/api/public/worker-sites.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "start": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "end": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "phase": {
+                  "type": "string"
+                },
+                "when": {
+                  "type": "string",
+                  "enum": [
+                    "oggi",
+                    "in_arrivo",
+                    "concluso"
+                  ]
+                },
+                "notes": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "latitude": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "longitude": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "place",
+                "start",
+                "end",
+                "phase",
+                "when",
+                "notes",
+                "latitude",
+                "longitude"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "sites"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "recordTimeEntry",
+      "method": "POST",
+      "path": "/api/public/worker-day",
+      "file": "src/routes/api/public/worker-day.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "start_home",
+              "arrive_site",
+              "pause_start",
+              "pause_end",
+              "leave_site",
+              "arrive_home"
+            ]
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "accuracyM": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "eventType"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "start_home",
+                    "arrive_site",
+                    "pause_start",
+                    "pause_end",
+                    "leave_site",
+                    "arrive_home"
+                  ]
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "atSite": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "hasPosition": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "at",
+                "atSite",
+                "hasPosition"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextEvent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "start_home",
+                  "arrive_site",
+                  "pause_start",
+                  "pause_end",
+                  "leave_site",
+                  "arrive_home"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pauseEndAllowedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minPauseMinutes": {
+            "type": "number"
+          },
+          "dayClosed": {
+            "type": "boolean"
+          },
+          "siteMinutes": {
+            "type": "number"
+          },
+          "travelMinutes": {
+            "type": "number"
+          },
+          "pauseMinutes": {
+            "type": "number"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "place": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "place"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "month": {
+            "type": "object",
+            "properties": {
+              "siteMinutes": {
+                "type": "number"
+              },
+              "travelMinutes": {
+                "type": "number"
+              },
+              "days": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "siteMinutes",
+              "travelMinutes",
+              "days"
+            ],
+            "additionalProperties": false
+          },
+          "farewell": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "entries",
+          "nextEvent",
+          "pauseEndAllowedAt",
+          "minPauseMinutes",
+          "dayClosed",
+          "siteMinutes",
+          "travelMinutes",
+          "pauseMinutes",
+          "site",
+          "month",
+          "farewell"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "setLeadContacted",
+      "method": "POST",
+      "path": "/api/public/leads/$id/contact",
+      "file": "src/routes/api/public/leads.$id.contact.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "contacted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "contacted"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/client.ts": "sha256:c1a7ebcf29c80b16d0cf29acd06793cbce839496596593ae2c1e7134bac574fe",
+    "src/integrations/supabase/previewAuthStorage.ts": "sha256:0855688980acece5ecb074d6a9eb3d22f6b0ce0789ee403089569a6cfdd8f564",
+    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
+    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/crewCosts.ts": "sha256:f63ffd575dca0a403c4d9c09039904868a73c0688d5f78d072527ce638f55b19",
+    "src/lib/fetchAllRows.ts": "sha256:d456db6cf0c074ebab5711dc78732cb85f0e1204813b107963ef5c9c4179104a",
+    "src/lib/geo.ts": "sha256:7b58722668b50d8cfe09d7ae979a17a8bed05d5930365bfc38dd87ec7709d050",
+    "src/lib/italianHolidays.ts": "sha256:92716bb67a8a069b8ee7f414a58b464bbe22b3d5c34eeef179225e573b16f98b",
+    "src/lib/margin.ts": "sha256:9ef77653e04ff845f496ba50ceba0ae18f5bfc1aa51d040fd7edb9fc575337df",
+    "src/lib/pauseRule.ts": "sha256:bafb7f436011821d05571873b5676fc1be09228bdbe93df5763d7de1b09b083b",
+    "src/lib/phoneDay.ts": "sha256:c53069c07abf5b98fd3408e0e2463987bb3d3dca4ab5df7abed89e9906fd74f8",
+    "src/lib/phoneRole.server.ts": "sha256:964c6b68e21c34b4d64308720eb9e1ae837d8bc7580a75425626a32574c42aec",
+    "src/lib/planner.ts": "sha256:54bfa89a25fec404bf54b8bdc5c89bdeb8a5a864910f81d9bf1512f8038c79ee",
+    "src/lib/quoteStatus.ts": "sha256:d5756185703d5014bf4815a42d098da1b25142dbce6a0fd4db5d902c9b07fe1b",
+    "src/lib/revenueSources.ts": "sha256:9491d55d142ff333c2527513823443d555c65937d2aa882251f51fc546fb65e7",
+    "src/lib/siteEconomics.ts": "sha256:d2cadbf19d80e72d45319a97466449719a7cf7fb57e85c28114def565f0f35b1",
+    "src/lib/siteFinancials.ts": "sha256:e01a6293c4c9afc6726e28b750e505a83c123523c49dd8aad4fdf0ed5c659ec1",
+    "src/lib/sitePhases.ts": "sha256:61983c965c369b580e0eef8d6a021f183332014ebf3935285b759d3843b06f91",
+    "src/lib/siteStatus.ts": "sha256:c910a9b6fc455dbaf7270d80fa0c68944c498d14261dacf1841b460f7966430b",
+    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/lib/timbrature.ts": "sha256:d6c03ddd799fc96fdc84a58589e4f523a060056ffe9eaea0482341f3aaad8cbb",
+    "src/lib/urgentCallbacks.ts": "sha256:0cbd1e7f29948d7384417ec47092ade6f4af853ff74b4a51ad646a7271cbf14d",
+    "src/routes/api/public/direction-today.ts": "sha256:47c82e11b862f44026dd1adb4bdeb507912f60d1681d0bad6112d80093df6867",
+    "src/routes/api/public/leads.$id.contact.ts": "sha256:f9382bfea6f55a128dae027314acb8bc45e1abfb5d3823fa12beabdda86b9f1a",
+    "src/routes/api/public/leads.ts": "sha256:678a06744b3600064bffd2f378fcb5a3167a597ad8c8d30783689a246631b72f",
+    "src/routes/api/public/me.ts": "sha256:b1bf25e21753331c1eb426a5485942a806e8a9ff71bb4a79ccba3349116e95ed",
+    "src/routes/api/public/numbers.ts": "sha256:1f261cee80f1859ea74a7c9a716e4abd76b8e85e08c7ff658b672476e860471d",
+    "src/routes/api/public/quotes.ts": "sha256:991a534ed317e6b10e76c2a79776e1b93eb73f8d2a593eb3f28436042e5bc194",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/routes/api/public/worker-day.ts": "sha256:3ed74620e5a52ed4aa1eb870cbe8411658fa74b20d7d5375c5c503908a83ffa0",
+    "src/routes/api/public/worker-sites.ts": "sha256:f95e54a81517d76faad7bca48da022a93e9d937bfb08a16ca9f73e0d6e7e3bac"
+  }
+}

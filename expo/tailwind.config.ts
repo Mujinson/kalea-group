@@ -24,6 +24,10 @@ export default {
         destructive: { DEFAULT: semantic("destructive"), foreground: semantic("destructive-foreground") },
         border: semantic("border"),
         input: semantic("input"),
+        // Il cartellino: pannello notte in entrambe le modalità, tan del rovere Kalēa come unico accento.
+        console: { DEFAULT: semantic("console"), foreground: semantic("console-foreground"), muted: semantic("console-muted") },
+        tan: semantic("tan"),
+        warn: semantic("warn"),
       },
       // Spacing steps (Space and rhythm): gap-item, px-margin, mt-group, pt-pause, …; mirrored as `space` in lib/theme.ts.
       spacing: { inline: "4px", stack: "8px", item: "12px", inset: "16px", margin: "20px", group: "32px", pause: "48px", hero: "96px" },

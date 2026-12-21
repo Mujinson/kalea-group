@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Kalēa",
+    "name": "Kalēa Suite",
     "slug": "pf7085a0c74be4457b4b44435103a3239",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -29,7 +29,13 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Kalēa legge la posizione solo nel momento in cui timbri, per riconoscere il cantiere."
+        }
+      ]
     ],
     "android": {
       "package": "app.kalea.vjwftb"

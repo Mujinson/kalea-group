@@ -27,6 +27,11 @@ export const palette = {
     destructiveForeground: "#ffffff",
     border: "#e3e2ea",
     input: "#e9e8f0",
+    console: "#14122e",
+    consoleForeground: "#ffffff",
+    consoleMuted: "#a9a6c4",
+    tan: "#c9b08d",
+    warn: "#9a4a00",
   },
   dark: {
     background: "#0e0c26",
@@ -43,6 +48,11 @@ export const palette = {
     destructiveForeground: "#0e0c26",
     border: "#2e2b5a",
     input: "#25224f",
+    console: "#1a1740",
+    consoleForeground: "#ffffff",
+    consoleMuted: "#a9a6c4",
+    tan: "#c9b08d",
+    warn: "#f2b36b",
   },
 } as const;
 
