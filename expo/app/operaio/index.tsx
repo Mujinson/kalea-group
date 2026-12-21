@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from "react-native";
 
 import { ActionPill, Panel } from "@/components/kalea/parts";
@@ -14,7 +14,7 @@ import { useAuth } from "@/lib/auth";
 import { formatClock, formatCountdown, formatHM, formatLongDate, monthName } from "@/lib/format";
 import { success, tick } from "@/lib/haptics";
 import { callPhone, openMap, openPage } from "@/lib/links";
-import { askLocation, locationAccess, readStampPosition } from "@/lib/location";
+import { askLocation, markLocationAskedToday, readStampPosition, shouldExplainLocationToday } from "@/lib/location";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
@@ -63,7 +63,18 @@ export default function Oggi() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hybrid]);
   const [busy, setBusy] = useState(false);
+  const stamping = useRef(false);
+  // Spiegazione della posizione: compare da sola all'apertura, al massimo una volta al giorno, mai dentro una timbratura.
   const [primer, setPrimer] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void shouldExplainLocationToday().then((show) => {
+      if (live && show) setPrimer(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const next: Stage | null = day && isStage(day.nextEvent) ? day.nextEvent : null;
   const allowedAt = next === "pause_end" && day?.pauseEndAllowedAt ? new Date(day.pauseEndAllowedAt).getTime() : null;
@@ -77,10 +88,16 @@ export default function Oggi() {
   const lastStage = last && isStage(last.type) ? last.type : null;
   const sinceMin = last ? Math.max(0, Math.floor((now.getTime() - new Date(last.at).getTime()) / 60_000)) : 0;
 
-  const stamp = async (stage: Stage, withPosition: boolean) => {
+  // Un tocco, una timbratura: la posizione si legge da sola, senza altre domande.
+  const onPress = async () => {
+    if (!next || locked || stamping.current) return;
+    const stage = next;
+    stamping.current = true;
     setBusy(true);
+    setPrimer(false);
+    tick();
     try {
-      const position = withPosition ? await readStampPosition() : null;
+      const position = await readStampPosition();
       const updated = await recordTimeEntry({ eventType: stage, ...(position ?? {}) });
       setData(updated);
       success();
@@ -94,26 +111,15 @@ export default function Oggi() {
       else toast.show({ message: "Timbratura non salvata. Riprova." });
       refresh();
     } finally {
+      stamping.current = false;
       setBusy(false);
     }
   };
 
-  const onPress = async () => {
-    if (!next || busy || locked) return;
-    tick();
-    const access = await locationAccess();
-    if (access === "ask") {
-      setPrimer(true);
-      return;
-    }
-    await stamp(next, access === "granted");
-  };
-
   const onPrimerContinue = async () => {
-    if (!next) return;
     setPrimer(false);
-    const granted = await askLocation();
-    await stamp(next, granted);
+    markLocationAskedToday();
+    await askLocation();
   };
 
   return (
@@ -196,19 +202,21 @@ export default function Oggi() {
 
                 {primer ? (
                   <View className="gap-item rounded-control bg-console-foreground/5 p-inset">
-                    <Text className="text-[17px] font-semibold text-console-foreground">Posizione al momento della timbratura</Text>
+                    <Text className="text-[17px] font-semibold text-console-foreground">Posizione per le timbrature</Text>
                     <Text className="text-[15px] leading-[20px] text-console-muted">
-                      Kalēa legge dove sei solo quando timbri, per riconoscere il cantiere. Non ti segue durante la giornata.
+                      Attivala adesso e per tutta la giornata non te la chiediamo più. Kalēa legge dove sei solo nel momento in cui timbri, per riconoscere il cantiere.
                     </Text>
                     <Pressable
                       accessibilityRole="button"
                       onPress={() => void onPrimerContinue()}
-                      className="min-h-[52px] items-center justify-center rounded-control bg-tan active:opacity-85"
+                      className="min-h-[48px] items-center justify-center rounded-control border border-tan active:opacity-70"
                     >
-                      <Text className="text-[17px] font-semibold text-console">Continua</Text>
+                      <Text className="text-[17px] font-semibold text-tan">Attiva la posizione</Text>
                     </Pressable>
                   </View>
-                ) : next ? (
+                ) : null}
+
+                {next ? (
                   <Pressable
                     accessibilityRole="button"
                     accessibilityState={{ disabled: busy || locked, busy }}
