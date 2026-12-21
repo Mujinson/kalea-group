@@ -61,7 +61,11 @@ const isAppRoute = (pathname: string) =>
   pathname === '/admin' || pathname.startsWith('/admin/') ||
   pathname === '/app' || pathname.startsWith('/app/') ||
   pathname === '/cantieri-app' || pathname.startsWith('/cantieri-app/') ||
-  pathname.startsWith('/.lovable/');
+  pathname.startsWith('/.lovable/') ||
+  // Pages reached from emails: they exist only without a language prefix.
+  ['/welcome', '/reset-password', '/disiscrizione'].some(
+    (page) => pathname === page || pathname.startsWith(`${page}/`),
+  );
 
 export const I18nProvider: React.FC<I18nProviderProps> = ({ children }) => {
   const location = useLocation();
