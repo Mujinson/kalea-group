@@ -69,11 +69,10 @@ const OperaioHome = () => {
   return (
     <div className="p-4 space-y-4">
       <div>
-        <p className="text-[13px] text-[#8C7B6B] capitalize">{today}</p>
-        <h1 className="text-[26px] font-semibold text-[#1E1B4B] mt-1">
-          Ciao{firstName ? ` ${firstName}` : ''} 👋
+        <p className="text-[13px] text-op-mute capitalize">{today}</p>
+        <h1 className="text-[28px] font-semibold tracking-tight text-op-indigo mt-1">
+          Ciao{firstName ? ` ${firstName}` : ''}
         </h1>
-        <p className="text-[14px] text-[#6B6258] mt-1">I miei cantieri di oggi</p>
       </div>
 
       <TimbratureCard />
@@ -83,7 +82,7 @@ const OperaioHome = () => {
 
       <button
         onClick={() => navigate('crea-preventivo')}
-        className="w-full h-[56px] rounded-xl bg-[#8B6F4E] text-white font-medium text-[15px] flex items-center justify-center gap-2"
+        className="w-full h-[56px] rounded-2xl border border-op-line bg-white text-op-indigo font-medium text-[15px] flex items-center justify-center gap-2 shadow-op-card active:scale-[0.98] transition-transform"
       >
         <Plus className="w-5 h-5" /> Crea preventivo
       </button>
@@ -92,9 +91,13 @@ const OperaioHome = () => {
 
       {loading && <div className="text-center py-8 text-[#8C7B6B]">Caricamento…</div>}
       {!loading && sites.length === 0 && (
-        <div className="bg-white rounded-xl border border-[#E5E2DD] p-6 text-center text-[#6B6258]">
+        <div className="bg-white rounded-[28px] border border-op-line p-6 text-center text-op-mute shadow-op-card">
           Nessun cantiere assegnato per oggi.
         </div>
+      )}
+
+      {!loading && sites.length > 0 && (
+        <h2 className="pt-2 text-[17px] font-semibold text-op-indigo">I miei cantieri di oggi</h2>
       )}
 
       {sites.map((s) => {
@@ -103,14 +106,14 @@ const OperaioHome = () => {
         return (
           <div
             key={s.id}
-            className="bg-white rounded-xl border border-[#E5E2DD] p-5 space-y-3"
+            className="bg-white rounded-[28px] border border-op-line p-5 space-y-3 shadow-op-card"
           >
             <div>
               <div className="text-[18px] font-semibold text-[#1E1B4B]">{cliente}</div>
               {s.contact_phone && (
                 <a
                   href={`tel:${s.contact_phone}`}
-                  className="inline-flex items-center gap-2 mt-2 h-[44px] px-3 rounded-lg bg-[#1E1B4B] text-white text-[14px] font-medium"
+                  className="inline-flex items-center gap-2 mt-2 h-[44px] px-4 rounded-full bg-op-night text-white text-[14px] font-medium"
                 >
                   <Phone className="w-4 h-4" /> {s.contact_phone}
                 </a>
@@ -137,13 +140,13 @@ const OperaioHome = () => {
             <div className="flex gap-2 pt-2">
               <button
                 onClick={() => navigate(`/app/operaio/cantieri/${s.id}`)}
-                className="flex-1 h-[52px] rounded-lg border border-[#E5E2DD] text-[#1E1B4B] font-medium flex items-center justify-center gap-2"
+                className="flex-1 h-[52px] rounded-2xl bg-op-paper text-op-indigo font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
               >
                 <Camera className="w-5 h-5" /> Foto
               </button>
               <button
                 onClick={() => navigate(`/app/operaio/cantieri/${s.id}`)}
-                className="flex-1 h-[52px] rounded-lg border border-[#E5E2DD] text-[#1E1B4B] font-medium flex items-center justify-center gap-2"
+                className="flex-1 h-[52px] rounded-2xl bg-op-paper text-op-indigo font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
               >
                 <MessageSquare className="w-5 h-5" /> Chat
               </button>
@@ -161,7 +164,7 @@ const OperaioHome = () => {
               <button
                 key={l.id}
                 onClick={() => navigate(`/app/operaio/lead/${l.id}`)}
-                className="w-full text-left bg-white rounded-xl border border-[#E5E2DD] p-4 space-y-1"
+                className="w-full text-left bg-white rounded-3xl border border-op-line p-4 space-y-1 shadow-op-card"
               >
                 <div className="text-[15px] font-semibold text-[#1E1B4B]">{l.name}</div>
                 {l.project_type && <div className="text-[13px] text-[#6B6258]">{l.project_type}</div>}

@@ -90,6 +90,7 @@ import { Route as AdminTimbratureIndexRouteImport } from './routes/admin/timbrat
 import { Route as AdminTimeOffIndexRouteImport } from './routes/admin/time-off/index'
 import { Route as AdminVenditeIndexRouteImport } from './routes/admin/vendite/index'
 import { Route as AdminVisitatoriIndexRouteImport } from './routes/admin/visitatori/index'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as AppCommercialeIndexRouteImport } from './routes/app/commerciale/index'
 import { Route as AppCommercialeSplatRouteImport } from './routes/app/commerciale/$'
 import { Route as AppIbridoIndexRouteImport } from './routes/app/ibrido/index'
@@ -742,6 +743,11 @@ const AdminVisitatoriIndexRoute = AdminVisitatoriIndexRouteImport.update({
   id: '/visitatori/',
   path: '/visitatori/',
   getParentRoute: () => AdminRouteRoute,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppCommercialeIndexRoute = AppCommercialeIndexRouteImport.update({
   id: '/',
@@ -2007,6 +2013,7 @@ export interface FileRoutesByFullPath {
   '/admin/cantieri-operai/$id': typeof AdminCantieriOperaiIdRoute
   '/admin/cantieri/$id': typeof AdminCantieriIdRoute
   '/admin/cantieri/marginalita': typeof AdminCantieriMarginalitaRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/app/commerciale/$': typeof AppCommercialeSplatRoute
   '/app/ibrido/$': typeof AppIbridoSplatRoute
   '/app/operaio/$': typeof AppOperaioSplatRoute
@@ -2322,6 +2329,7 @@ export interface FileRoutesByTo {
   '/admin/cantieri-operai/$id': typeof AdminCantieriOperaiIdRoute
   '/admin/cantieri/$id': typeof AdminCantieriIdRoute
   '/admin/cantieri/marginalita': typeof AdminCantieriMarginalitaRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/app/commerciale/$': typeof AppCommercialeSplatRoute
   '/app/ibrido/$': typeof AppIbridoSplatRoute
   '/app/operaio/$': typeof AppOperaioSplatRoute
@@ -2642,6 +2650,7 @@ export interface FileRoutesById {
   '/admin/cantieri-operai/$id': typeof AdminCantieriOperaiIdRoute
   '/admin/cantieri/$id': typeof AdminCantieriIdRoute
   '/admin/cantieri/marginalita': typeof AdminCantieriMarginalitaRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/app/commerciale/$': typeof AppCommercialeSplatRoute
   '/app/ibrido/$': typeof AppIbridoSplatRoute
   '/app/operaio/$': typeof AppOperaioSplatRoute
@@ -2963,6 +2972,7 @@ export interface FileRouteTypes {
     | '/admin/cantieri-operai/$id'
     | '/admin/cantieri/$id'
     | '/admin/cantieri/marginalita'
+    | '/api/public/version'
     | '/app/commerciale/$'
     | '/app/ibrido/$'
     | '/app/operaio/$'
@@ -3278,6 +3288,7 @@ export interface FileRouteTypes {
     | '/admin/cantieri-operai/$id'
     | '/admin/cantieri/$id'
     | '/admin/cantieri/marginalita'
+    | '/api/public/version'
     | '/app/commerciale/$'
     | '/app/ibrido/$'
     | '/app/operaio/$'
@@ -3597,6 +3608,7 @@ export interface FileRouteTypes {
     | '/admin/cantieri-operai/$id'
     | '/admin/cantieri/$id'
     | '/admin/cantieri/marginalita'
+    | '/api/public/version'
     | '/app/commerciale/$'
     | '/app/ibrido/$'
     | '/app/operaio/$'
@@ -3913,6 +3925,7 @@ export interface RootRouteChildren {
   WelcomeIndexRoute: typeof WelcomeIndexRoute
   LangAdminSplatRoute: typeof LangAdminSplatRoute
   LangAppSplatRoute: typeof LangAppSplatRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   DeBiowallSlugRoute: typeof DeBiowallSlugRoute
   DeCeramicheSlugRoute: typeof DeCeramicheSlugRoute
   DeLaminatiSlugRoute: typeof DeLaminatiSlugRoute
@@ -4672,6 +4685,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/visitatori/'
       preLoaderRoute: typeof AdminVisitatoriIndexRouteImport
       parentRoute: typeof AdminRouteRoute
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/app/commerciale/': {
       id: '/app/commerciale/'
@@ -6608,6 +6628,7 @@ const rootRouteChildren: RootRouteChildren = {
   WelcomeIndexRoute: WelcomeIndexRoute,
   LangAdminSplatRoute: LangAdminSplatRoute,
   LangAppSplatRoute: LangAppSplatRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   DeBiowallSlugRoute: DeBiowallSlugRoute,
   DeCeramicheSlugRoute: DeCeramicheSlugRoute,
   DeLaminatiSlugRoute: DeLaminatiSlugRoute,

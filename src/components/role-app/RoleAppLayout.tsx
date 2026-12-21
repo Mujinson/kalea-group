@@ -12,9 +12,12 @@ interface RoleAppLayoutProps {
   allowedRoles: Array<'commerciale' | 'operaio' | 'ibrido'>;
   navItems: NavItem[];
   title: string;
+  /** "console": barra in basso sospesa e scura (app operaio). */
+  variant?: 'classic' | 'console';
 }
 
-const RoleAppLayout = ({ allowedRoles, navItems, title }: RoleAppLayoutProps) => {
+const RoleAppLayout = ({ allowedRoles, navItems, title, variant = 'classic' }: RoleAppLayoutProps) => {
+  const consoleLook = variant === 'console';
   const { user, role, loading, signOut } = useAdminAuth();
   const navigate = useNavigate();
 
@@ -66,7 +69,7 @@ const RoleAppLayout = ({ allowedRoles, navItems, title }: RoleAppLayoutProps) =>
       <header
         className="h-14 flex items-center justify-between px-4 shrink-0"
         style={{
-          background: 'linear-gradient(180deg, #1E1B4B 0%, #2A1F5C 100%)',
+          background: consoleLook ? 'var(--color-op-night)' : 'linear-gradient(180deg, #1E1B4B 0%, #2A1F5C 100%)',
           borderBottom: '1px solid rgba(255,255,255,0.08)',
         }}
       >
@@ -89,35 +92,62 @@ const RoleAppLayout = ({ allowedRoles, navItems, title }: RoleAppLayoutProps) =>
         </div>
       </header>
 
-      <main className="flex-1 overflow-auto pb-[76px]">
+      <main className={`flex-1 overflow-auto ${consoleLook ? 'pb-[104px]' : 'pb-[76px]'}`}>
         <Outlet />
       </main>
 
       {/* Bottom navigation — mobile-first */}
-      <nav
-        className="fixed bottom-0 inset-x-0 h-[68px] grid bg-white"
-        style={{
-          gridTemplateColumns: `repeat(${navItems.length}, 1fr)`,
-          borderTop: '1px solid #E5E2DD',
-          paddingBottom: 'env(safe-area-inset-bottom)',
-        }}
-      >
-        {navItems.map((it) => (
-          <NavLink
-            key={it.to}
-            to={it.to}
-            end
-            className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-                isActive ? 'text-[#1E1B4B]' : 'text-[#8C7B6B]'
-              }`
-            }
-          >
-            <div className="w-6 h-6 flex items-center justify-center">{it.icon}</div>
-            <span>{it.label}</span>
-          </NavLink>
-        ))}
-      </nav>
+      {consoleLook ? (
+        <nav
+          aria-label="Sezioni"
+          className="fixed inset-x-3 bottom-3 grid h-[64px] rounded-[26px] border border-white/10 bg-op-night/90 px-1.5 shadow-op-nav backdrop-blur-xl"
+          style={{
+            gridTemplateColumns: `repeat(${navItems.length}, 1fr)`,
+            marginBottom: 'env(safe-area-inset-bottom)',
+          }}
+        >
+          {navItems.map((it) => (
+            <NavLink
+              key={it.to}
+              to={it.to}
+              end
+              className={({ isActive }) =>
+                `my-1.5 flex flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] font-medium transition-colors ${
+                  isActive ? 'bg-white/10 text-op-tan' : 'text-white/60'
+                }`
+              }
+            >
+              <div className="flex h-6 w-6 items-center justify-center">{it.icon}</div>
+              <span>{it.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+      ) : (
+        <nav
+          className="fixed bottom-0 inset-x-0 h-[68px] grid bg-white"
+          style={{
+            gridTemplateColumns: `repeat(${navItems.length}, 1fr)`,
+            borderTop: '1px solid #E5E2DD',
+            paddingBottom: 'env(safe-area-inset-bottom)',
+          }}
+        >
+          {navItems.map((it) => (
+            <NavLink
+              key={it.to}
+              to={it.to}
+              end
+              className={({ isActive }) =>
+                `flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
+                  isActive ? 'text-[#1E1B4B]' : 'text-[#8C7B6B]'
+                }`
+              }
+            >
+              <div className="w-6 h-6 flex items-center justify-center">{it.icon}</div>
+              <span>{it.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+      )}
     </div>
   );
 };

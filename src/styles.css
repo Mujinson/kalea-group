@@ -1412,3 +1412,18 @@ h1, h2, h3, h4, h5, h6, p, a, button, span, li, label {
     .kit-marquee, .kit-scroll-line { animation: none; }
   }
 }
+
+/* App operaio: console scura per le timbrature (indaco notte + tan del marchio). */
+@theme {
+  --color-op-night: #0e0c26;
+  --color-op-indigo: #1e1b4b;
+  --color-op-glow: #6d5ef5;
+  --color-op-tan: #c9b08d;
+  --color-op-warn: #fbbf77;
+  --color-op-paper: #f5f0ea;
+  --color-op-line: #e5e2dd;
+  --color-op-mute: #8c7b6b;
+  --shadow-op-card: 0 18px 40px -28px rgb(30 27 75 / 0.45);
+  --shadow-op-action: 0 14px 40px -12px rgb(201 176 141 / 0.65);
+  --shadow-op-nav: 0 18px 40px -16px rgb(14 12 38 / 0.7);
+}

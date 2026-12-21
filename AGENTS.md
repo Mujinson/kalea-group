@@ -42,3 +42,5 @@
 - HeroSection wraps kit PageHero. Why: one hero.
 
 - Site-survey requests: page RichiediSopralluogo + SopralluogoForm post to edge function landing-lead (rules in landing-lead/request.ts, tested); rows in landing_requests, managed in /admin/sopralluoghi. Why: surveys stay separate from the Contatti info form.
+
+- Phone app = Expo in expo/; data only via zod operations in src/routes/api/public. Why: installed builds survive table changes.

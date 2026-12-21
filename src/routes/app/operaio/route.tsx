@@ -12,5 +12,5 @@ const nav = [
 // Signed-in area: rendered in the browser only (the session lives in the browser).
 export const Route = createFileRoute('/app/operaio')({
   ssr: false,
-  component: () => <RoleAppLayout allowedRoles={['operaio']} navItems={nav} title="Posatore" />,
+  component: () => <RoleAppLayout allowedRoles={['operaio']} navItems={nav} title="Posatore" variant="console" />,
 });

@@ -1,4 +1,18 @@
 # Roadmap CRM
+
+## App per telefono (Kalēa Suite)
+- [x] Progetto passato alla nuova struttura richiesta per l'app
+- [x] App per telefono creata nel progetto: colori Kalēa, schermata di apertura, componenti per accesso e GPS installati
+- [ ] Accesso con le credenziali Kalēa e riconoscimento del ruolo — si collega all'inizio del prossimo messaggio (il collegamento agli account dell'app viene generato solo allora)
+- [ ] Operaio sul telefono: Oggi con timbrature GPS e pausa minima 15 minuti, ore del mese, cantieri di oggi
+- [ ] Direzione sul telefono: CRM — da decidere con Gabriel quali sezioni per prime
+- [ ] Commerciale e ibrido sul telefono
+- [ ] Icona dell'app e pubblicazione su App Store / Google Play (servono gli account sviluppatore Apple e Google, a pagamento)
+
+## App operaio sul sito
+- [x] Pausa minima 15 minuti tra «Inizio pausa» e «Fine pausa»: bloccata dal database e mostrata con conto alla rovescia; provata (rifiuto a 2 secondi e a 14:59, accettata a 15:00)
+- [x] Nuova grafica della schermata Oggi: console timbrature, ore del mese, barra in basso; provata su telefono 393×706 con utente di prova
+- [ ] Calendario, Cantieri, dettaglio cantiere e Profilo dell'operaio hanno ancora la grafica precedente
 - [x] Film homepage: versione verticale senza fasce e chiusura leggibile su telefono; verificati schermo 393×706, audio, loop e film originale su computer.
 
 ## Sito: pagine pubbliche al livello della homepage (bozza, non pubblicare)

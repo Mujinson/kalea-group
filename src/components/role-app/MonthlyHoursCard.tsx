@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
-import { Loader2 } from 'lucide-react';
+import { Loader2, HardHat, Truck } from 'lucide-react';
 import { summarizeDay, formatHM, type TimeEntry } from '@/lib/timbrature';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 
@@ -57,52 +57,67 @@ const MonthlyHoursCard = () => {
     { site: 0, travel: 0, work: 0 }
   );
 
+  const longest = Math.max(1, ...days.map((d) => d.summary.workMinutes));
+
   return (
-    <div className="bg-white rounded-xl border border-[#E5E2DD] p-5 space-y-3">
+    <section className="rounded-[28px] border border-op-line bg-white p-5 shadow-op-card" aria-label="Le mie ore">
       <div className="flex items-baseline justify-between">
-        <h3 className="text-[16px] font-semibold text-[#1E1B4B]">Le mie ore</h3>
-        <span className="text-[12px] text-[#8C7B6B] capitalize">{label}</span>
+        <h3 className="text-[17px] font-semibold text-op-indigo">Le mie ore</h3>
+        <span className="text-[12px] capitalize text-op-mute">{label}</span>
       </div>
 
       {loading ? (
-        <div className="text-center py-3 text-[13px] text-[#8C7B6B]">
-          <Loader2 className="w-4 h-4 inline animate-spin mr-1" /> Caricamento…
+        <div className="py-4 text-center text-[13px] text-op-mute">
+          <Loader2 className="mr-1 inline h-4 w-4 animate-spin" /> Caricamento…
         </div>
       ) : days.length === 0 ? (
-        <div className="text-[13px] text-[#8C7B6B]">Nessuna timbratura questo mese.</div>
+        <p className="mt-3 text-[14px] text-op-mute">Nessuna timbratura questo mese.</p>
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-lg bg-[#F0EDE7] p-3 text-center">
-              <div className="text-[18px] font-semibold text-[#1E1B4B] leading-none">{formatHM(totals.site)}</div>
-              <div className="text-[11px] text-[#6B6258] mt-1">Cantiere</div>
+          <div className="mt-4 flex items-end justify-between gap-4">
+            <div>
+              <div className="text-[40px] font-light leading-none tabular-nums tracking-tight text-op-indigo">
+                {formatHM(totals.work)}
+              </div>
+              <div className="mt-1.5 text-[12px] text-op-mute">totale del mese</div>
             </div>
-            <div className="rounded-lg bg-[#F0EDE7] p-3 text-center">
-              <div className="text-[18px] font-semibold text-[#1E1B4B] leading-none">{formatHM(totals.travel)}</div>
-              <div className="text-[11px] text-[#6B6258] mt-1">Viaggio</div>
-            </div>
-            <div className="rounded-lg bg-[#1E1B4B] p-3 text-center">
-              <div className="text-[18px] font-semibold text-white leading-none">{formatHM(totals.work)}</div>
-              <div className="text-[11px] text-white/70 mt-1">Totale mese</div>
-            </div>
+            <dl className="space-y-1.5 text-[13px]">
+              <div className="flex items-center justify-end gap-2 text-op-indigo">
+                <HardHat className="h-4 w-4 text-op-mute" />
+                <dt className="text-op-mute">Cantiere</dt>
+                <dd className="w-[64px] text-right font-semibold tabular-nums">{formatHM(totals.site)}</dd>
+              </div>
+              <div className="flex items-center justify-end gap-2 text-op-indigo">
+                <Truck className="h-4 w-4 text-op-mute" />
+                <dt className="text-op-mute">Viaggio</dt>
+                <dd className="w-[64px] text-right font-semibold tabular-nums">{formatHM(totals.travel)}</dd>
+              </div>
+            </dl>
           </div>
 
-          <div className="divide-y divide-[#EFEBE4]">
+          <ul className="mt-5 space-y-3">
             {days.map((d) => {
               const dl = new Date(d.date).toLocaleDateString('it-IT', { weekday: 'short', day: '2-digit', month: 'short' });
               return (
-                <div key={d.date} className="flex items-center justify-between py-2 text-[13px]">
-                  <span className="text-[#1E1B4B] capitalize">{dl}</span>
-                  <span className="text-[#6B6258]">
-                    🏗️ {formatHM(d.summary.siteMinutes)} · 🚐 {formatHM(d.summary.travelMinutes)}
+                <li key={d.date} className="grid grid-cols-[84px_minmax(0,1fr)_auto] items-center gap-3 text-[13px]">
+                  <span className="capitalize text-op-indigo">{dl}</span>
+                  <span className="h-1.5 overflow-hidden rounded-full bg-op-paper">
+                    <span
+                      className="block h-full rounded-full bg-op-indigo"
+                      style={{ width: `${Math.round((d.summary.workMinutes / longest) * 100)}%` }}
+                    />
                   </span>
-                </div>
+                  <span className="tabular-nums text-op-mute">
+                    <span className="font-medium text-op-indigo">{formatHM(d.summary.siteMinutes)}</span>
+                    {' '}+ {formatHM(d.summary.travelMinutes)} viaggio
+                  </span>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </>
       )}
-    </div>
+    </section>
   );
 };
 
