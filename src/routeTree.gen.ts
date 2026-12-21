@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as Char91indexChar93RouteImport } from './routes/[index]'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
@@ -326,6 +327,11 @@ import { Route as ItSostenibilitaLungaDurataIndexRouteImport } from './routes/it
 import { Route as ItSostenibilitaManutenzioneIndexRouteImport } from './routes/it/sostenibilita/manutenzione/index'
 import { Route as AdminPreventiviContabilitaModificaIndexRouteImport } from './routes/admin/preventivi/contabilita/modifica/index'
 
+const Char91indexChar93Route = Char91indexChar93RouteImport.update({
+  id: '/index',
+  path: '/index',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -1972,6 +1978,7 @@ const AdminPreventiviContabilitaModificaIndexRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/index': typeof Char91indexChar93Route
   '/app/commerciale': typeof AppCommercialeRouteRouteWithChildren
   '/app/ibrido': typeof AppIbridoRouteRouteWithChildren
   '/app/operaio': typeof AppOperaioRouteRouteWithChildren
@@ -2289,6 +2296,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/index': typeof Char91indexChar93Route
   '/admin/login': typeof AdminLoginRoute
   '/api/admin-create-user': typeof ApiAdminCreateUserRoute
   '/api/ai-speak': typeof ApiAiSpeakRoute
@@ -2605,6 +2613,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/index': typeof Char91indexChar93Route
   '/app/commerciale': typeof AppCommercialeRouteRouteWithChildren
   '/app/ibrido': typeof AppIbridoRouteRouteWithChildren
   '/app/operaio': typeof AppOperaioRouteRouteWithChildren
@@ -2925,6 +2934,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/index'
     | '/app/commerciale'
     | '/app/ibrido'
     | '/app/operaio'
@@ -3242,6 +3252,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/index'
     | '/admin/login'
     | '/api/admin-create-user'
     | '/api/ai-speak'
@@ -3557,6 +3568,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/index'
     | '/app/commerciale'
     | '/app/ibrido'
     | '/app/operaio'
@@ -3876,6 +3888,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
+  Char91indexChar93Route: typeof Char91indexChar93Route
   AppCommercialeRouteRoute: typeof AppCommercialeRouteRouteWithChildren
   AppIbridoRouteRoute: typeof AppIbridoRouteRouteWithChildren
   AppOperaioRouteRoute: typeof AppOperaioRouteRouteWithChildren
@@ -4093,6 +4106,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/index': {
+      id: '/index'
+      path: '/index'
+      fullPath: '/index'
+      preLoaderRoute: typeof Char91indexChar93RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -6563,6 +6583,7 @@ const AppOperaioRouteRouteWithChildren = AppOperaioRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
+  Char91indexChar93Route: Char91indexChar93Route,
   AppCommercialeRouteRoute: AppCommercialeRouteRouteWithChildren,
   AppIbridoRouteRoute: AppIbridoRouteRouteWithChildren,
   AppOperaioRouteRoute: AppOperaioRouteRouteWithChildren,
