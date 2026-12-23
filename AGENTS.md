@@ -44,5 +44,3 @@
 - Site-survey requests: page RichiediSopralluogo + SopralluogoForm post to edge function landing-lead (rules in landing-lead/request.ts, tested); rows in landing_requests, managed in /admin/sopralluoghi. Why: surveys stay separate from the Contatti info form.
 
 - Phone app = Expo in expo/; data only via zod operations in src/routes/api/public. Why: installed builds survive table changes.
-
-- Quote revisions: src/lib/quoteRevision.ts (tested) copies the saved quote as a new draft numbered <number>/B, /C…; sale, site and sent/accepted dates stay on the original, quote_data.revisionOf links back. Why: new-number generators only match plain KAL-YYYY-NNN, so revisions never consume a progressive.
