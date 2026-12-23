@@ -1,0 +1,2 @@
+ALTER TABLE public.time_off_requests DROP CONSTRAINT IF EXISTS time_off_requests_kind_check;
+ALTER TABLE public.time_off_requests ADD CONSTRAINT time_off_requests_kind_check CHECK (kind IN ('ferie','permesso','malattia','indisponibile'));

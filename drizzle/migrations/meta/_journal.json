@@ -337,6 +337,13 @@
       "when": 1797888235156,
       "tag": "0047_operai_foto_cantiere",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798030296366,
+      "tag": "0048_ferie_tipo_indisponibile",
+      "breakpoints": true
     }
   ]
 }
