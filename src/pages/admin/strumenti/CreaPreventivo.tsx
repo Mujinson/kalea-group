@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { useSearchParams } from "@/lib/router-compat";
+import { useSearchParams, useNavigate } from "@/lib/router-compat";
+import { createQuoteRevision, nextRevisionNumber } from "@/lib/quoteRevision";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import WoodcoBlock, { emptyWoodcoSelection, type WoodcoSelection } from "@/components/preventivo/WoodcoBlock";
@@ -1302,6 +1303,8 @@ export default function CreaPreventivo() {
   const [noteInterne, setNoteInterne] = useState("");
   const [stato, setStato] = useState<"bozza"|"inviato"|"accettato"|"rifiutato">("bozza");
   const [statusSaving, setStatusSaving] = useState(false);
+  const navigate = useNavigate();
+  const [revisionSaving, setRevisionSaving] = useState(false);
   const [saving, setSaving] = useState(false);
   const [preventivoId, setPreventivoId] = useState<string|null>(null);
   const [errors, setErrors] = useState<Set<string>>(new Set());
@@ -2077,6 +2080,24 @@ export default function CreaPreventivo() {
     }
   };
 
+  // Revisione: copia l'ultima versione salvata con il numero /B, /C… e la apre in bozza.
+  const creaRevisione = async () => {
+    if (!preventivoId || revisionSaving || saving || statusSaving) return;
+    const label = nextRevisionNumber(numPrev || "", []);
+    if (!window.confirm(`Creare una revisione di ${numPrev}?\n\nViene copiata l'ultima versione salvata in un nuovo preventivo in bozza (${label} o la lettera successiva libera). L'originale resta com'è.`)) return;
+    setRevisionSaving(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      const rev = await createQuoteRevision(supabase, preventivoId, user?.email || user?.id || null);
+      toast.success(`Revisione ${rev.quote_number} creata`);
+      navigate(`/admin/preventivi/modifica?edit=${rev.id}`);
+    } catch (e: any) {
+      toast.error("Revisione non creata: " + (e?.message || "errore sconosciuto"));
+    } finally {
+      setRevisionSaving(false);
+    }
+  };
+
   const card: any = { background:"#fff", border:"1px solid #E6E9F0", borderRadius:12, padding:"18px 22px", marginBottom:16 };
   const sectionTitle: any = { fontSize:11, fontWeight:500, color:"#64748B", textTransform:"uppercase", letterSpacing:".07em", marginBottom:14, paddingBottom:8, borderBottom:"1px solid #E6E9F0" };
 
@@ -2209,6 +2230,12 @@ export default function CreaPreventivo() {
           <button onClick={()=>{ cambiaStato("accettato"); setStep(3); }} disabled={statusSaving || saving}
             style={{marginLeft:8,padding:"8px 14px",borderRadius:8,border:"1px solid #E6E9F0",background:"#fff",cursor:"pointer",fontSize:12,color:"#475569"}}>
             🔒 Blocca preventivo
+          </button>
+        )}
+        {preventivoId && (
+          <button onClick={creaRevisione} disabled={revisionSaving || statusSaving || saving}
+            style={{marginLeft:8,padding:"8px 14px",borderRadius:8,border:"1px solid #E6E9F0",background:"#fff",cursor:"pointer",fontSize:12,color:"#475569",whiteSpace:"nowrap"}}>
+            {revisionSaving ? "Creo la revisione…" : "⧉ Crea revisione"}
           </button>
         )}
       </div>

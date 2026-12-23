@@ -14,7 +14,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import { DataTable, DataTableColumn } from '@/components/admin/DataTable';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
-import { Plus, Send, FileText, CheckCircle2, X, Trash2, Eye, Edit, Search, MoreVertical, Download } from 'lucide-react';
+import { Plus, Send, FileText, CheckCircle2, X, Trash2, Eye, Edit, Search, MoreVertical, Download, Copy } from 'lucide-react';
+import { createQuoteRevision } from '@/lib/quoteRevision';
 import { format } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
@@ -106,6 +107,20 @@ const AdminQuotes = () => {
       setDialogOpen(true);
     }
   }, [searchParams]);
+
+  const createRevision = async (quote: Quote) => {
+    if (!window.confirm(`Creare una revisione di ${quote.quote_number || 'questo preventivo'}? Viene copiato in un nuovo preventivo in bozza con la lettera successiva (/B, /C…). L'originale resta com'è.`)) return;
+    try {
+      const rev = await createQuoteRevision(supabase, quote.id, user?.email || user?.id || null);
+      toast.success(`Revisione ${rev.quote_number} creata`);
+      const isContab = (quote as any).quote_data?.tipo === 'contabilita_v2';
+      navigate(isContab
+        ? `/admin/preventivi/contabilita/modifica?edit=${rev.id}`
+        : `/admin/preventivi/modifica?edit=${rev.id}`);
+    } catch (e: any) {
+      toast.error('Revisione non creata: ' + (e?.message || 'errore sconosciuto'));
+    }
+  };
 
   const fetchData = async () => {
     setLoading(true);
@@ -571,6 +586,10 @@ const AdminQuotes = () => {
                       <Send className="w-4 h-4 mr-2" />Invia
                     </DropdownMenuItem>
                   )}
+
+                  <DropdownMenuItem onClick={(e) => { e.stopPropagation(); createRevision(quote); }}>
+                    <Copy className="w-4 h-4 mr-2" />Crea revisione
+                  </DropdownMenuItem>
 
                   <DropdownMenuSeparator />
                   {QUOTE_STATUSES.filter(s => s.value !== quote.status).map(s => (
