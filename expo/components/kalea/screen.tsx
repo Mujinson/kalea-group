@@ -27,7 +27,7 @@ export function ScreenTitle({ title, detail, action, eyebrow }: { title: string;
   return (
     <View className="flex-row items-end justify-between gap-item pb-inset">
       <View className="flex-1">
-        {eyebrow ? <Text className="text-[17px] font-semibold leading-[22px] text-tan">{eyebrow}</Text> : null}
+        {eyebrow ? <Text className="text-[17px] font-semibold leading-[22px] text-primary">{eyebrow}</Text> : null}
         <Text accessibilityRole="header" className="text-[34px] font-bold leading-[41px] text-foreground">
           {title}
         </Text>

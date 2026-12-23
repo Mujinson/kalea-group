@@ -23,12 +23,12 @@ function SiteCard({ site }: { site: Site }) {
   const live = site.when === "oggi";
   const open = () => router.push(`/cantiere/${site.id}`);
   return (
-    <View className={cn("gap-inset rounded-card border-hairline bg-card p-inset", live ? "border-tan/50" : "border-foreground/10")}>
+    <View className={cn("gap-inset rounded-card border-hairline bg-card p-inset", live ? "border-primary/40" : "border-foreground/10")}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Apri la scheda di ${site.title}`} onPress={open} className="gap-stack active:opacity-70">
         <View className="flex-row items-center justify-between gap-item">
-          <View className={cn("flex-row items-center gap-stack rounded-full px-item py-inline", live ? "bg-tan/15" : "bg-secondary")}>
-            <View className={cn("h-[8px] w-[8px] rounded-full", live ? "bg-tan" : "bg-muted-foreground")} />
-            <Text className={cn("text-[13px] font-semibold", live ? "text-tan" : "text-muted-foreground")}>{WHEN[site.when] ?? site.phase}</Text>
+          <View className={cn("flex-row items-center gap-stack rounded-full px-item py-inline", live ? "bg-primary/10" : "bg-secondary")}>
+            <View className={cn("h-[8px] w-[8px] rounded-full", live ? "bg-primary" : "bg-muted-foreground")} />
+            <Text className={cn("text-[13px] font-semibold", live ? "text-primary" : "text-muted-foreground")}>{WHEN[site.when] ?? site.phase}</Text>
           </View>
           <Text className="text-[13px] font-semibold text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
             {period}
@@ -50,20 +50,20 @@ function SiteCard({ site }: { site: Site }) {
           accessibilityRole="button"
           accessibilityLabel={`Apri scheda di ${site.title}`}
           onPress={open}
-          className="min-h-[52px] flex-1 flex-row items-center justify-center gap-stack rounded-control bg-tan px-item active:opacity-85"
+          className="min-h-[52px] flex-1 flex-row items-center justify-center gap-stack rounded-control bg-primary px-item active:opacity-85"
         >
-          <Text className="text-[17px] font-semibold text-console">Apri scheda</Text>
-          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.console} />
+          <Text className="text-[17px] font-semibold text-primary-foreground">Apri scheda</Text>
+          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.primaryForeground} />
         </Pressable>
         {canNavigate ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Portami a ${site.title}`}
             onPress={() => openMap(site)}
-            className="min-h-[52px] flex-1 flex-row items-center justify-center gap-stack rounded-control border border-tan/50 px-item active:opacity-70"
+            className="min-h-[52px] flex-1 flex-row items-center justify-center gap-stack rounded-control bg-primary/10 px-item active:opacity-70"
           >
-            <SymbolView {...symbolProps("location")} size={18} tintColor={c.tan} />
-            <Text className="text-[17px] font-semibold text-tan">Portami lì</Text>
+            <SymbolView {...symbolProps("location")} size={18} tintColor={c.primary} />
+            <Text className="text-[17px] font-semibold text-primary">Portami lì</Text>
           </Pressable>
         ) : null}
       </View>

@@ -61,8 +61,8 @@ export default function RootLayout() {
   const entranceReady = useEntranceReady();
 
   useLayoutEffect(() => {
-    // Native follows the system by itself; a fixed appearance is set here too, so it holds before the shell is rebuilt.
-    if (Platform.OS !== "web" && userInterfaceStyle === "automatic") return;
+    // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
+    if (Platform.OS !== "web") return;
     colorScheme.set(userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle);
   }, []);
 
