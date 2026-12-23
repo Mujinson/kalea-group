@@ -10,6 +10,7 @@ import { openMap } from "@/lib/links";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
+import { cn } from "@/lib/utils";
 
 type Site = ListWorkerSitesOutput["sites"][number];
 
@@ -19,33 +20,53 @@ function SiteCard({ site }: { site: Site }) {
   const c = useThemeColors();
   const period = site.start ? (site.end && site.end !== site.start ? `${formatShortDate(site.start)} – ${formatShortDate(site.end)}` : formatShortDate(site.start)) : "Date da definire";
   const canNavigate = site.place != null || site.latitude != null;
+  const live = site.when === "oggi";
+  const open = () => router.push(`/cantiere/${site.id}`);
   return (
-    <View className="gap-item rounded-card bg-card p-inset">
-      <Pressable accessibilityRole="button" accessibilityLabel={`Apri la scheda di ${site.title}`} onPress={() => router.push(`/cantiere/${site.id}`)} className="gap-stack active:opacity-70">
-        <View className="flex-row items-start justify-between gap-item">
-          <View className="flex-1">
-            <Text className="text-[17px] font-semibold leading-[22px] text-foreground">{site.title}</Text>
-            {site.place ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{site.place}</Text> : null}
-          </View>
-          <Text className={site.when === "oggi" ? "text-[13px] font-semibold text-primary" : "text-[13px] text-muted-foreground"}>{WHEN[site.when] ?? site.phase}</Text>
-        </View>
+    <View className={cn("gap-inset rounded-card border-hairline bg-card p-inset", live ? "border-tan/50" : "border-foreground/10")}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Apri la scheda di ${site.title}`} onPress={open} className="gap-stack active:opacity-70">
         <View className="flex-row items-center justify-between gap-item">
-          <Text className="flex-1 text-[15px] text-foreground">{period}</Text>
-          <Text className="text-[15px] font-semibold text-primary">Apri scheda</Text>
+          <View className={cn("flex-row items-center gap-stack rounded-full px-item py-inline", live ? "bg-tan/15" : "bg-secondary")}>
+            <View className={cn("h-[8px] w-[8px] rounded-full", live ? "bg-tan" : "bg-muted-foreground")} />
+            <Text className={cn("text-[13px] font-semibold", live ? "text-tan" : "text-muted-foreground")}>{WHEN[site.when] ?? site.phase}</Text>
+          </View>
+          <Text className="text-[13px] font-semibold text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+            {period}
+          </Text>
         </View>
-        {site.notes ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{site.notes}</Text> : null}
+        <Text className="text-[22px] font-semibold leading-[28px] text-foreground">{site.title}</Text>
+        {site.place ? (
+          <View className="flex-row items-start gap-stack">
+            <View className="pt-[2px]">
+              <SymbolView {...symbolProps("mappin.and.ellipse")} size={16} tintColor={c.mutedForeground} />
+            </View>
+            <Text className="flex-1 text-[15px] leading-[20px] text-muted-foreground">{site.place}</Text>
+          </View>
+        ) : null}
+        {site.notes ? <Text className="text-[15px] leading-[20px] text-foreground/80">{site.notes}</Text> : null}
       </Pressable>
-      {canNavigate ? (
+      <View className="flex-row gap-stack">
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Portami a ${site.title}`}
-          onPress={() => openMap(site)}
-          className="min-h-[44px] flex-row items-center justify-center gap-stack rounded-control bg-primary/15 active:opacity-70"
+          accessibilityLabel={`Apri scheda di ${site.title}`}
+          onPress={open}
+          className="min-h-[52px] flex-1 flex-row items-center justify-center gap-stack rounded-control bg-tan px-item active:opacity-85"
         >
-          <SymbolView {...symbolProps("location")} size={18} tintColor={c.primary} />
-          <Text className="text-[17px] font-semibold text-primary">Portami lì</Text>
+          <Text className="text-[17px] font-semibold text-console">Apri scheda</Text>
+          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.console} />
         </Pressable>
-      ) : null}
+        {canNavigate ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Portami a ${site.title}`}
+            onPress={() => openMap(site)}
+            className="min-h-[52px] flex-1 flex-row items-center justify-center gap-stack rounded-control border border-tan/50 px-item active:opacity-70"
+          >
+            <SymbolView {...symbolProps("location")} size={18} tintColor={c.tan} />
+            <Text className="text-[17px] font-semibold text-tan">Portami lì</Text>
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -64,7 +85,7 @@ export default function Cantieri() {
       keyExtractor={(site) => site.id}
       renderItem={({ item }) => <SiteCard site={item} />}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.mutedForeground} />}
-      ListHeaderComponent={<ScreenTitle title="Cantieri" detail="Tocca un cantiere per foto, chat, checklist e informazioni" />}
+      ListHeaderComponent={<ScreenTitle title="Cantieri" detail="Foto, chat, checklist e informazioni di ogni cantiere" />}
       ListEmptyComponent={
         loading ? (
           <SkeletonRows rows={3} tall />

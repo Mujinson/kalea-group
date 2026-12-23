@@ -17,7 +17,7 @@ export function useStackScreenStyle(extraBottom = 0) {
 }
 
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return <View className={cn("rounded-card bg-card p-inset", className)}>{children}</View>;
+  return <View className={cn("rounded-card border-hairline border-foreground/10 bg-card p-inset", className)}>{children}</View>;
 }
 
 export function PanelTitle({ children }: { children: string }) {

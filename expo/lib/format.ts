@@ -23,6 +23,18 @@ export function formatLongDate(d: Date = new Date()): string {
   return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
+/** Il saluto dell'ora: "Buongiorno" fino alle 18, poi "Buonasera" (anche di notte). */
+export function greeting(d: Date = new Date()): string {
+  const h = d.getHours();
+  return h >= 5 && h < 18 ? "Buongiorno" : "Buonasera";
+}
+
+/** "Gabriel Vladu" → "Gabriel"; senza nome → null. */
+export function firstName(name: string | null | undefined): string | null {
+  const first = name?.trim().split(/\s+/)[0];
+  return first ? first : null;
+}
+
 export function monthName(d: Date = new Date()): string {
   return MONTHS[d.getMonth()] ?? "";
 }

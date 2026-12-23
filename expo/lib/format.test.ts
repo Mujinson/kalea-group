@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { formatCountdown, formatEuro, formatHM, formatWhen } from "./format";
+import { firstName, formatCountdown, formatEuro, formatHM, formatWhen, greeting } from "./format";
 
 test("ore e minuti", () => {
   expect(formatHM(485)).toBe("8h 05m");
@@ -24,4 +24,13 @@ test("quando è arrivato un contatto", () => {
   expect(formatWhen(new Date(2026, 11, 21, 10, 32).toISOString(), now)).toBe("oggi 10:32");
   expect(formatWhen(new Date(2026, 11, 20, 18, 4).toISOString(), now)).toBe("ieri 18:04");
   expect(formatWhen(new Date(2026, 11, 12, 9, 0).toISOString(), now)).toBe("12 dic");
+});
+
+test("saluto: Buongiorno di giorno, Buonasera dalle 18", () => {
+  expect(greeting(new Date(2026, 11, 23, 7, 0))).toBe("Buongiorno");
+  expect(greeting(new Date(2026, 11, 23, 17, 59))).toBe("Buongiorno");
+  expect(greeting(new Date(2026, 11, 23, 18, 0))).toBe("Buonasera");
+  expect(greeting(new Date(2026, 11, 23, 23, 30))).toBe("Buonasera");
+  expect(firstName("Gabriel Vladu")).toBe("Gabriel");
+  expect(firstName("  ")).toBeNull();
 });

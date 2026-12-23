@@ -11,7 +11,7 @@ import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, getWorkerDay, listMyLeads, listNotifications, listWorkerSites, recordTimeEntry, type GetWorkerDayOutput } from "@/lib/api.gen";
 import { useAuth } from "@/lib/auth";
-import { formatClock, formatCountdown, formatHM, formatLongDate, monthName } from "@/lib/format";
+import { firstName, formatClock, formatCountdown, formatHM, formatLongDate, greeting, monthName } from "@/lib/format";
 import { success, tick } from "@/lib/haptics";
 import { callPhone, openMap, openPage } from "@/lib/links";
 import { askLocation, markLocationAskedToday, readStampPosition, shouldExplainLocationToday } from "@/lib/location";
@@ -46,7 +46,8 @@ export default function Oggi() {
   const screen = useTabScreenStyle();
   const toast = useToast();
   const { data: day, error, loading, refreshing, reload, refresh, setData } = useLoad(getWorkerDay, "la tua giornata");
-  const { hybrid, quoteUrl } = useAuth();
+  const { hybrid, quoteUrl, name } = useAuth();
+  const who = firstName(name);
   // Il resto della giornata: cantieri di oggi, avvisi e (per l'ibrido) i lead. Se non arrivano, la timbratura resta usabile.
   const extras = useLoad(async () => {
     const [sites, notes, leads] = await Promise.all([
@@ -139,7 +140,8 @@ export default function Oggi() {
       }
     >
       <ScreenTitle
-        title="Oggi"
+        eyebrow={who ? `${greeting(now)},` : undefined}
+        title={who ?? greeting(now)}
         detail={formatLongDate(now)}
         action={
           <View>
