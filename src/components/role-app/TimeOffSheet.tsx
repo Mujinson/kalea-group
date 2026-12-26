@@ -67,18 +67,18 @@ const TimeOffSheet = ({ open, onClose, onCreated }: Props) => {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[#1E1B4B]">
+          <div className="flex items-center gap-2 text-op-indigo">
             <CalendarOff className="w-5 h-5" />
             <h2 className="text-[17px] font-semibold">Ferie / Indisponibilità</h2>
           </div>
-          <button onClick={onClose} className="p-1 -mr-1 text-[#8C7B6B]">
+          <button onClick={onClose} className="p-1 -mr-1 text-op-mute">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="space-y-3">
           <div>
-            <label className="text-[12px] text-[#8C7B6B] uppercase tracking-wider">Tipologia</label>
+            <label className="text-[12px] text-op-mute uppercase tracking-wider">Tipologia</label>
             <div className="grid grid-cols-2 gap-2 mt-1">
               {KINDS.map((k) => (
                 <button
@@ -86,8 +86,8 @@ const TimeOffSheet = ({ open, onClose, onCreated }: Props) => {
                   onClick={() => setKind(k.value)}
                   className={`h-[44px] rounded-lg border text-[14px] font-medium ${
                     kind === k.value
-                      ? 'bg-[#1E1B4B] text-white border-[#1E1B4B]'
-                      : 'bg-white text-[#1E1B4B] border-[#E5E2DD]'
+                      ? 'bg-op-action text-white border-op-action'
+                      : 'bg-white text-op-indigo border-op-line'
                   }`}
                 >
                   {k.label}
@@ -98,32 +98,32 @@ const TimeOffSheet = ({ open, onClose, onCreated }: Props) => {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[12px] text-[#8C7B6B] uppercase tracking-wider">Dal</label>
+              <label className="text-[12px] text-op-mute uppercase tracking-wider">Dal</label>
               <input
                 type="date"
                 value={start}
                 onChange={(e) => setStart(e.target.value)}
-                className="mt-1 w-full h-[44px] rounded-lg border border-[#E5E2DD] px-3 text-[14px] text-[#1E1B4B]"
+                className="mt-1 w-full h-[44px] rounded-lg border border-op-line px-3 text-[14px] text-op-indigo"
               />
             </div>
             <div>
-              <label className="text-[12px] text-[#8C7B6B] uppercase tracking-wider">Al</label>
+              <label className="text-[12px] text-op-mute uppercase tracking-wider">Al</label>
               <input
                 type="date"
                 value={end}
                 onChange={(e) => setEnd(e.target.value)}
-                className="mt-1 w-full h-[44px] rounded-lg border border-[#E5E2DD] px-3 text-[14px] text-[#1E1B4B]"
+                className="mt-1 w-full h-[44px] rounded-lg border border-op-line px-3 text-[14px] text-op-indigo"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-[12px] text-[#8C7B6B] uppercase tracking-wider">Note (opzionale)</label>
+            <label className="text-[12px] text-op-mute uppercase tracking-wider">Note (opzionale)</label>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={3}
-              className="mt-1 w-full rounded-lg border border-[#E5E2DD] p-3 text-[14px] text-[#1E1B4B] resize-none"
+              className="mt-1 w-full rounded-lg border border-op-line p-3 text-[14px] text-op-indigo resize-none"
               placeholder="Motivo o dettagli…"
             />
           </div>
@@ -131,7 +131,7 @@ const TimeOffSheet = ({ open, onClose, onCreated }: Props) => {
           <button
             onClick={submit}
             disabled={saving}
-            className="w-full h-[52px] rounded-lg bg-[#1E1B4B] text-white font-medium flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full h-[52px] rounded-lg bg-op-action text-white font-medium flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Invia richiesta'}
           </button>
@@ -139,13 +139,13 @@ const TimeOffSheet = ({ open, onClose, onCreated }: Props) => {
 
         {history.length > 0 && (
           <div className="pt-2">
-            <p className="text-[12px] text-[#8C7B6B] uppercase tracking-wider mb-2">Storico</p>
-            <ul className="divide-y divide-[#F1EEE9] border border-[#E5E2DD] rounded-lg">
+            <p className="text-[12px] text-op-mute uppercase tracking-wider mb-2">Storico</p>
+            <ul className="divide-y divide-[#F1EEE9] border border-op-line rounded-lg">
               {history.map((h) => (
                 <li key={h.id} className="px-3 py-2 flex items-center justify-between">
-                  <div className="text-[13px] text-[#1E1B4B]">
+                  <div className="text-[13px] text-op-indigo">
                     <span className="capitalize">{h.kind}</span>{' '}
-                    <span className="text-[#6B6258]">
+                    <span className="text-op-mute">
                       {new Date(h.start_date).toLocaleDateString('it-IT')} → {new Date(h.end_date).toLocaleDateString('it-IT')}
                     </span>
                   </div>

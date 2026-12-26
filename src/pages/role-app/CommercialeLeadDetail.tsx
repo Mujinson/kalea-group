@@ -75,9 +75,9 @@ const CommercialeLeadDetail = () => {
 };
 
   if (loading) {
-    return <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-[#1E1B4B]" /></div>;
+    return <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-op-indigo" /></div>;
   }
-  if (!lead) return <div className="p-4 text-[#6B6258]">Lead non trovato.</div>;
+  if (!lead) return <div className="p-4 text-op-mute">Lead non trovato.</div>;
 
   const displayName = lead.contact_type === 'privato'
     ? `${lead.first_name || ''} ${lead.last_name || ''}`.trim() || lead.name
@@ -88,41 +88,41 @@ const CommercialeLeadDetail = () => {
   return (
     <div className="p-4 space-y-4 pb-32">
       <div className="flex items-center justify-between">
-        <button onClick={() => navigate(`${basePath}/lead`)} className="flex items-center gap-1 text-[13px] text-[#8C7B6B]">
+        <button onClick={() => navigate(`${basePath}/lead`)} className="flex items-center gap-1 text-[13px] text-op-mute">
           <ArrowLeft className="w-4 h-4" /> Indietro
         </button>
-        <button onClick={() => setEditOpen(true)} className="text-[13px] text-[#1E1B4B] inline-flex items-center gap-1">
+        <button onClick={() => setEditOpen(true)} className="text-[13px] text-op-indigo inline-flex items-center gap-1">
           <Pencil className="w-3.5 h-3.5" /> Modifica
         </button>
       </div>
 
       {/* Header card */}
-      <div className="bg-white rounded-xl border border-[#E5E2DD] p-5 space-y-2">
+      <div className="bg-white rounded-xl border border-op-line p-5 space-y-2">
         <div className="flex items-start gap-2">
-          {lead.contact_type === 'privato' ? <User className="w-4 h-4 text-[#8C7B6B] mt-1" /> : <Building2 className="w-4 h-4 text-[#8C7B6B] mt-1" />}
+          {lead.contact_type === 'privato' ? <User className="w-4 h-4 text-op-mute mt-1" /> : <Building2 className="w-4 h-4 text-op-mute mt-1" />}
           <div className="flex-1 min-w-0">
-            <h1 className="text-[22px] font-semibold text-[#1E1B4B] leading-tight">{displayName}</h1>
-            <div className="flex items-center gap-2 mt-1 text-[11px] text-[#8C7B6B]">
+            <h1 className="text-[22px] font-semibold text-op-indigo leading-tight">{displayName}</h1>
+            <div className="flex items-center gap-2 mt-1 text-[11px] text-op-mute">
               {lead.code && <span className="font-mono uppercase">{lead.code}</span>}
               {lead.source && <span>· {sourceLabel(lead.source)}</span>}
             </div>
           </div>
         </div>
         <LeadStatusBadge status={lead.status} />
-        {lead.project_name && <div className="text-[13px] text-[#6B6258]">📐 {lead.project_name}</div>}
-        {place && <div className="text-[13px] text-[#6B6258] flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {place}</div>}
+        {lead.project_name && <div className="text-[13px] text-op-mute">📐 {lead.project_name}</div>}
+        {place && <div className="text-[13px] text-op-mute flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {place}</div>}
         <div className="flex gap-2 pt-2">
           {lead.phone && (
-            <a href={`tel:${lead.phone}`} className="flex-1 h-11 rounded-lg bg-[#1E1B4B] text-white text-[13px] font-medium flex items-center justify-center gap-2">
+            <a href={`tel:${lead.phone}`} className="flex-1 h-11 rounded-lg bg-op-action text-white text-[13px] font-medium flex items-center justify-center gap-2">
               <Phone className="w-4 h-4" /> Chiama
             </a>
           )}
           {leadEmailDisplay(lead.email) ? (
-            <a href={`mailto:${leadEmailDisplay(lead.email)}`} className="flex-1 h-11 rounded-lg border border-[#E5E2DD] text-[#1E1B4B] text-[13px] font-medium flex items-center justify-center gap-2">
+            <a href={`mailto:${leadEmailDisplay(lead.email)}`} className="flex-1 h-11 rounded-lg border border-op-line text-op-indigo text-[13px] font-medium flex items-center justify-center gap-2">
               <Mail className="w-4 h-4" /> Email
             </a>
           ) : (
-            <span className="flex-1 h-11 rounded-lg border border-[#E5E2DD] text-[#94A3B8] text-[13px] font-medium flex items-center justify-center gap-2">
+            <span className="flex-1 h-11 rounded-lg border border-op-line text-[#94A3B8] text-[13px] font-medium flex items-center justify-center gap-2">
               <Mail className="w-4 h-4" /> {LEAD_EMAIL_MISSING}
             </span>
           )}
@@ -130,8 +130,8 @@ const CommercialeLeadDetail = () => {
       </div>
 
       {/* Pipeline quick */}
-      <div className="bg-white rounded-xl border border-[#E5E2DD] p-4 space-y-2">
-        <div className="text-[11px] uppercase tracking-widest text-[#8C7B6B]">Cambia stato</div>
+      <div className="bg-white rounded-xl border border-op-line p-4 space-y-2">
+        <div className="text-[11px] uppercase tracking-widest text-op-mute">Cambia stato</div>
         <div className="grid grid-cols-3 gap-2">
           {LEAD_STATUSES.map((s) => (
             <button
@@ -139,7 +139,7 @@ const CommercialeLeadDetail = () => {
               onClick={() => changeStatus(s.value)}
               disabled={saving}
               className={`h-10 rounded-lg text-[11px] font-medium border transition ${
-                lead.status === s.value ? 'bg-[#1E1B4B] text-white border-[#1E1B4B]' : 'bg-white text-[#1E1B4B] border-[#E5E2DD]'
+                lead.status === s.value ? 'bg-op-action text-white border-op-action' : 'bg-white text-op-indigo border-op-line'
               }`}
             >{s.label}</button>
           ))}
@@ -147,41 +147,41 @@ const CommercialeLeadDetail = () => {
       </div>
 
       {/* Contatto details */}
-      <div className="bg-white rounded-xl border border-[#E5E2DD] p-4 space-y-2">
-        <div className="text-[11px] uppercase tracking-widest text-[#8C7B6B]">Contatto</div>
+      <div className="bg-white rounded-xl border border-op-line p-4 space-y-2">
+        <div className="text-[11px] uppercase tracking-widest text-op-mute">Contatto</div>
         {lead.company_name && <DetailRow label="Azienda" value={lead.company_name} />}
         {lead.vat_number && <DetailRow label="P.IVA" value={lead.vat_number} />}
         {(lead.first_name || lead.last_name) && <DetailRow label="Referente" value={`${lead.first_name || ''} ${lead.last_name || ''}`.trim()} />}
         {lead.profession && <DetailRow label="Professione" value={lead.profession} />}
-        {lead.website && <DetailRow label="Sito" icon={<Globe className="w-3.5 h-3.5" />} value={<a href={lead.website} target="_blank" rel="noreferrer" className="text-[#1E1B4B] underline">{lead.website}</a>} />}
-        {lead.linkedin_url && <DetailRow label="LinkedIn" icon={<Linkedin className="w-3.5 h-3.5" />} value={<a href={lead.linkedin_url} target="_blank" rel="noreferrer" className="text-[#1E1B4B] underline">Profilo</a>} />}
+        {lead.website && <DetailRow label="Sito" icon={<Globe className="w-3.5 h-3.5" />} value={<a href={lead.website} target="_blank" rel="noreferrer" className="text-op-indigo underline">{lead.website}</a>} />}
+        {lead.linkedin_url && <DetailRow label="LinkedIn" icon={<Linkedin className="w-3.5 h-3.5" />} value={<a href={lead.linkedin_url} target="_blank" rel="noreferrer" className="text-op-indigo underline">Profilo</a>} />}
       </div>
 
       {siteAddress && (
-        <div className="bg-white rounded-xl border border-[#E5E2DD] p-4 space-y-2">
-          <div className="text-[11px] uppercase tracking-widest text-[#8C7B6B]">Cantiere</div>
-          <div className="text-[13px] text-[#1E1B4B] flex items-start gap-2">
-            <MapPin className="w-4 h-4 text-[#8C7B6B] mt-0.5" /> {siteAddress}
+        <div className="bg-white rounded-xl border border-op-line p-4 space-y-2">
+          <div className="text-[11px] uppercase tracking-widest text-op-mute">Cantiere</div>
+          <div className="text-[13px] text-op-indigo flex items-start gap-2">
+            <MapPin className="w-4 h-4 text-op-mute mt-0.5" /> {siteAddress}
           </div>
         </div>
       )}
 
       {lead.message && (
-        <div className="bg-white rounded-xl border border-[#E5E2DD] p-4 space-y-1">
-          <div className="text-[11px] uppercase tracking-widest text-[#8C7B6B]">Richiesta</div>
-          <p className="text-[13px] text-[#1E1B4B] whitespace-pre-wrap">{lead.message}</p>
+        <div className="bg-white rounded-xl border border-op-line p-4 space-y-1">
+          <div className="text-[11px] uppercase tracking-widest text-op-mute">Richiesta</div>
+          <p className="text-[13px] text-op-indigo whitespace-pre-wrap">{lead.message}</p>
         </div>
       )}
 
       {/* Timeline */}
-      <div className="bg-white rounded-xl border border-[#E5E2DD] p-4 space-y-3">
-        <div className="text-[11px] uppercase tracking-widest text-[#8C7B6B]">Timeline</div>
+      <div className="bg-white rounded-xl border border-op-line p-4 space-y-3">
+        <div className="text-[11px] uppercase tracking-widest text-op-mute">Timeline</div>
         <div className="space-y-2">
           <div className="flex gap-2">
             <select
               value={noteType}
               onChange={(e) => setNoteType(e.target.value as any)}
-              className="h-10 rounded-lg border border-[#E5E2DD] bg-white px-2 text-[13px] text-[#1E1B4B]"
+              className="h-10 rounded-lg border border-op-line bg-white px-2 text-[13px] text-op-indigo"
             >
               <option value="note">📝 Nota</option>
               <option value="call">📞 Chiamata</option>
@@ -189,33 +189,33 @@ const CommercialeLeadDetail = () => {
               <option value="whatsapp">💬 WhatsApp</option>
               <option value="meeting">📅 Meeting</option>
             </select>
-            <button onClick={addActivity} disabled={!newNote.trim()} className="h-10 px-4 rounded-lg bg-[#1E1B4B] text-white text-[13px] font-medium disabled:opacity-40">Aggiungi</button>
+            <button onClick={addActivity} disabled={!newNote.trim()} className="h-10 px-4 rounded-lg bg-op-action text-white text-[13px] font-medium disabled:opacity-40">Aggiungi</button>
           </div>
           <textarea
             value={newNote}
             onChange={(e) => setNewNote(e.target.value)}
             rows={2}
             placeholder="Es. chiamato, richiama domani…"
-            className="w-full rounded-lg border border-[#E5E2DD] bg-white px-3 py-2 text-[14px] text-[#1E1B4B] focus:outline-hidden focus:border-[#1E1B4B]"
+            className="w-full rounded-lg border border-op-line bg-white px-3 py-2 text-[14px] text-op-indigo focus:outline-hidden focus:border-op-action"
           />
         </div>
 
-        {activities.length === 0 && <p className="text-[12px] text-[#8C7B6B] text-center py-2">Nessuna attività ancora.</p>}
-        <ol className="relative border-l border-[#E5E2DD] ml-2 space-y-3 mt-2">
+        {activities.length === 0 && <p className="text-[12px] text-op-mute text-center py-2">Nessuna attività ancora.</p>}
+        <ol className="relative border-l border-op-line ml-2 space-y-3 mt-2">
           {activities.map((a) => {
             const Icon = ACTIVITY_ICONS[a.type] || StickyNote;
             return (
               <li key={a.id} className="ml-4">
-                <span className="absolute -left-[9px] w-[18px] h-[18px] rounded-full bg-[#1E1B4B] text-white flex items-center justify-center">
+                <span className="absolute -left-[9px] w-[18px] h-[18px] rounded-full bg-op-action text-white flex items-center justify-center">
                   <Icon className="w-2.5 h-2.5" />
                 </span>
-                <div className="rounded-lg border border-[#E5E2DD] p-2.5 bg-[#FAF7F2]">
-                  <div className="flex items-center justify-between text-[10px] text-[#8C7B6B]">
+                <div className="rounded-lg border border-op-line p-2.5 bg-op-soft">
+                  <div className="flex items-center justify-between text-[10px] text-op-mute">
                     <span className="uppercase tracking-wider font-medium">{a.type}</span>
                     <span>{format(new Date(a.occurred_at), 'd MMM · HH:mm', { locale: it })}</span>
                   </div>
-                  {a.title && <div className="text-[13px] font-medium text-[#1E1B4B] mt-0.5">{a.title}</div>}
-                  {a.description && <div className="text-[13px] text-[#1E1B4B] mt-0.5 whitespace-pre-wrap">{a.description}</div>}
+                  {a.title && <div className="text-[13px] font-medium text-op-indigo mt-0.5">{a.title}</div>}
+                  {a.description && <div className="text-[13px] text-op-indigo mt-0.5 whitespace-pre-wrap">{a.description}</div>}
                 </div>
               </li>
             );
@@ -225,7 +225,7 @@ const CommercialeLeadDetail = () => {
 
       <button
         onClick={() => navigate(`${basePath}/calendario?lead=${lead.id}`)}
-        className="w-full h-12 rounded-lg border border-[#E5E2DD] text-[#1E1B4B] font-medium flex items-center justify-center gap-2"
+        className="w-full h-12 rounded-lg border border-op-line text-op-indigo font-medium flex items-center justify-center gap-2"
       >
         <CalendarPlus className="w-5 h-5" /> Nuovo appuntamento
       </button>
@@ -238,8 +238,8 @@ const CommercialeLeadDetail = () => {
 function DetailRow({ label, value, icon }: { label: string; value: React.ReactNode; icon?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 text-[13px]">
-      <span className="text-[#8C7B6B] flex items-center gap-1">{icon} {label}</span>
-      <span className="text-[#1E1B4B] text-right truncate max-w-[60%]">{value}</span>
+      <span className="text-op-mute flex items-center gap-1">{icon} {label}</span>
+      <span className="text-op-indigo text-right truncate max-w-[60%]">{value}</span>
     </div>
   );
 }

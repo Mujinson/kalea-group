@@ -67,17 +67,17 @@ const OperaioCantiereDetail = () => {
   if (loading) {
     return (
       <div className="p-8 flex justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-[#1E1B4B]" />
+        <Loader2 className="w-6 h-6 animate-spin text-op-indigo" />
       </div>
     );
   }
   if (!site) {
     return (
       <div className="p-4">
-        <button onClick={() => navigate(-1)} className="text-[#1E1B4B] flex items-center gap-1 text-[14px]">
+        <button onClick={() => navigate(-1)} className="text-op-indigo flex items-center gap-1 text-[14px]">
           <ArrowLeft className="w-4 h-4" /> Indietro
         </button>
-        <div className="mt-4 bg-white rounded-xl border border-[#E5E2DD] p-6 text-center text-[#6B6258]">
+        <div className="mt-4 bg-white rounded-xl border border-op-line p-6 text-center text-op-mute">
           Cantiere non trovato.
         </div>
       </div>
@@ -93,23 +93,23 @@ const OperaioCantiereDetail = () => {
   return (
     <div className="pb-24">
       {/* header */}
-      <div className="bg-white border-b border-[#E5E2DD] p-4">
-        <button onClick={() => navigate(-1)} className="text-[#8C7B6B] flex items-center gap-1 text-[13px] mb-2">
+      <div className="bg-white border-b border-op-line p-4">
+        <button onClick={() => navigate(-1)} className="text-op-mute flex items-center gap-1 text-[13px] mb-2">
           <ArrowLeft className="w-4 h-4" /> Indietro
         </button>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h1 className="text-[20px] font-semibold text-[#1E1B4B]">{site.title}</h1>
-            {cliente && <p className="text-[13px] text-[#6B6258] mt-1">{cliente}</p>}
+            <h1 className="text-[20px] font-semibold text-op-indigo">{site.title}</h1>
+            {cliente && <p className="text-[13px] text-op-mute mt-1">{cliente}</p>}
           </div>
           <div className="flex flex-col items-end gap-1">
             {site.priority && <span className={`text-[11px] px-2 py-0.5 rounded-md font-medium ${priorityClass}`}>{site.priority}</span>}
-            {site.status && <span className="text-[11px] px-2 py-0.5 rounded-md bg-[#1E1B4B]/10 text-[#1E1B4B]">{siteStatusLabel(site.status)}</span>}
+            {site.status && <span className="text-[11px] px-2 py-0.5 rounded-md bg-op-action/10 text-op-indigo">{siteStatusLabel(site.status)}</span>}
           </div>
         </div>
 
         {daysLeft !== null && (
-          <p className={`text-[12px] mt-2 ${daysLeft < 0 ? 'text-red-600' : 'text-[#6B6258]'}`}>
+          <p className={`text-[12px] mt-2 ${daysLeft < 0 ? 'text-red-600' : 'text-op-mute'}`}>
             {daysLeft < 0 ? `In ritardo di ${Math.abs(daysLeft)} giorni` : `${daysLeft} giorni residui`}
           </p>
         )}
@@ -123,14 +123,14 @@ const OperaioCantiereDetail = () => {
                   : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`
               }
               target="_blank" rel="noreferrer"
-              className="inline-flex items-center gap-1 text-[12px] px-2 py-1 rounded-md bg-[#F5F0EA] text-[#8B6F4E]"
+              className="inline-flex items-center gap-1 text-[12px] px-2 py-1 rounded-md bg-op-paper text-op-action"
             >
               <MapPin className="w-3 h-3" /> {place}
             </a>
           )}
           {site.contact_phone && (
             <>
-              <a href={`tel:${site.contact_phone}`} className="inline-flex items-center gap-1 text-[12px] px-2 py-1 rounded-md bg-[#1E1B4B] text-white">
+              <a href={`tel:${site.contact_phone}`} className="inline-flex items-center gap-1 text-[12px] px-2 py-1 rounded-md bg-op-action text-white">
                 <Phone className="w-3 h-3" /> Chiama
               </a>
               <a
@@ -143,7 +143,7 @@ const OperaioCantiereDetail = () => {
             </>
           )}
           {site.contact_email && (
-            <a href={`mailto:${site.contact_email}`} className="inline-flex items-center gap-1 text-[12px] px-2 py-1 rounded-md bg-white border border-[#E5E2DD] text-[#1E1B4B]">
+            <a href={`mailto:${site.contact_email}`} className="inline-flex items-center gap-1 text-[12px] px-2 py-1 rounded-md bg-white border border-op-line text-op-indigo">
               <Mail className="w-3 h-3" /> Email
             </a>
           )}
@@ -157,7 +157,7 @@ const OperaioCantiereDetail = () => {
       </div>
 
       {/* tabs */}
-      <div className="grid grid-cols-6 bg-white border-b border-[#E5E2DD] sticky top-0 z-10 text-[11px]">
+      <div className="grid grid-cols-6 bg-white border-b border-op-line sticky top-0 z-10 text-[11px]">
         {([
           { k: 'lavoro', l: 'Ore' },
           { k: 'foto', l: 'Foto' },
@@ -170,7 +170,7 @@ const OperaioCantiereDetail = () => {
             key={k}
             onClick={() => setTab(k)}
             className={`h-11 font-medium transition-colors ${
-              tab === k ? 'text-[#1E1B4B] border-b-2 border-[#1E1B4B]' : 'text-[#8C7B6B]'
+              tab === k ? 'text-op-indigo border-b-2 border-op-action' : 'text-op-mute'
             }`}
           >
             {l}
@@ -289,15 +289,15 @@ const LavoroTab = ({ site, userId }: { site: any; userId?: string | undefined })
 
   return (
     <div className="p-4 space-y-4">
-      <div className="bg-white rounded-xl border border-[#E5E2DD] p-5 text-center space-y-3">
+      <div className="bg-white rounded-xl border border-op-line p-5 text-center space-y-3">
         {activeLog ? (
           <>
-            <p className="text-[13px] text-[#8C7B6B] uppercase tracking-wider">In corso</p>
-            <p className="text-[22px] font-semibold text-[#1E1B4B]">
+            <p className="text-[13px] text-op-mute uppercase tracking-wider">In corso</p>
+            <p className="text-[22px] font-semibold text-op-indigo">
               dalle {formatExactTime(activeLog.start_time)}
             </p>
             {activeLog.start_distance_m != null && (
-              <p className="text-[11px] text-[#8C7B6B]">GPS: {activeLog.start_distance_m} m dal cantiere</p>
+              <p className="text-[11px] text-op-mute">GPS: {activeLog.start_distance_m} m dal cantiere</p>
             )}
             <button
               onClick={stopWork} disabled={busy}
@@ -308,7 +308,7 @@ const LavoroTab = ({ site, userId }: { site: any; userId?: string | undefined })
           </>
         ) : (
           <>
-            <p className="text-[13px] text-[#8C7B6B] uppercase tracking-wider">Pronto a iniziare</p>
+            <p className="text-[13px] text-op-mute uppercase tracking-wider">Pronto a iniziare</p>
             <button
               onClick={startWork} disabled={busy}
               className="w-full h-[56px] rounded-xl bg-[#16A34A] text-white font-semibold text-[16px] flex items-center justify-center gap-2 disabled:opacity-50"
@@ -327,18 +327,18 @@ const LavoroTab = ({ site, userId }: { site: any; userId?: string | undefined })
       </div>
 
       <div>
-        <p className="text-[13px] text-[#8C7B6B] uppercase tracking-wider mb-2">Ultimi turni</p>
-        {loading && <div className="text-center py-4"><Loader2 className="w-5 h-5 animate-spin inline text-[#1E1B4B]" /></div>}
+        <p className="text-[13px] text-op-mute uppercase tracking-wider mb-2">Ultimi turni</p>
+        {loading && <div className="text-center py-4"><Loader2 className="w-5 h-5 animate-spin inline text-op-indigo" /></div>}
         {!loading && logs.length === 0 && (
-          <div className="bg-white rounded-xl border border-[#E5E2DD] p-4 text-center text-[#6B6258] text-[13px]">
+          <div className="bg-white rounded-xl border border-op-line p-4 text-center text-op-mute text-[13px]">
             Nessun turno registrato.
           </div>
         )}
         <div className="space-y-2">
           {logs.map((l) => (
-            <div key={l.id} className="bg-white rounded-lg border border-[#E5E2DD] p-3 flex flex-col gap-2 text-[13px] sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-[#1E1B4B] font-medium">{new Date(l.work_date).toLocaleDateString('it-IT')}</span>
-              <span className="text-[#6B6258] flex flex-wrap gap-x-3 gap-y-1 sm:justify-end">
+            <div key={l.id} className="bg-white rounded-lg border border-op-line p-3 flex flex-col gap-2 text-[13px] sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-op-indigo font-medium">{new Date(l.work_date).toLocaleDateString('it-IT')}</span>
+              <span className="text-op-mute flex flex-wrap gap-x-3 gap-y-1 sm:justify-end">
                 <span>Inizio {formatExactTime(l.start_time)}</span>
                 <span>Fine {formatExactTime(l.end_time)}</span>
                 <span>{l.end_time ? formatDuration(Number(l.hours_worked)) : 'in corso'}</span>
@@ -352,9 +352,9 @@ const LavoroTab = ({ site, userId }: { site: any; userId?: string | undefined })
 };
 
 const SummaryBox = ({ label, value }: { label: string; value: string }) => (
-  <div className="bg-white rounded-lg border border-[#E5E2DD] p-3 text-center">
-    <p className="text-[10px] uppercase tracking-wider text-[#8C7B6B]">{label}</p>
-    <p className="text-[16px] font-semibold text-[#1E1B4B] mt-1">{value}</p>
+  <div className="bg-white rounded-lg border border-op-line p-3 text-center">
+    <p className="text-[10px] uppercase tracking-wider text-op-mute">{label}</p>
+    <p className="text-[16px] font-semibold text-op-indigo mt-1">{value}</p>
   </div>
 );
 
@@ -399,14 +399,14 @@ const FotoTab = ({ siteId, userId }: { siteId: string; userId?: string | undefin
     finally { setUploading(false); }
   };
 
-  const phaseColor = (p?: string) => p === 'post' ? 'bg-[#16A34A]' : p === 'during' ? 'bg-[#F59E0B]' : 'bg-[#1E1B4B]';
+  const phaseColor = (p?: string) => p === 'post' ? 'bg-[#16A34A]' : p === 'during' ? 'bg-[#F59E0B]' : 'bg-op-action';
 
   return (
     <div className="p-4 space-y-4">
       <div className="grid grid-cols-3 gap-2">
         {(['pre', 'during', 'post'] as const).map((p) => (
           <label key={p} className={`h-[80px] rounded-xl border-2 border-dashed bg-white flex flex-col items-center justify-center cursor-pointer ${
-            p === 'post' ? 'border-[#16A34A]/40 text-[#16A34A]' : p === 'during' ? 'border-[#F59E0B]/40 text-[#F59E0B]' : 'border-[#1E1B4B]/30 text-[#1E1B4B]'
+            p === 'post' ? 'border-[#16A34A]/40 text-[#16A34A]' : p === 'during' ? 'border-[#F59E0B]/40 text-[#F59E0B]' : 'border-op-action/30 text-op-indigo'
           }`}>
             <Camera className="w-6 h-6 mb-1" />
             <span className="text-[12px] font-medium uppercase">{p === 'pre' ? 'Prima' : p === 'during' ? 'Durante' : 'Fine'}</span>
@@ -415,17 +415,17 @@ const FotoTab = ({ siteId, userId }: { siteId: string; userId?: string | undefin
         ))}
       </div>
 
-      {uploading && <div className="text-center text-[12px] text-[#6B6258] flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Caricamento…</div>}
-      {loading && <div className="text-center py-4"><Loader2 className="w-5 h-5 animate-spin inline text-[#1E1B4B]" /></div>}
+      {uploading && <div className="text-center text-[12px] text-op-mute flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Caricamento…</div>}
+      {loading && <div className="text-center py-4"><Loader2 className="w-5 h-5 animate-spin inline text-op-indigo" /></div>}
       {!loading && photos.length === 0 && (
-        <div className="bg-white rounded-xl border border-[#E5E2DD] p-6 text-center text-[#6B6258] text-[13px] flex flex-col items-center gap-2">
-          <ImageIcon className="w-8 h-8 text-[#8C7B6B]" /> Nessuna foto ancora.
+        <div className="bg-white rounded-xl border border-op-line p-6 text-center text-op-mute text-[13px] flex flex-col items-center gap-2">
+          <ImageIcon className="w-8 h-8 text-op-mute" /> Nessuna foto ancora.
         </div>
       )}
 
       <div className="grid grid-cols-2 gap-2">
         {photos.map((p) => (
-          <a key={p.id} href={p.file_url} target="_blank" rel="noreferrer" className="relative aspect-square rounded-lg overflow-hidden bg-[#F5F0EA]">
+          <a key={p.id} href={p.file_url} target="_blank" rel="noreferrer" className="relative aspect-square rounded-lg overflow-hidden bg-op-paper">
             <img src={p.file_url} alt={p.description || p.file_name || ''} className="w-full h-full object-cover" loading="lazy" />
             {['pre', 'during', 'post'].includes(p.description) && (
               <span className={`absolute top-1 left-1 text-[10px] uppercase px-1.5 py-0.5 rounded-md text-white ${phaseColor(p.description)}`}>
@@ -473,12 +473,12 @@ const InfoTab = ({ site }: { site: any }) => {
 
       {site.worker_notes && (
         <Block title="Note per gli operai">
-          <p className="whitespace-pre-wrap text-[#1E1B4B]">{site.worker_notes}</p>
+          <p className="whitespace-pre-wrap text-op-indigo">{site.worker_notes}</p>
         </Block>
       )}
 
       <Block title="Accessori">
-        {accessories.length === 0 && <p className="text-[#8C7B6B]">Nessuno.</p>}
+        {accessories.length === 0 && <p className="text-op-mute">Nessuno.</p>}
         {accessories.map((a) => (
           <div key={a.id} className="flex justify-between border-b last:border-0 py-1">
             <span>{a.product_name || a.type}{a.notes ? ` — ${a.notes}` : ''}</span>
@@ -508,7 +508,7 @@ const InfoTab = ({ site }: { site: any }) => {
           {attachments.map((a) => (
             <a key={a.id} href={a.file_url} target="_blank" rel="noreferrer" onClick={(e) => { if (a.storage_path) { e.preventDefault(); openSiteAttachment(a); } }} className="flex justify-between items-center border-b last:border-0 py-2">
               <span className="truncate">{a.category ? `[${a.category}] ` : ''}{a.file_name}</span>
-              <span className="text-[#1E1B4B] text-[12px]">Apri</span>
+              <span className="text-op-indigo text-[12px]">Apri</span>
             </a>
           ))}
         </Block>
@@ -518,16 +518,16 @@ const InfoTab = ({ site }: { site: any }) => {
 };
 
 const Block = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="bg-white rounded-xl border border-[#E5E2DD] p-4">
-    <p className="text-[11px] uppercase tracking-wider text-[#8C7B6B] mb-2">{title}</p>
+  <div className="bg-white rounded-xl border border-op-line p-4">
+    <p className="text-[11px] uppercase tracking-wider text-op-mute mb-2">{title}</p>
     <div className="space-y-1">{children}</div>
   </div>
 );
 const Row = ({ k, v }: { k: string; v?: any }) => (
   (v == null || v === '') ? null : (
     <div className="flex justify-between gap-3">
-      <span className="text-[#6B6258]">{k}</span>
-      <span className="text-[#1E1B4B] font-medium text-right">{String(v)}</span>
+      <span className="text-op-mute">{k}</span>
+      <span className="text-op-indigo font-medium text-right">{String(v)}</span>
     </div>
   )
 );
@@ -557,13 +557,13 @@ const AttrezziTab = ({ siteId }: { siteId: string }) => {
     try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch {}
   };
 
-  if (loading) return <div className="p-8 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-[#1E1B4B]" /></div>;
+  if (loading) return <div className="p-8 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-op-indigo" /></div>;
 
   return (
     <div className="p-4 space-y-2">
       {items.length === 0 && (
-        <div className="bg-white rounded-xl border border-[#E5E2DD] p-6 text-center text-[#6B6258] text-[13px] flex flex-col items-center gap-2">
-          <Wrench className="w-8 h-8 text-[#8C7B6B]" /> Nessuna attrezzatura richiesta.
+        <div className="bg-white rounded-xl border border-op-line p-6 text-center text-op-mute text-[13px] flex flex-col items-center gap-2">
+          <Wrench className="w-8 h-8 text-op-mute" /> Nessuna attrezzatura richiesta.
         </div>
       )}
       {items.map((it) => {
@@ -573,10 +573,10 @@ const AttrezziTab = ({ siteId }: { siteId: string }) => {
             key={it.id}
             onClick={() => toggle(it.id)}
             className={`w-full flex items-center justify-between p-3 rounded-xl border text-left ${
-              ok ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-[#E5E2DD]'
+              ok ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-op-line'
             }`}
           >
-            <span className="text-[14px] text-[#1E1B4B] font-medium">{it.type}</span>
+            <span className="text-[14px] text-op-indigo font-medium">{it.type}</span>
             <span className={`text-[12px] px-2 py-1 rounded-md ${ok ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800'}`}>
               {ok ? 'Portato' : 'Mancante'}
             </span>
@@ -615,21 +615,21 @@ const ChecklistTab = ({ siteId, userId }: { siteId: string; userId?: string | un
   const done = items.filter((i) => i.completed_at).length;
   const progress = items.length ? Math.round((done / items.length) * 100) : 0;
 
-  if (loading) return <div className="p-8 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-[#1E1B4B]" /></div>;
+  if (loading) return <div className="p-8 text-center"><Loader2 className="w-5 h-5 animate-spin inline text-op-indigo" /></div>;
 
   return (
     <div className="p-4 space-y-3">
       {items.length === 0 && (
-        <div className="bg-white rounded-xl border border-[#E5E2DD] p-6 text-center text-[#6B6258] text-[13px] flex flex-col items-center gap-2">
-          <ListChecks className="w-8 h-8 text-[#8C7B6B]" /> Nessuna checklist configurata.
+        <div className="bg-white rounded-xl border border-op-line p-6 text-center text-op-mute text-[13px] flex flex-col items-center gap-2">
+          <ListChecks className="w-8 h-8 text-op-mute" /> Nessuna checklist configurata.
         </div>
       )}
       {items.length > 0 && (
-        <div className="bg-white rounded-xl border border-[#E5E2DD] p-3">
-          <div className="flex justify-between text-[12px] text-[#6B6258] mb-1">
-            <span>Avanzamento</span><span className="font-semibold text-[#1E1B4B]">{progress}% — {done}/{items.length}</span>
+        <div className="bg-white rounded-xl border border-op-line p-3">
+          <div className="flex justify-between text-[12px] text-op-mute mb-1">
+            <span>Avanzamento</span><span className="font-semibold text-op-indigo">{progress}% — {done}/{items.length}</span>
           </div>
-          <div className="h-2 rounded-full bg-[#F5F0EA] overflow-hidden">
+          <div className="h-2 rounded-full bg-op-paper overflow-hidden">
             <div className="h-full bg-[#16A34A] transition-all" style={{ width: `${progress}%` }} />
           </div>
         </div>
@@ -641,14 +641,14 @@ const ChecklistTab = ({ siteId, userId }: { siteId: string; userId?: string | un
             onClick={() => toggle(it)}
             disabled={busyId === it.id}
             className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left ${
-              it.completed_at ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-[#E5E2DD]'
+              it.completed_at ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-op-line'
             }`}
           >
             {it.completed_at
               ? <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
-              : <span className="w-5 h-5 rounded-full border-2 border-[#8C7B6B]/50 flex-shrink-0" />
+              : <span className="w-5 h-5 rounded-full border-2 border-op-mute/50 flex-shrink-0" />
             }
-            <span className={`text-[14px] flex-1 ${it.completed_at ? 'line-through text-[#8C7B6B]' : 'text-[#1E1B4B]'}`}>{it.label}</span>
+            <span className={`text-[14px] flex-1 ${it.completed_at ? 'line-through text-op-mute' : 'text-op-indigo'}`}>{it.label}</span>
           </button>
         ))}
       </div>
@@ -708,20 +708,20 @@ const ChatTab = ({ siteId, user }: { siteId: string; user: any }) => {
   return (
     <div className="flex flex-col h-[calc(100vh-300px)] min-h-[400px]">
       <div className="flex-1 overflow-y-auto p-4 space-y-2">
-        {loading && <div className="text-center"><Loader2 className="w-5 h-5 animate-spin inline text-[#1E1B4B]" /></div>}
+        {loading && <div className="text-center"><Loader2 className="w-5 h-5 animate-spin inline text-op-indigo" /></div>}
         {!loading && msgs.length === 0 && (
-          <div className="text-center text-[13px] text-[#6B6258] flex flex-col items-center gap-2 pt-8">
-            <MessageSquare className="w-8 h-8 text-[#8C7B6B]" /> Nessun messaggio. Inizia tu!
+          <div className="text-center text-[13px] text-op-mute flex flex-col items-center gap-2 pt-8">
+            <MessageSquare className="w-8 h-8 text-op-mute" /> Nessun messaggio. Inizia tu!
           </div>
         )}
         {msgs.map((m) => {
           const mine = m.user_id === user?.id;
           return (
             <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[78%] rounded-2xl px-3 py-2 ${mine ? 'bg-[#1E1B4B] text-white' : 'bg-white border border-[#E5E2DD] text-[#1E1B4B]'}`}>
-                {!mine && m.user_name && <div className="text-[11px] font-medium text-[#8B6F4E] mb-0.5">{m.user_name}</div>}
+              <div className={`max-w-[78%] rounded-2xl px-3 py-2 ${mine ? 'bg-op-action text-white' : 'bg-white border border-op-line text-op-indigo'}`}>
+                {!mine && m.user_name && <div className="text-[11px] font-medium text-op-action mb-0.5">{m.user_name}</div>}
                 <div className="text-[14px] whitespace-pre-wrap break-words">{m.message}</div>
-                <div className={`text-[10px] mt-1 ${mine ? 'text-white/60' : 'text-[#8C7B6B]'}`}>
+                <div className={`text-[10px] mt-1 ${mine ? 'text-white/60' : 'text-op-mute'}`}>
                   {new Date(m.created_at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}
                 </div>
               </div>
@@ -731,15 +731,15 @@ const ChatTab = ({ siteId, user }: { siteId: string; user: any }) => {
         <div ref={bottomRef} />
       </div>
 
-      <div className="p-3 border-t border-[#E5E2DD] bg-white flex gap-2">
+      <div className="p-3 border-t border-op-line bg-white flex gap-2">
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
           placeholder="Scrivi un messaggio…"
-          className="flex-1 h-[44px] px-3 rounded-lg border border-[#E5E2DD] text-[14px] bg-[#F5F0EA] focus:outline-hidden focus:border-[#1E1B4B]"
+          className="flex-1 h-[44px] px-3 rounded-lg border border-op-line text-[14px] bg-op-paper focus:outline-hidden focus:border-op-action"
         />
-        <button onClick={send} disabled={sending || !text.trim()} className="h-[44px] px-4 rounded-lg bg-[#1E1B4B] text-white disabled:opacity-50">
+        <button onClick={send} disabled={sending || !text.trim()} className="h-[44px] px-4 rounded-lg bg-op-action text-white disabled:opacity-50">
           <Send className="w-5 h-5" />
         </button>
       </div>

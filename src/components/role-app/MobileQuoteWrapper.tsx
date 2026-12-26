@@ -76,9 +76,9 @@ const MobileQuoteWrapper = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F1E7]">
+    <div className="min-h-screen bg-op-paper">
       {/* Mobile back bar */}
-      <div className="md:hidden flex items-center gap-3 px-4 h-12 bg-[#1E1B4B] text-white">
+      <div className="md:hidden flex items-center gap-3 px-4 h-12 bg-op-action text-white">
         <button onClick={() => navigate(-1)} className="-ml-2 p-2" aria-label="Indietro">
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -115,11 +115,11 @@ const MobileQuoteWrapper = () => {
       </div>
 
       {/* Sticky mobile action bar */}
-      <div className="md:hidden fixed bottom-16 left-0 right-0 z-40 bg-white border-t border-[#E5E2DD] px-3 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+      <div className="md:hidden fixed bottom-16 left-0 right-0 z-40 bg-white border-t border-op-line px-3 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
         {step < 3 ? (
           <button
             onClick={() => clickInnerStep(step + 1)}
-            className="w-full h-12 rounded-xl bg-[#1E1B4B] text-white font-medium text-[15px] flex items-center justify-center gap-2"
+            className="w-full h-12 rounded-xl bg-op-action text-white font-medium text-[15px] flex items-center justify-center gap-2"
           >
             Avanti — Step {step + 1}/3 <ArrowRight className="w-5 h-5" />
           </button>
@@ -127,13 +127,13 @@ const MobileQuoteWrapper = () => {
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={clickSave}
-              className="h-12 rounded-xl border border-[#1E1B4B] text-[#1E1B4B] bg-white font-medium text-[14px] flex items-center justify-center gap-2"
+              className="h-12 rounded-xl border border-op-action text-op-indigo bg-white font-medium text-[14px] flex items-center justify-center gap-2"
             >
               <Save className="w-4 h-4" /> Salva CRM
             </button>
             <button
               onClick={downloadPdf}
-              className="h-12 rounded-xl bg-[#8B6F4E] text-white font-medium text-[14px] flex items-center justify-center gap-2 disabled:opacity-60"
+              className="h-12 rounded-xl bg-op-indigo text-white font-medium text-[14px] flex items-center justify-center gap-2 disabled:opacity-60"
             >
               <Download className="w-4 h-4" /> Scarica PDF
             </button>

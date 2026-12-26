@@ -1413,17 +1413,20 @@ h1, h2, h3, h4, h5, h6, p, a, button, span, li, label {
   }
 }
 
-/* App operaio: console scura per le timbrature (indaco notte + tan del marchio). */
+/* Area operaio/ibrido/commerciale: fondo bianco-azzurro, inchiostro quasi nero, azzurro vivo per le azioni
+   (come l'app per telefono); la console timbrature resta notte + tan. */
 @theme {
-  --color-op-night: #0e0c26;
-  --color-op-indigo: #1e1b4b;
-  --color-op-glow: #6d5ef5;
+  --color-op-night: #14122e;
+  --color-op-indigo: #0f172a;
+  --color-op-action: #2563eb;
+  --color-op-soft: #e9f0fb;
+  --color-op-glow: #2563eb;
   --color-op-tan: #c9b08d;
   --color-op-warn: #fbbf77;
-  --color-op-paper: #f5f0ea;
-  --color-op-line: #e5e2dd;
-  --color-op-mute: #8c7b6b;
-  --shadow-op-card: 0 18px 40px -28px rgb(30 27 75 / 0.45);
+  --color-op-paper: #f7f9fc;
+  --color-op-line: #e2e8f0;
+  --color-op-mute: #56657c;
+  --shadow-op-card: 0 18px 40px -30px rgb(15 23 42 / 0.35);
   --shadow-op-action: 0 14px 40px -12px rgb(201 176 141 / 0.65);
-  --shadow-op-nav: 0 18px 40px -16px rgb(14 12 38 / 0.7);
+  --shadow-op-nav: 0 14px 34px -16px rgb(15 23 42 / 0.35);
 }

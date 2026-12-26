@@ -103,7 +103,7 @@ const MonthlyHoursCard = () => {
                   <span className="capitalize text-op-indigo">{dl}</span>
                   <span className="h-1.5 overflow-hidden rounded-full bg-op-paper">
                     <span
-                      className="block h-full rounded-full bg-op-indigo"
+                      className="block h-full rounded-full bg-op-action"
                       style={{ width: `${Math.round((d.summary.workMinutes / longest) * 100)}%` }}
                     />
                   </span>

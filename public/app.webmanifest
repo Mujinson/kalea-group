@@ -1,0 +1,18 @@
+{
+  "id": "/app",
+  "name": "Kalēa Suite",
+  "short_name": "Kalēa",
+  "description": "Timbrature, cantieri e lavoro del giorno per la squadra Kalēa.",
+  "lang": "it",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#f7f9fc",
+  "background_color": "#f7f9fc",
+  "icons": [
+    { "src": "/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -22,6 +22,7 @@ import { Route as ApiRouteCostRouteImport } from './routes/api/route-cost'
 import { Route as ApiTrackVisitRouteImport } from './routes/api/track-visit'
 import { Route as ApiVisualizerTextureUrlsRouteImport } from './routes/api/visualizer-texture-urls'
 import { Route as ApiVoiceTranscribeRouteImport } from './routes/api/voice-transcribe'
+import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppCommercialeRouteRouteImport } from './routes/app/commerciale/route'
 import { Route as AppIbridoRouteRouteImport } from './routes/app/ibrido/route'
 import { Route as AppOperaioRouteRouteImport } from './routes/app/operaio/route'
@@ -410,6 +411,11 @@ const ApiVisualizerTextureUrlsRoute =
 const ApiVoiceTranscribeRoute = ApiVoiceTranscribeRouteImport.update({
   id: '/api/voice-transcribe',
   path: '/api/voice-transcribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/app/',
+  path: '/app/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppCommercialeRouteRoute = AppCommercialeRouteRouteImport.update({
@@ -2111,6 +2117,7 @@ export interface FileRoutesByFullPath {
   '/api/voice-transcribe': typeof ApiVoiceTranscribeRoute
   '/cantieri-app/$': typeof CantieriAppSplatRoute
   '/admin/': typeof AdminIndexRoute
+  '/app/': typeof AppIndexRoute
   '/cantieri-app/': typeof CantieriAppIndexRoute
   '/de/': typeof DeIndexRoute
   '/discover-kalea/': typeof DiscoverKaleaIndexRoute
@@ -2445,6 +2452,7 @@ export interface FileRoutesByTo {
   '/api/voice-transcribe': typeof ApiVoiceTranscribeRoute
   '/cantieri-app/$': typeof CantieriAppSplatRoute
   '/admin': typeof AdminIndexRoute
+  '/app': typeof AppIndexRoute
   '/cantieri-app': typeof CantieriAppIndexRoute
   '/de': typeof DeIndexRoute
   '/discover-kalea': typeof DiscoverKaleaIndexRoute
@@ -2784,6 +2792,7 @@ export interface FileRoutesById {
   '/api/voice-transcribe': typeof ApiVoiceTranscribeRoute
   '/cantieri-app/$': typeof CantieriAppSplatRoute
   '/admin/': typeof AdminIndexRoute
+  '/app/': typeof AppIndexRoute
   '/cantieri-app/': typeof CantieriAppIndexRoute
   '/de/': typeof DeIndexRoute
   '/discover-kalea/': typeof DiscoverKaleaIndexRoute
@@ -3124,6 +3133,7 @@ export interface FileRouteTypes {
     | '/api/voice-transcribe'
     | '/cantieri-app/$'
     | '/admin/'
+    | '/app/'
     | '/cantieri-app/'
     | '/de/'
     | '/discover-kalea/'
@@ -3458,6 +3468,7 @@ export interface FileRouteTypes {
     | '/api/voice-transcribe'
     | '/cantieri-app/$'
     | '/admin'
+    | '/app'
     | '/cantieri-app'
     | '/de'
     | '/discover-kalea'
@@ -3796,6 +3807,7 @@ export interface FileRouteTypes {
     | '/api/voice-transcribe'
     | '/cantieri-app/$'
     | '/admin/'
+    | '/app/'
     | '/cantieri-app/'
     | '/de/'
     | '/discover-kalea/'
@@ -4134,6 +4146,7 @@ export interface RootRouteChildren {
   ApiVisualizerTextureUrlsRoute: typeof ApiVisualizerTextureUrlsRoute
   ApiVoiceTranscribeRoute: typeof ApiVoiceTranscribeRoute
   CantieriAppSplatRoute: typeof CantieriAppSplatRoute
+  AppIndexRoute: typeof AppIndexRoute
   CantieriAppIndexRoute: typeof CantieriAppIndexRoute
   DeIndexRoute: typeof DeIndexRoute
   DiscoverKaleaIndexRoute: typeof DiscoverKaleaIndexRoute
@@ -4439,6 +4452,13 @@ declare module '@tanstack/react-router' {
       path: '/api/voice-transcribe'
       fullPath: '/api/voice-transcribe'
       preLoaderRoute: typeof ApiVoiceTranscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/': {
+      id: '/app/'
+      path: '/app'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/commerciale': {
@@ -7028,6 +7048,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVisualizerTextureUrlsRoute: ApiVisualizerTextureUrlsRoute,
   ApiVoiceTranscribeRoute: ApiVoiceTranscribeRoute,
   CantieriAppSplatRoute: CantieriAppSplatRoute,
+  AppIndexRoute: AppIndexRoute,
   CantieriAppIndexRoute: CantieriAppIndexRoute,
   DeIndexRoute: DeIndexRoute,
   DiscoverKaleaIndexRoute: DiscoverKaleaIndexRoute,

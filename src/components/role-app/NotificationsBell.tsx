@@ -18,7 +18,7 @@ const NotificationsBell = () => {
     <div className="relative">
       <button
         onClick={toggle}
-        className="relative text-white/80 hover:text-white p-2"
+        className="relative flex h-11 w-11 items-center justify-center text-op-indigo"
         aria-label="Notifiche"
       >
         <Bell className="w-5 h-5" />
@@ -32,12 +32,12 @@ const NotificationsBell = () => {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-12 z-50 w-[320px] max-h-[70vh] overflow-auto bg-white rounded-xl shadow-2xl border border-[#E5E2DD]">
-            <div className="px-4 py-3 border-b border-[#E5E2DD]">
-              <p className="text-[13px] font-semibold text-[#1E1B4B]">Notifiche</p>
+          <div className="absolute right-0 top-12 z-50 w-[320px] max-h-[70vh] overflow-auto bg-white rounded-xl shadow-2xl border border-op-line">
+            <div className="px-4 py-3 border-b border-op-line">
+              <p className="text-[13px] font-semibold text-op-indigo">Notifiche</p>
             </div>
             {items.length === 0 ? (
-              <div className="p-6 text-center text-[13px] text-[#8C7B6B]">Nessuna notifica</div>
+              <div className="p-6 text-center text-[13px] text-op-mute">Nessuna notifica</div>
             ) : (
               <ul className="divide-y divide-[#F1EEE9]">
                 {items.map((n) => (
@@ -48,13 +48,13 @@ const NotificationsBell = () => {
                         setOpen(false);
                         if (n.link) navigate(n.link);
                       }}
-                      className="w-full text-left px-4 py-3 hover:bg-[#FAF7F2] flex gap-2"
+                      className="w-full text-left px-4 py-3 hover:bg-op-soft flex gap-2"
                     >
-                      {!n.read_at && <span className="mt-1.5 w-2 h-2 rounded-full bg-[#1E1B4B] shrink-0" />}
+                      {!n.read_at && <span className="mt-1.5 w-2 h-2 rounded-full bg-op-action shrink-0" />}
                       <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-medium text-[#1E1B4B] truncate">{n.title}</p>
-                        {n.body && <p className="text-[12px] text-[#6B6258] truncate">{n.body}</p>}
-                        <p className="text-[11px] text-[#A89B8E] mt-1">
+                        <p className="text-[13px] font-medium text-op-indigo truncate">{n.title}</p>
+                        {n.body && <p className="text-[12px] text-op-mute truncate">{n.body}</p>}
+                        <p className="text-[11px] text-op-mute mt-1">
                           {new Date(n.created_at).toLocaleString('it-IT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
                         </p>
                       </div>

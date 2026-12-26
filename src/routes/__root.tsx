@@ -32,7 +32,11 @@ const META_PIXEL_SCRIPT = "!function(f,b,e,v,n,t,s)\n      {if(f.fbq)return;n=f.
 const ORGANIZATION_JSON_LD = "{\"@context\": \"https://schema.org\", \"@type\": \"Organization\", \"name\": \"Kalēa – Surface Systems®\", \"alternateName\": [\"Kalēa\", \"Kalea Group Srl\", \"Kalēa Surface Systems\"], \"legalName\": \"Kalea Group Srl\", \"slogan\": \"Kalēa – Surface Systems®\", \"url\": \"https://www.kalea.space\", \"logo\": \"https://www.kalea.space/favicon-k-512.png\", \"sameAs\": []}";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  head: ({ matches }) => {
+    // Area riservata (accesso, CRM, aree operaio/ibrido/commerciale): icona e nome da app sul telefono.
+    const pathname = matches[matches.length - 1]?.pathname ?? "/";
+    const teamArea = /^\/(app|admin)(\/|$)/.test(pathname);
+    return {
     meta: [
       { charSet: "utf-8" },
       { name: "google", content: "notranslate" },
@@ -52,6 +56,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: SITE_TITLE },
       { property: "og:description", content: SITE_DESCRIPTION },
       { name: "twitter:description", content: SITE_DESCRIPTION },
+      ...(teamArea
+        ? [
+            { name: "theme-color", content: "#f7f9fc" },
+            { name: "mobile-web-app-capable", content: "yes" },
+            { name: "apple-mobile-web-app-capable", content: "yes" },
+            { name: "apple-mobile-web-app-title", content: "Kalēa" },
+            { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+          ]
+        : []),
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -59,8 +72,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/png", sizes: "48x48", href: "/favicon-48x48.png" },
       { rel: "icon", type: "image/png", sizes: "96x96", href: "/favicon-96x96.png" },
       { rel: "icon", type: "image/png", sizes: "192x192", href: "/favicon-k-192.png" },
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/favicon-k.png" },
-      { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: teamArea ? "/app-icon-180.png" : "/favicon-k.png" },
+      { rel: "manifest", href: teamArea ? "/app.webmanifest" : "/site.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "preconnect", href: "https://use.typekit.net", crossOrigin: "anonymous" },
@@ -77,7 +90,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { children: META_PIXEL_SCRIPT },
       { type: "application/ld+json", children: ORGANIZATION_JSON_LD },
     ],
-  }),
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFound,

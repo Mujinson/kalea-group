@@ -43,49 +43,49 @@ const RoleProfile = () => {
 
   return (
     <div className="p-4 space-y-4">
-      <div className="bg-white rounded-xl border border-[#E5E2DD] p-6 flex items-center gap-4">
-        <div className="w-16 h-16 rounded-full bg-[#1E1B4B] text-white flex items-center justify-center text-[22px] font-semibold">
+      <div className="bg-white rounded-xl border border-op-line p-6 flex items-center gap-4">
+        <div className="w-16 h-16 rounded-full bg-op-action text-white flex items-center justify-center text-[22px] font-semibold">
           {initials}
         </div>
         <div className="min-w-0">
-          <div className="text-[18px] font-semibold text-[#1E1B4B] truncate">{fullName}</div>
-          <div className="text-[12px] uppercase tracking-wider text-[#8C7B6B] mt-1">{role || '—'}</div>
+          <div className="text-[18px] font-semibold text-op-indigo truncate">{fullName}</div>
+          <div className="text-[12px] uppercase tracking-wider text-op-mute mt-1">{role || '—'}</div>
         </div>
       </div>
 
       {(role === 'operaio' || role === 'ibrido') && <MonthlyHoursCard />}
 
-      <div className="bg-white rounded-xl border border-[#E5E2DD] divide-y divide-[#E5E2DD]">
+      <div className="bg-white rounded-xl border border-op-line divide-y divide-op-line">
         <div className="flex items-center gap-3 p-4">
-          <Mail className="w-5 h-5 text-[#8C7B6B]" />
-          <div className="text-[14px] text-[#1E1B4B] truncate">{user?.email || '—'}</div>
+          <Mail className="w-5 h-5 text-op-mute" />
+          <div className="text-[14px] text-op-indigo truncate">{user?.email || '—'}</div>
         </div>
         {info.phone && (
           <a href={`tel:${info.phone}`} className="flex items-center gap-3 p-4">
-            <Phone className="w-5 h-5 text-[#8C7B6B]" />
-            <div className="text-[14px] text-[#1E1B4B]">{info.phone}</div>
+            <Phone className="w-5 h-5 text-op-mute" />
+            <div className="text-[14px] text-op-indigo">{info.phone}</div>
           </a>
         )}
         <div className="flex items-center gap-3 p-4">
-          <Shield className="w-5 h-5 text-[#8C7B6B]" />
-          <div className="text-[14px] text-[#1E1B4B] capitalize">{role || 'utente'}</div>
+          <Shield className="w-5 h-5 text-op-mute" />
+          <div className="text-[14px] text-op-indigo capitalize">{role || 'utente'}</div>
         </div>
         <div className="flex items-center gap-3 p-4">
-          <UserIcon className="w-5 h-5 text-[#8C7B6B]" />
-          <div className="text-[12px] text-[#6B6258] font-mono truncate">{user?.id || '—'}</div>
+          <UserIcon className="w-5 h-5 text-op-mute" />
+          <div className="text-[12px] text-op-mute font-mono truncate">{user?.id || '—'}</div>
         </div>
       </div>
 
       <button
         onClick={() => setTimeOffOpen(true)}
-        className="w-full h-[52px] rounded-lg border border-[#E5E2DD] bg-white text-[#1E1B4B] font-medium flex items-center justify-center gap-2"
+        className="w-full h-[52px] rounded-lg border border-op-line bg-white text-op-indigo font-medium flex items-center justify-center gap-2"
       >
         <CalendarOff className="w-5 h-5" /> Richiedi ferie / indisponibilità
       </button>
 
       <button
         onClick={logout}
-        className="w-full h-[52px] rounded-lg bg-[#1E1B4B] text-white font-medium flex items-center justify-center gap-2"
+        className="w-full h-[52px] rounded-lg bg-op-action text-white font-medium flex items-center justify-center gap-2"
       >
         <LogOut className="w-5 h-5" /> Esci
       </button>

@@ -54,8 +54,8 @@ const CommercialeLeads = () => {
     <div className="p-4 space-y-3 pb-32">
       <div className="flex items-end justify-between gap-2">
         <div>
-          <p className="text-[13px] text-[#8C7B6B] uppercase tracking-wider">I miei Lead</p>
-          <h1 className="text-[24px] font-semibold text-[#1E1B4B] mt-1">
+          <p className="text-[13px] text-op-mute uppercase tracking-wider">I miei Lead</p>
+          <h1 className="text-[24px] font-semibold text-op-indigo mt-1">
             {filtered.length} {filtered.length === 1 ? 'contatto' : 'contatti'}
           </h1>
         </div>
@@ -63,29 +63,29 @@ const CommercialeLeads = () => {
 
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8C7B6B]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-op-mute" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cerca…"
-            className="w-full h-11 pl-10 pr-3 rounded-lg border border-[#E5E2DD] bg-white text-[14px] text-[#1E1B4B] focus:outline-hidden focus:border-[#1E1B4B]"
+            className="w-full h-11 pl-10 pr-3 rounded-lg border border-op-line bg-white text-[14px] text-op-indigo focus:outline-hidden focus:border-op-action"
           />
         </div>
         <button
           onClick={() => setFilterOpen(true)}
-          className="h-11 px-3 rounded-lg border border-[#E5E2DD] bg-white text-[#1E1B4B] flex items-center gap-1.5 relative"
+          className="h-11 px-3 rounded-lg border border-op-line bg-white text-op-indigo flex items-center gap-1.5 relative"
         >
           <FilterIcon className="w-4 h-4" />
-          {statusFilter && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#1E1B4B] text-white text-[9px] flex items-center justify-center">1</span>}
+          {statusFilter && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-op-action text-white text-[9px] flex items-center justify-center">1</span>}
         </button>
       </div>
 
       {loading && (
-        <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-[#1E1B4B]" /></div>
+        <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-op-indigo" /></div>
       )}
 
       {!loading && filtered.length === 0 && (
-        <div className="bg-white rounded-xl border border-[#E5E2DD] p-6 text-center text-[#6B6258]">
+        <div className="bg-white rounded-xl border border-op-line p-6 text-center text-op-mute">
           Nessun lead trovato.
         </div>
       )}
@@ -96,21 +96,21 @@ const CommercialeLeads = () => {
           : l.company_name || l.name;
         const place = [l.city, l.province].filter(Boolean).join(', ');
         return (
-          <div key={l.id} className="bg-white rounded-xl border border-[#E5E2DD] p-4 space-y-2">
+          <div key={l.id} className="bg-white rounded-xl border border-op-line p-4 space-y-2">
             <a href={`${basePath}/lead/${l.id}`} className="block space-y-1.5">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  {l.contact_type === 'privato' ? <User className="w-4 h-4 text-[#8C7B6B] shrink-0" /> : <Building2 className="w-4 h-4 text-[#8C7B6B] shrink-0" />}
+                  {l.contact_type === 'privato' ? <User className="w-4 h-4 text-op-mute shrink-0" /> : <Building2 className="w-4 h-4 text-op-mute shrink-0" />}
                   <div className="min-w-0">
-                    <div className="text-[16px] font-semibold text-[#1E1B4B] truncate">{display}</div>
-                    {l.code && <div className="text-[10px] font-mono text-[#8C7B6B] uppercase tracking-wider">{l.code}</div>}
+                    <div className="text-[16px] font-semibold text-op-indigo truncate">{display}</div>
+                    {l.code && <div className="text-[10px] font-mono text-op-mute uppercase tracking-wider">{l.code}</div>}
                   </div>
                 </div>
                 <LeadStatusBadge status={l.status} />
               </div>
 
-              {l.project_name && <div className="text-[13px] text-[#1E1B4B]">📐 {l.project_name}</div>}
-              <div className="flex items-center gap-3 text-[12px] text-[#8C7B6B]">
+              {l.project_name && <div className="text-[13px] text-op-indigo">📐 {l.project_name}</div>}
+              <div className="flex items-center gap-3 text-[12px] text-op-mute">
                 {place && <span className="inline-flex items-center gap-1"><MapPin className="w-3 h-3" />{place}</span>}
                 {l.source && <span>· {sourceLabel(l.source)}</span>}
               </div>
@@ -118,16 +118,16 @@ const CommercialeLeads = () => {
 
             <div className="flex gap-2 pt-1">
               {l.phone && (
-                <a href={`tel:${l.phone}`} className="flex-1 h-11 rounded-lg bg-[#1E1B4B] text-white text-[13px] font-medium flex items-center justify-center gap-2">
+                <a href={`tel:${l.phone}`} className="flex-1 h-11 rounded-lg bg-op-action text-white text-[13px] font-medium flex items-center justify-center gap-2">
                   <Phone className="w-4 h-4" /> Chiama
                 </a>
               )}
               {leadEmailDisplay(l.email) ? (
-                <a href={`mailto:${leadEmailDisplay(l.email)}`} className="flex-1 h-11 rounded-lg border border-[#E5E2DD] text-[#1E1B4B] text-[13px] font-medium flex items-center justify-center gap-2">
+                <a href={`mailto:${leadEmailDisplay(l.email)}`} className="flex-1 h-11 rounded-lg border border-op-line text-op-indigo text-[13px] font-medium flex items-center justify-center gap-2">
                   <Mail className="w-4 h-4" /> Email
                 </a>
               ) : (
-                <span className="flex-1 h-11 rounded-lg border border-[#E5E2DD] text-[#94A3B8] text-[13px] font-medium flex items-center justify-center gap-2">
+                <span className="flex-1 h-11 rounded-lg border border-op-line text-[#94A3B8] text-[13px] font-medium flex items-center justify-center gap-2">
                   <Mail className="w-4 h-4" /> {LEAD_EMAIL_MISSING}
                 </span>
               )}
@@ -138,7 +138,7 @@ const CommercialeLeads = () => {
 
       <button
         onClick={() => setFormOpen(true)}
-        className="fixed bottom-24 right-5 z-40 h-14 w-14 rounded-full bg-[#1E1B4B] text-white shadow-lg flex items-center justify-center"
+        className="fixed bottom-24 right-5 z-40 h-14 w-14 rounded-full bg-op-action text-white shadow-lg flex items-center justify-center"
         aria-label="Nuovo lead"
       >
         <Plus className="w-6 h-6" />
@@ -151,7 +151,7 @@ const CommercialeLeads = () => {
           <SheetHeader><SheetTitle>Filtri</SheetTitle></SheetHeader>
           <div className="pt-4 space-y-3">
             <div>
-              <label className="text-[12px] uppercase tracking-wider text-[#8C7B6B]">Stato</label>
+              <label className="text-[12px] uppercase tracking-wider text-op-mute">Stato</label>
               <Select value={statusFilter || '__all'} onValueChange={(v) => setStatusFilter(v === '__all' ? '' : v)}>
                 <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -161,8 +161,8 @@ const CommercialeLeads = () => {
               </Select>
             </div>
             <div className="flex gap-2 pt-2">
-              <button onClick={() => { setStatusFilter(''); setFilterOpen(false); }} className="flex-1 h-11 rounded-lg border border-[#E5E2DD] text-[#1E1B4B] text-[13px] font-medium">Reimposta</button>
-              <button onClick={() => setFilterOpen(false)} className="flex-1 h-11 rounded-lg bg-[#1E1B4B] text-white text-[13px] font-medium">Applica</button>
+              <button onClick={() => { setStatusFilter(''); setFilterOpen(false); }} className="flex-1 h-11 rounded-lg border border-op-line text-op-indigo text-[13px] font-medium">Reimposta</button>
+              <button onClick={() => setFilterOpen(false)} className="flex-1 h-11 rounded-lg bg-op-action text-white text-[13px] font-medium">Applica</button>
             </div>
           </div>
         </SheetContent>

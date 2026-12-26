@@ -12,7 +12,7 @@ const statusColor = (s: string) => {
   const k = (s || '').toLowerCase();
   if (k.includes('liquidat') && !k.includes('da')) return '#16A34A';
   if (k.includes('da_liquidare') || k === 'pending') return '#F59E0B';
-  return '#8C7B6B';
+  return '#56657C';
 };
 
 const IbridoCommissioni = () => {
@@ -84,15 +84,15 @@ const IbridoCommissioni = () => {
     <div className="p-4 space-y-4">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-[13px] text-[#8C7B6B] uppercase tracking-wider">Le mie commissioni</p>
-          <h1 className="text-[24px] font-semibold text-[#1E1B4B] mt-1">
+          <p className="text-[13px] text-op-mute uppercase tracking-wider">Le mie commissioni</p>
+          <h1 className="text-[24px] font-semibold text-op-indigo mt-1">
             {items.length} {items.length === 1 ? 'commissione' : 'commissioni'}
           </h1>
         </div>
         {items.length > 0 && (
           <button
             onClick={exportPdf}
-            className="h-10 px-3 rounded-lg border border-[#E5E2DD] bg-white text-[13px] text-[#1E1B4B] font-medium flex items-center gap-1.5"
+            className="h-10 px-3 rounded-lg border border-op-line bg-white text-[13px] text-op-indigo font-medium flex items-center gap-1.5"
           >
             <Download className="w-4 h-4" /> PDF
           </button>
@@ -100,37 +100,37 @@ const IbridoCommissioni = () => {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="bg-white rounded-xl border border-[#E5E2DD] p-4">
-          <div className="text-[11px] uppercase tracking-wider text-[#8C7B6B]">Da liquidare</div>
+        <div className="bg-white rounded-xl border border-op-line p-4">
+          <div className="text-[11px] uppercase tracking-wider text-op-mute">Da liquidare</div>
           <div className="text-[20px] font-semibold text-[#F59E0B] mt-1">{eur(totals.pending)}</div>
         </div>
-        <div className="bg-white rounded-xl border border-[#E5E2DD] p-4">
-          <div className="text-[11px] uppercase tracking-wider text-[#8C7B6B]">Liquidate</div>
+        <div className="bg-white rounded-xl border border-op-line p-4">
+          <div className="text-[11px] uppercase tracking-wider text-op-mute">Liquidate</div>
           <div className="text-[20px] font-semibold text-[#16A34A] mt-1">{eur(totals.paid)}</div>
         </div>
       </div>
 
       {loading && (
         <div className="flex justify-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-[#1E1B4B]" />
+          <Loader2 className="w-6 h-6 animate-spin text-op-indigo" />
         </div>
       )}
 
       {!loading && items.length === 0 && (
-        <div className="bg-white rounded-xl border border-[#E5E2DD] p-6 text-center text-[#6B6258]">
+        <div className="bg-white rounded-xl border border-op-line p-6 text-center text-op-mute">
           Nessuna commissione registrata.
         </div>
       )}
 
       {items.map((c) => (
-        <div key={c.id} className="bg-white rounded-xl border border-[#E5E2DD] p-4 space-y-2">
+        <div key={c.id} className="bg-white rounded-xl border border-op-line p-4 space-y-2">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-[15px] font-semibold text-[#1E1B4B] truncate flex items-center gap-2">
-                <Wallet className="w-4 h-4 text-[#8C7B6B]" />
+              <div className="text-[15px] font-semibold text-op-indigo truncate flex items-center gap-2">
+                <Wallet className="w-4 h-4 text-op-mute" />
                 {c.customer_name || 'Cliente'}
               </div>
-              <div className="text-[12px] text-[#6B6258] mt-1">
+              <div className="text-[12px] text-op-mute mt-1">
                 Base {eur(Number(c.base_amount || 0))} · {Number(c.percentage || 0)}%
               </div>
             </div>
@@ -142,10 +142,10 @@ const IbridoCommissioni = () => {
             </span>
           </div>
           <div className="flex items-center justify-between pt-1">
-            <div className="text-[12px] text-[#8C7B6B]">
+            <div className="text-[12px] text-op-mute">
               {c.paid_at ? `Pagata il ${new Date(c.paid_at).toLocaleDateString('it-IT')}` : new Date(c.created_at).toLocaleDateString('it-IT')}
             </div>
-            <div className="text-[18px] font-semibold text-[#1E1B4B]">{eur(Number(c.amount || 0))}</div>
+            <div className="text-[18px] font-semibold text-op-indigo">{eur(Number(c.amount || 0))}</div>
           </div>
         </div>
       ))}

@@ -77,8 +77,8 @@ const CommercialeHome = () => {
   return (
     <div className="p-4 space-y-4">
       <div>
-        <p className="text-[13px] text-[#8C7B6B] uppercase tracking-wider">Questo mese</p>
-        <h1 className="text-[26px] font-semibold text-[#1E1B4B] mt-1">Ciao{firstName ? ` ${firstName}` : ''} 👋</h1>
+        <p className="text-[13px] text-op-mute uppercase tracking-wider">Questo mese</p>
+        <h1 className="text-[26px] font-semibold text-op-indigo mt-1">Ciao{firstName ? ` ${firstName}` : ''} 👋</h1>
       </div>
 
       {isIbrido && <TimbratureCard />}
@@ -97,39 +97,39 @@ const CommercialeHome = () => {
       </div>
 
       {/* Target bar */}
-      <div className="bg-white rounded-xl border border-[#E5E2DD] p-5">
+      <div className="bg-white rounded-xl border border-op-line p-5">
         <div className="flex justify-between items-baseline mb-3">
-          <span className="text-[13px] font-medium text-[#1E1B4B]">Obiettivo mensile</span>
-          <span className="text-[13px] text-[#6B6258]">
+          <span className="text-[13px] font-medium text-op-indigo">Obiettivo mensile</span>
+          <span className="text-[13px] text-op-mute">
             {stats.target > 0 ? `${eur(stats.valore)} / ${eur(stats.target)}` : 'Nessun target'}
           </span>
         </div>
-        <div className="h-3 rounded-full bg-[#F0EDE7] overflow-hidden">
+        <div className="h-3 rounded-full bg-op-soft overflow-hidden">
           <div
             className="h-full rounded-full transition-all"
             style={{ width: `${pct}%`, background: barColor }}
           />
         </div>
-        <div className="text-[12px] text-[#8C7B6B] mt-2">{pct}% completato</div>
+        <div className="text-[12px] text-op-mute mt-2">{pct}% completato</div>
       </div>
 
       {/* Quick actions */}
       <div className="grid grid-cols-2 gap-3">
         <button
           onClick={() => setShowNew(true)}
-          className="h-[56px] rounded-xl bg-[#1E1B4B] text-white font-medium text-[15px] flex items-center justify-center gap-2"
+          className="h-[56px] rounded-xl bg-op-action text-white font-medium text-[15px] flex items-center justify-center gap-2"
         >
           <Plus className="w-5 h-5" /> Nuovo Lead
         </button>
         <button
           onClick={() => navigate('crea-preventivo')}
-          className="h-[56px] rounded-xl bg-[#8B6F4E] text-white font-medium text-[15px] flex items-center justify-center gap-2"
+          className="h-[56px] rounded-xl bg-op-indigo text-white font-medium text-[15px] flex items-center justify-center gap-2"
         >
           <Plus className="w-5 h-5" /> Preventivo
         </button>
       </div>
 
-      {loading && <div className="text-center text-[12px] text-[#8C7B6B]">Caricamento…</div>}
+      {loading && <div className="text-center text-[12px] text-op-mute">Caricamento…</div>}
 
       <QuickNewLeadSheet
         open={showNew}
@@ -141,12 +141,12 @@ const CommercialeHome = () => {
 };
 
 const KPI = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) => (
-  <div className="bg-white rounded-xl border border-[#E5E2DD] p-4">
-    <div className="flex items-center gap-2 text-[#8C7B6B] mb-2">
+  <div className="bg-white rounded-xl border border-op-line p-4">
+    <div className="flex items-center gap-2 text-op-mute mb-2">
       {icon}
       <span className="text-[12px] uppercase tracking-wider">{label}</span>
     </div>
-    <div className="text-[22px] font-semibold text-[#1E1B4B] leading-tight">{value}</div>
+    <div className="text-[22px] font-semibold text-op-indigo leading-tight">{value}</div>
   </div>
 );
 

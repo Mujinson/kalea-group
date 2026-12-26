@@ -76,7 +76,7 @@ const SiteIssueSheet = ({ open, onOpenChange, siteId, user, onCreated }: Props) 
           </div>
           <div className="space-y-1">
             <Label className="text-xs">Foto * (obbligatoria)</Label>
-            <label className="flex items-center justify-center gap-2 h-24 border-2 border-dashed border-[#1E1B4B]/30 rounded-xl bg-white cursor-pointer text-[#1E1B4B]">
+            <label className="flex items-center justify-center gap-2 h-24 border-2 border-dashed border-op-action/30 rounded-xl bg-white cursor-pointer text-op-indigo">
               <Camera className="w-5 h-5" />
               <span className="text-sm font-medium">{file ? file.name : "Scatta o carica foto"}</span>
               <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => setFile(e.target.files?.[0] || null)} />

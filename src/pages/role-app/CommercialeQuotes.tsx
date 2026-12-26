@@ -12,7 +12,7 @@ const statusColor = (s: string) => {
   if (['accepted', 'accettato'].includes(k)) return '#16A34A';
   if (['rejected', 'rifiutato'].includes(k)) return '#DC2626';
   if (['sent', 'inviato'].includes(k)) return '#0EA5E9';
-  return '#8C7B6B';
+  return '#56657C';
 };
 
 const CommercialeQuotes = () => {
@@ -38,32 +38,32 @@ const CommercialeQuotes = () => {
   return (
     <div className="p-4 space-y-3">
       <div>
-        <p className="text-[13px] text-[#8C7B6B] uppercase tracking-wider">I miei preventivi</p>
-        <h1 className="text-[24px] font-semibold text-[#1E1B4B] mt-1">
+        <p className="text-[13px] text-op-mute uppercase tracking-wider">I miei preventivi</p>
+        <h1 className="text-[24px] font-semibold text-op-indigo mt-1">
           {quotes.length} {quotes.length === 1 ? 'preventivo' : 'preventivi'}
         </h1>
       </div>
 
       {loading && (
         <div className="flex justify-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-[#1E1B4B]" />
+          <Loader2 className="w-6 h-6 animate-spin text-op-indigo" />
         </div>
       )}
 
       {!loading && quotes.length === 0 && (
-        <div className="bg-white rounded-xl border border-[#E5E2DD] p-6 text-center text-[#6B6258]">
+        <div className="bg-white rounded-xl border border-op-line p-6 text-center text-op-mute">
           Nessun preventivo creato.
         </div>
       )}
 
       {quotes.map((q) => (
-        <div key={q.id} className="bg-white rounded-xl border border-[#E5E2DD] p-4 space-y-2">
+        <div key={q.id} className="bg-white rounded-xl border border-op-line p-4 space-y-2">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-[15px] font-semibold text-[#1E1B4B] truncate">
+              <div className="text-[15px] font-semibold text-op-indigo truncate">
                 {q.quote_number ? `#${q.quote_number}` : 'Senza numero'}
               </div>
-              <div className="text-[13px] text-[#6B6258] truncate">
+              <div className="text-[13px] text-op-mute truncate">
                 {q.project_name || q.subject || '—'}
               </div>
             </div>
@@ -76,11 +76,11 @@ const CommercialeQuotes = () => {
           </div>
 
           <div className="flex items-baseline justify-between pt-1">
-            <span className="text-[12px] text-[#8C7B6B]">
+            <span className="text-[12px] text-op-mute">
               <FileText className="inline w-3.5 h-3.5 mr-1" />
               {new Date(q.created_at).toLocaleDateString('it-IT')}
             </span>
-            <span className="text-[18px] font-semibold text-[#1E1B4B]">
+            <span className="text-[18px] font-semibold text-op-indigo">
               {eur(Number(q.total_amount || 0))}
             </span>
           </div>

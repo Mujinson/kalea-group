@@ -9,9 +9,9 @@ import { Hammer, MapPin, Loader2, ChevronRight } from 'lucide-react';
 const statusColor = (s: string) => {
   const k = (s || '').toLowerCase();
   if (k.includes('attiv') || k.includes('corso')) return '#16A34A';
-  if (k.includes('complet') || k.includes('chiuso')) return '#6B6258';
+  if (k.includes('complet') || k.includes('chiuso')) return '#56657C';
   if (k.includes('sospes') || k.includes('pausa')) return '#EAB308';
-  return '#1E1B4B';
+  return '#2563EB';
 };
 
 const OperaioSites = () => {
@@ -43,20 +43,20 @@ const OperaioSites = () => {
   return (
     <div className="p-4 space-y-3">
       <div>
-        <p className="text-[13px] text-[#8C7B6B] uppercase tracking-wider">Tutti i cantieri</p>
-        <h1 className="text-[24px] font-semibold text-[#1E1B4B] mt-1">
+        <p className="text-[13px] text-op-mute uppercase tracking-wider">Tutti i cantieri</p>
+        <h1 className="text-[24px] font-semibold text-op-indigo mt-1">
           {sites.length} {sites.length === 1 ? 'cantiere' : 'cantieri'}
         </h1>
       </div>
 
       {loading && (
         <div className="flex justify-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-[#1E1B4B]" />
+          <Loader2 className="w-6 h-6 animate-spin text-op-indigo" />
         </div>
       )}
 
       {!loading && sites.length === 0 && (
-        <div className="bg-white rounded-xl border border-[#E5E2DD] p-6 text-center text-[#6B6258]">
+        <div className="bg-white rounded-xl border border-op-line p-6 text-center text-op-mute">
           Nessun cantiere assegnato.
         </div>
       )}
@@ -64,30 +64,33 @@ const OperaioSites = () => {
       {sites.map((s) => {
         const place = [s.address, s.city].filter(Boolean).join(', ');
         return (
-          <button
-            key={s.id}
-            onClick={() => navigate(`${basePath}/cantieri/${s.id}`)}
-            className="w-full text-left bg-white rounded-xl border border-[#E5E2DD] p-4 flex items-center gap-3"
-          >
-            <div className="w-10 h-10 rounded-lg bg-[#F5F0EA] flex items-center justify-center text-[#1E1B4B] shrink-0">
-              <Hammer className="w-5 h-5" />
+          <article key={s.id} className="bg-white rounded-[24px] border border-op-line p-4 shadow-op-card">
+            <div className="flex items-start gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-op-soft flex items-center justify-center text-op-action shrink-0">
+                <Hammer className="w-5 h-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h2 className="text-[16px] font-semibold text-op-indigo truncate">{s.title}</h2>
+                {place && (
+                  <div className="text-[13px] text-op-mute truncate flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{place}</span>
+                  </div>
+                )}
+                <span
+                  className="inline-block mt-1.5 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full text-white"
+                  style={{ background: statusColor(s.status) }}
+                >
+                  {siteStatusLabel(s.status)}
+                </span>
+              </div>
             </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-[15px] font-semibold text-[#1E1B4B] truncate">{s.title}</div>
-              {place && (
-                <div className="text-[12px] text-[#6B6258] truncate flex items-center gap-1">
-                  <MapPin className="w-3 h-3" /> {place}
-                </div>
-              )}
-              <span
-                className="inline-block mt-1 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full text-white"
-                style={{ background: statusColor(s.status) }}
-              >
-                {siteStatusLabel(s.status)}
-              </span>
-            </div>
-            <ChevronRight className="w-5 h-5 text-[#8C7B6B] shrink-0" />
-          </button>
+            <button
+              onClick={() => navigate(`${basePath}/cantieri/${s.id}`)}
+              className="mt-3 w-full h-[48px] rounded-2xl bg-op-action text-white text-[15px] font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+            >
+              Apri scheda <ChevronRight className="w-5 h-5" />
+            </button>
+          </article>
         );
       })}
     </div>
